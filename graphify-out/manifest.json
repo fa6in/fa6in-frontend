@@ -1,0 +1,1316 @@
+{
+  "src/App.tsx": {
+    "mtime": 1793799040.6280625,
+    "seen": 1795882244.384892,
+    "ast_hash": "1ce5b70030c1e1a45786afc45685a7fa",
+    "semantic_hash": "1ce5b70030c1e1a45786afc45685a7fa"
+  },
+  "src/Auth-service/AlertAuth.tsx": {
+    "mtime": 1793799040.6280625,
+    "seen": 1795882244.384905,
+    "ast_hash": "f677ba073a5c529154a4a49c47a5de6c",
+    "semantic_hash": "f677ba073a5c529154a4a49c47a5de6c"
+  },
+  "src/Auth-service/AuthService.ts": {
+    "mtime": 1793799040.6280625,
+    "seen": 1795882244.3849106,
+    "ast_hash": "1c85b1079b37740e1566c01cfb6dd817",
+    "semantic_hash": "1c85b1079b37740e1566c01cfb6dd817"
+  },
+  "src/Auth-service/axios.ts": {
+    "mtime": 1795210790.7138665,
+    "seen": 1795882244.3849149,
+    "ast_hash": "b6e32eeb7e4f0416cbc3c9ba8e6a0265",
+    "semantic_hash": "b6e32eeb7e4f0416cbc3c9ba8e6a0265"
+  },
+  "src/Auth-service/handleError.ts": {
+    "mtime": 1793799040.6290624,
+    "seen": 1795882244.384919,
+    "ast_hash": "91c42dcf9f61ebb92f96c7aebe319693",
+    "semantic_hash": "91c42dcf9f61ebb92f96c7aebe319693"
+  },
+  "src/Components/Admin/NavbarAdmin.tsx": {
+    "mtime": 1793799040.6290624,
+    "seen": 1795882244.3849235,
+    "ast_hash": "fbbe2d2e5513de693f3629a7ece4185a",
+    "semantic_hash": "fbbe2d2e5513de693f3629a7ece4185a"
+  },
+  "src/Components/Admin/NotificationsBell.tsx": {
+    "mtime": 1793799040.6290624,
+    "seen": 1795882244.384928,
+    "ast_hash": "6dc1ff083e4e8a2ffe8558cdf48cc078",
+    "semantic_hash": "6dc1ff083e4e8a2ffe8558cdf48cc078"
+  },
+  "src/Components/Admin/SidebarAdmin.tsx": {
+    "mtime": 1793799040.6290624,
+    "seen": 1795882244.384932,
+    "ast_hash": "32917e644a36456c21ca74a5d164814e",
+    "semantic_hash": "32917e644a36456c21ca74a5d164814e"
+  },
+  "src/Components/Footer.tsx": {
+    "mtime": 1793799040.6290624,
+    "seen": 1795882244.3849363,
+    "ast_hash": "27efd8a49380b946903b1030935a5f96",
+    "semantic_hash": "27efd8a49380b946903b1030935a5f96"
+  },
+  "src/Components/LanguageSite.tsx": {
+    "mtime": 1793799040.6290624,
+    "seen": 1795882244.3849518,
+    "ast_hash": "1f1f237082ebe7ca630126557740646f",
+    "semantic_hash": "1f1f237082ebe7ca630126557740646f"
+  },
+  "src/Layout/AdminLayout.tsx": {
+    "mtime": 1793799040.6290624,
+    "seen": 1795882244.3849566,
+    "ast_hash": "dc33e94133ce233fea476f55cf0d296c",
+    "semantic_hash": "dc33e94133ce233fea476f55cf0d296c"
+  },
+  "src/Layout/PublicLayout.tsx": {
+    "mtime": 1793799040.6290624,
+    "seen": 1795882244.384963,
+    "ast_hash": "65e80ec0b864ed33029270aee068b8dc",
+    "semantic_hash": "65e80ec0b864ed33029270aee068b8dc"
+  },
+  "src/Layout/StudentShell.tsx": {
+    "mtime": 1795530635.7705262,
+    "seen": 1795882244.3849673,
+    "ast_hash": "b57178f27d3606708a43afbe4fa29757",
+    "semantic_hash": "b57178f27d3606708a43afbe4fa29757"
+  },
+  "src/Locales/ar.json": {
+    "mtime": 1793799040.6290624,
+    "seen": 1795882244.3849716,
+    "ast_hash": "a9bcb28d3717f75c063b970cfa1c2dde",
+    "semantic_hash": "a9bcb28d3717f75c063b970cfa1c2dde"
+  },
+  "src/Locales/en.json": {
+    "mtime": 1793799040.6290624,
+    "seen": 1795882244.3849754,
+    "ast_hash": "e8e47b15c0619b2ddccb828a9b38063c",
+    "semantic_hash": "e8e47b15c0619b2ddccb828a9b38063c"
+  },
+  "src/Locales/fr.json": {
+    "mtime": 1793799040.6300623,
+    "seen": 1795882244.3849795,
+    "ast_hash": "b8e3ddde97e2aacac2d63bb39173e105",
+    "semantic_hash": "b8e3ddde97e2aacac2d63bb39173e105"
+  },
+  "src/Pages/Account/AccountPage.tsx": {
+    "mtime": 1793799040.6300623,
+    "seen": 1795882244.3849835,
+    "ast_hash": "0a1d14e18fedb95b32bcf58788471894",
+    "semantic_hash": "0a1d14e18fedb95b32bcf58788471894"
+  },
+  "src/Pages/Admin/Admin/AddNewAdmin.tsx": {
+    "mtime": 1793799040.6300623,
+    "seen": 1795882244.3849876,
+    "ast_hash": "ecd4a366fad755f5fa46ba4feb58a7c9",
+    "semantic_hash": "ecd4a366fad755f5fa46ba4feb58a7c9"
+  },
+  "src/Pages/Admin/Admin/AdminsView.tsx": {
+    "mtime": 1793799040.6300623,
+    "seen": 1795882244.384992,
+    "ast_hash": "66255f0c364d43ea28200e12005de57d",
+    "semantic_hash": "66255f0c364d43ea28200e12005de57d"
+  },
+  "src/Pages/Admin/Analytics/AnalyticsView.tsx": {
+    "mtime": 1793799040.6300623,
+    "seen": 1795882244.3849964,
+    "ast_hash": "2f7824b6c957ce139924a18476e7907c",
+    "semantic_hash": "2f7824b6c957ce139924a18476e7907c"
+  },
+  "src/Pages/Admin/Analytics/FatinReportsPage.tsx": {
+    "mtime": 1793799040.6300623,
+    "seen": 1795882244.3850007,
+    "ast_hash": "bf6a7bbf1a0e9991d06306aabe0e4f7c",
+    "semantic_hash": "bf6a7bbf1a0e9991d06306aabe0e4f7c"
+  },
+  "src/Pages/Admin/Assessment/AssessmentView.tsx": {
+    "mtime": 1793799040.6300623,
+    "seen": 1795882244.3850048,
+    "ast_hash": "1bf1380735e481c2d7545f2389bedc57",
+    "semantic_hash": "1bf1380735e481c2d7545f2389bedc57"
+  },
+  "src/Pages/Admin/Assignments/AddNewAssignement.tsx": {
+    "mtime": 1793799040.6310625,
+    "seen": 1795882244.385011,
+    "ast_hash": "de6e2e7aeb6aa9a7972f2ce37a97d8ce",
+    "semantic_hash": "de6e2e7aeb6aa9a7972f2ce37a97d8ce"
+  },
+  "src/Pages/Admin/Assignments/AssignmentViewAdmin.tsx": {
+    "mtime": 1793799040.6310625,
+    "seen": 1795882244.385015,
+    "ast_hash": "e97343a503b4919a23084397ec0f8ddc",
+    "semantic_hash": "e97343a503b4919a23084397ec0f8ddc"
+  },
+  "src/Pages/Admin/Chapitres/AddNewChapitre.tsx": {
+    "mtime": 1793799040.6310625,
+    "seen": 1795882244.385019,
+    "ast_hash": "c1cd95acd02968cc10d221196d0c6279",
+    "semantic_hash": "c1cd95acd02968cc10d221196d0c6279"
+  },
+  "src/Pages/Admin/Chapitres/ChapitreView.tsx": {
+    "mtime": 1793799040.6310625,
+    "seen": 1795882244.3850229,
+    "ast_hash": "bbacc9c996caa5b731211aa33657e7ea",
+    "semantic_hash": "bbacc9c996caa5b731211aa33657e7ea"
+  },
+  "src/Pages/Admin/Chapitres/UpdateChapitre.tsx": {
+    "mtime": 1793799040.6310625,
+    "seen": 1795882244.3850274,
+    "ast_hash": "94826eca4a93de5f8d8159ed0ebca6c2",
+    "semantic_hash": "94826eca4a93de5f8d8159ed0ebca6c2"
+  },
+  "src/Pages/Admin/Curriculum/CurriculumView.tsx": {
+    "mtime": 1793799040.6320624,
+    "seen": 1795882244.3850315,
+    "ast_hash": "62639d09c48a6e35d769a16c4f820b6e",
+    "semantic_hash": "62639d09c48a6e35d769a16c4f820b6e"
+  },
+  "src/Pages/Admin/Curriculum/FatinCurriculumPage.tsx": {
+    "mtime": 1793799040.6320624,
+    "seen": 1795882244.3850355,
+    "ast_hash": "7642d9c2220b4880e2027b95fd3a9d26",
+    "semantic_hash": "7642d9c2220b4880e2027b95fd3a9d26"
+  },
+  "src/Pages/Admin/Dashboard/DashboardHomeAdmin.tsx": {
+    "mtime": 1793799040.6320624,
+    "seen": 1795882244.3850396,
+    "ast_hash": "d96b3a15be41c6251b79c8fc710ac139",
+    "semantic_hash": "d96b3a15be41c6251b79c8fc710ac139"
+  },
+  "src/Pages/Admin/Dashboard/FatinAdminHome.tsx": {
+    "mtime": 1793799040.6320624,
+    "seen": 1795882244.3850436,
+    "ast_hash": "448d121e0d419054bc286403a61c79a9",
+    "semantic_hash": "448d121e0d419054bc286403a61c79a9"
+  },
+  "src/Pages/Admin/Dashboard/HomeAdmin.tsx": {
+    "mtime": 1793799040.6320624,
+    "seen": 1795882244.385048,
+    "ast_hash": "bf3b7089a3756a6cfd336e0980d12c4e",
+    "semantic_hash": "bf3b7089a3756a6cfd336e0980d12c4e"
+  },
+  "src/Pages/Admin/Matieres/AddNewMatiere.tsx": {
+    "mtime": 1793799040.6320624,
+    "seen": 1795882244.3850517,
+    "ast_hash": "045ee1d25b8db48a3dc43187e185e74a",
+    "semantic_hash": "045ee1d25b8db48a3dc43187e185e74a"
+  },
+  "src/Pages/Admin/Matieres/MatiereView.tsx": {
+    "mtime": 1793799040.6320624,
+    "seen": 1795882244.3850572,
+    "ast_hash": "0ee667c4268fc3c9bf1aed82d967d97a",
+    "semantic_hash": "0ee667c4268fc3c9bf1aed82d967d97a"
+  },
+  "src/Pages/Admin/Matieres/UpdateMatiere.tsx": {
+    "mtime": 1793799040.6320624,
+    "seen": 1795882244.3850634,
+    "ast_hash": "908681d6b04fb4a7f14ac43fcb2a1966",
+    "semantic_hash": "908681d6b04fb4a7f14ac43fcb2a1966"
+  },
+  "src/Pages/Admin/PraperedLater.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3850698,
+    "ast_hash": "8d4b72ff6530b84259008b5f4ca7f8c5",
+    "semantic_hash": "8d4b72ff6530b84259008b5f4ca7f8c5"
+  },
+  "src/Pages/Admin/Skills/SkillsView.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3850896,
+    "ast_hash": "0042bde2e6295a745496a8eb1c3fa7c2",
+    "semantic_hash": "0042bde2e6295a745496a8eb1c3fa7c2"
+  },
+  "src/Pages/Admin/Student/AddNewStudent.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3850958,
+    "ast_hash": "26d9a87c30889d5cf387795f8dae4c8b",
+    "semantic_hash": "26d9a87c30889d5cf387795f8dae4c8b"
+  },
+  "src/Pages/Admin/Student/DetailsStudent.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851023,
+    "ast_hash": "11ad7d3ae0d429ba3842bbff3ae0ee5e",
+    "semantic_hash": "11ad7d3ae0d429ba3842bbff3ae0ee5e"
+  },
+  "src/Pages/Admin/Student/StudentView.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.385109,
+    "ast_hash": "9683dc456f1fc6711cdd455a9a183a13",
+    "semantic_hash": "9683dc456f1fc6711cdd455a9a183a13"
+  },
+  "src/Pages/Admin/Student/UpdateStudentView.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851163,
+    "ast_hash": "0bdd06d93f3eb09578624b53504cf1c4",
+    "semantic_hash": "0bdd06d93f3eb09578624b53504cf1c4"
+  },
+  "src/Pages/Admin/Teacher/AddNewTeacher.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851216,
+    "ast_hash": "2032df8f8b8a865e18dd2686b0a3ad40",
+    "semantic_hash": "2032df8f8b8a865e18dd2686b0a3ad40"
+  },
+  "src/Pages/Admin/Teacher/DetailsTeacher.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851264,
+    "ast_hash": "8464ce09f862e7acacada17c64461944",
+    "semantic_hash": "8464ce09f862e7acacada17c64461944"
+  },
+  "src/Pages/Admin/Teacher/TeacherView.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851323,
+    "ast_hash": "aa031d8cf26e85fcdfd187826c513649",
+    "semantic_hash": "aa031d8cf26e85fcdfd187826c513649"
+  },
+  "src/Pages/Admin/Teacher/UpdateTeacherView.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851366,
+    "ast_hash": "ff4c8ff01d544500ea4bfea43e6108c1",
+    "semantic_hash": "ff4c8ff01d544500ea4bfea43e6108c1"
+  },
+  "src/Pages/Admin/UpdateProfile.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851404,
+    "ast_hash": "7cfe377afa30f731e20c50c48083a6c6",
+    "semantic_hash": "7cfe377afa30f731e20c50c48083a6c6"
+  },
+  "src/Pages/Admin/Users/FatinUsersPage.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851445,
+    "ast_hash": "b60bf3b6966d1030d0862a8bf4e137c7",
+    "semantic_hash": "b60bf3b6966d1030d0862a8bf4e137c7"
+  },
+  "src/Pages/Admin/Wilaya/WilayaView.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851485,
+    "ast_hash": "376bf50ee480b43a5385fdfce635657b",
+    "semantic_hash": "376bf50ee480b43a5385fdfce635657b"
+  },
+  "src/Pages/Auth/AuthLayout.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851564,
+    "ast_hash": "3038c2deed2d9c9d50491846dd8ddd03",
+    "semantic_hash": "3038c2deed2d9c9d50491846dd8ddd03"
+  },
+  "src/Pages/Auth/FatinAuthFrame.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851602,
+    "ast_hash": "7e214c65daa583ba88b9a60d99cb1205",
+    "semantic_hash": "7e214c65daa583ba88b9a60d99cb1205"
+  },
+  "src/Pages/Auth/ForgetPassword.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851643,
+    "ast_hash": "77d88dc0716904d1a38b097557323635",
+    "semantic_hash": "77d88dc0716904d1a38b097557323635"
+  },
+  "src/Pages/Auth/Login.tsx": {
+    "mtime": 1793799040.6330624,
+    "seen": 1795882244.3851683,
+    "ast_hash": "68150f82837ff16ff85f399d553cac15",
+    "semantic_hash": "68150f82837ff16ff85f399d553cac15"
+  },
+  "src/Pages/Auth/Register.tsx": {
+    "mtime": 1793799040.6340623,
+    "seen": 1795882244.3851724,
+    "ast_hash": "a5e9bb7f9b72360d581503b68c848f2e",
+    "semantic_hash": "a5e9bb7f9b72360d581503b68c848f2e"
+  },
+  "src/Pages/Auth/ResetPassword.tsx": {
+    "mtime": 1793799040.6340623,
+    "seen": 1795882244.3851767,
+    "ast_hash": "91b7155d4ae20f9d28e11e0ba0f519d7",
+    "semantic_hash": "91b7155d4ae20f9d28e11e0ba0f519d7"
+  },
+  "src/Pages/ErrorPage.tsx": {
+    "mtime": 1793799040.6340623,
+    "seen": 1795882244.3851805,
+    "ast_hash": "cd93e7dc7f3ada0ffd33adb6048038b1",
+    "semantic_hash": "cd93e7dc7f3ada0ffd33adb6048038b1"
+  },
+  "src/Pages/Home/HomePage.tsx": {
+    "mtime": 1793799040.6340623,
+    "seen": 1795882244.3851845,
+    "ast_hash": "07405893b6d2123abae799407f539ac1",
+    "semantic_hash": "07405893b6d2123abae799407f539ac1"
+  },
+  "src/Pages/LandingPage.tsx": {
+    "mtime": 1793799040.6340623,
+    "seen": 1795882244.3851883,
+    "ast_hash": "0361dadfd22db0ccb1fd8e7b873765db",
+    "semantic_hash": "0361dadfd22db0ccb1fd8e7b873765db"
+  },
+  "src/Pages/Student-Pages/Assignements/AddNewAssignement.tsx": {
+    "mtime": 1793799040.6340623,
+    "seen": 1795882244.3851926,
+    "ast_hash": "ea588570902c30af01f38fb0c1f60681",
+    "semantic_hash": "ea588570902c30af01f38fb0c1f60681"
+  },
+  "src/Pages/Student-Pages/Assignements/AssignementViewStudent.tsx": {
+    "mtime": 1793799040.6340623,
+    "seen": 1795882244.3851967,
+    "ast_hash": "7b3a5168a5ffa9b62ad99724e12308f6",
+    "semantic_hash": "7b3a5168a5ffa9b62ad99724e12308f6"
+  },
+  "src/Pages/Student-Pages/Chapitres/ChapitreViewStudent.tsx": {
+    "mtime": 1793799040.6340623,
+    "seen": 1795882244.385201,
+    "ast_hash": "7bde9fea60e482ca88476af022274c49",
+    "semantic_hash": "7bde9fea60e482ca88476af022274c49"
+  },
+  "src/Pages/Student-Pages/Contenu/AddNewContenu.tsx": {
+    "mtime": 1793799040.6340623,
+    "seen": 1795882244.3852053,
+    "ast_hash": "52a92ca49e1862792dab319ddf22cd01",
+    "semantic_hash": "52a92ca49e1862792dab319ddf22cd01"
+  },
+  "src/Pages/Student-Pages/Contenu/ContenuView.tsx": {
+    "mtime": 1793799040.6350625,
+    "seen": 1795882244.385209,
+    "ast_hash": "08e56a8e7401a0ba2715fdc73f21a3a7",
+    "semantic_hash": "08e56a8e7401a0ba2715fdc73f21a3a7"
+  },
+  "src/Pages/Student-Pages/Contenu/UpdateContent.tsx": {
+    "mtime": 1793799040.6350625,
+    "seen": 1795882244.385213,
+    "ast_hash": "7649438822b9873599ce4e25c983a924",
+    "semantic_hash": "7649438822b9873599ce4e25c983a924"
+  },
+  "src/Pages/Student-Pages/Matieres/MatiereViewStudent.tsx": {
+    "mtime": 1793799040.6350625,
+    "seen": 1795882244.3852172,
+    "ast_hash": "33ceacea1fa4ca5e6c71348d0e213ffe",
+    "semantic_hash": "33ceacea1fa4ca5e6c71348d0e213ffe"
+  },
+  "src/Pages/Student/FatinLearnSession.tsx": {
+    "mtime": 1795530460.5926518,
+    "seen": 1795882244.385221,
+    "ast_hash": "a7f200863ff254b008949dec58ab6581",
+    "semantic_hash": "a7f200863ff254b008949dec58ab6581"
+  },
+  "src/Pages/Student/FatinSkillMap.tsx": {
+    "mtime": 1793799040.6350625,
+    "seen": 1795882244.3852253,
+    "ast_hash": "6a837f821203ac1fe4fbead8cdc4f19f",
+    "semantic_hash": "6a837f821203ac1fe4fbead8cdc4f19f"
+  },
+  "src/Pages/Student/FatinStudentHome.tsx": {
+    "mtime": 1793799040.6350625,
+    "seen": 1795882244.3852293,
+    "ast_hash": "75447d9d16beae2a5d1308d8b7d572e6",
+    "semantic_hash": "75447d9d16beae2a5d1308d8b7d572e6"
+  },
+  "src/Pages/Student/FatinStudentPath.tsx": {
+    "mtime": 1793799040.6350625,
+    "seen": 1795882244.3852332,
+    "ast_hash": "ca3a5460e0847e515de32054719e00f7",
+    "semantic_hash": "ca3a5460e0847e515de32054719e00f7"
+  },
+  "src/Pages/Student/FatinStudentProgress.tsx": {
+    "mtime": 1793799040.6350625,
+    "seen": 1795882244.3852375,
+    "ast_hash": "6fa259293ec631fa622e9d74403bf1e8",
+    "semantic_hash": "6fa259293ec631fa622e9d74403bf1e8"
+  },
+  "src/Pages/Student/HomeStudent.tsx": {
+    "mtime": 1793799040.6350625,
+    "seen": 1795882244.3852413,
+    "ast_hash": "b22bd3468a010235ae1d3ee0b87fd636",
+    "semantic_hash": "b22bd3468a010235ae1d3ee0b87fd636"
+  },
+  "src/Pages/Student/LearnUi/CircularTimer.tsx": {
+    "mtime": 1795527391.4527035,
+    "seen": 1795882244.3852453,
+    "ast_hash": "1f2ff9ccc00ac79ad0305d1fcb841a72",
+    "semantic_hash": "1f2ff9ccc00ac79ad0305d1fcb841a72"
+  },
+  "src/Pages/Student/LearnUi/Confetti.tsx": {
+    "mtime": 1795527098.2948444,
+    "seen": 1795882244.3852494,
+    "ast_hash": "278d0b9ba7b6891cac031be432755513",
+    "semantic_hash": "278d0b9ba7b6891cac031be432755513"
+  },
+  "src/Pages/Student/LearnUi/ExplorerTrail.tsx": {
+    "mtime": 1795466385.8294501,
+    "seen": 1795882244.3852565,
+    "ast_hash": "8dc675897510a9cddd5ee1c12ed4edad",
+    "semantic_hash": "8dc675897510a9cddd5ee1c12ed4edad"
+  },
+  "src/Pages/Student/LearnUi/MasteryCelebration.tsx": {
+    "mtime": 1795470328.10896,
+    "seen": 1795882244.3852606,
+    "ast_hash": "bf6669662fbd42951f59d98ccecd84ed",
+    "semantic_hash": "bf6669662fbd42951f59d98ccecd84ed"
+  },
+  "src/Pages/Student/LearnUi/timeColor.ts": {
+    "mtime": 1795527376.806812,
+    "seen": 1795882244.3852646,
+    "ast_hash": "45acd6f5156e342a1d22f846b1d6d332",
+    "semantic_hash": "45acd6f5156e342a1d22f846b1d6d332"
+  },
+  "src/Pages/Student/fatinStudentUi.tsx": {
+    "mtime": 1793799040.6350625,
+    "seen": 1795882244.3852687,
+    "ast_hash": "695a54a826655b5b11505a03fcd4777d",
+    "semantic_hash": "695a54a826655b5b11505a03fcd4777d"
+  },
+  "src/Pages/Teacher/Content/ImportUnitPage.tsx": {
+    "mtime": 1795203989.4760563,
+    "seen": 1795882244.3852727,
+    "ast_hash": "bbdde8e08b64628e6765612a4b43facc",
+    "semantic_hash": "bbdde8e08b64628e6765612a4b43facc"
+  },
+  "src/Pages/Teacher/Content/MoveLessonsModal.tsx": {
+    "mtime": 1795199705.3753908,
+    "seen": 1795882244.385277,
+    "ast_hash": "c093a7d659036212cf75c1a6d952cf2b",
+    "semantic_hash": "c093a7d659036212cf75c1a6d952cf2b"
+  },
+  "src/Pages/Teacher/Content/PublishUnitBar.tsx": {
+    "mtime": 1795205848.5544226,
+    "seen": 1795882244.3852813,
+    "ast_hash": "42452d5981ce4e71c6c922f6f00d9b0c",
+    "semantic_hash": "42452d5981ce4e71c6c922f6f00d9b0c"
+  },
+  "src/Pages/Teacher/Content/StepChunks.tsx": {
+    "mtime": 1795006206.3622968,
+    "seen": 1795882244.3852854,
+    "ast_hash": "925c4bf1be57493ba21ae640e3f0c343",
+    "semantic_hash": "925c4bf1be57493ba21ae640e3f0c343"
+  },
+  "src/Pages/Teacher/Content/StepGoals.tsx": {
+    "mtime": 1793799040.6350625,
+    "seen": 1795882244.3852894,
+    "ast_hash": "fed1700a3e8baa49c4965ddd6a3402e9",
+    "semantic_hash": "fed1700a3e8baa49c4965ddd6a3402e9"
+  },
+  "src/Pages/Teacher/Content/StepLesson.tsx": {
+    "mtime": 1795199681.8577135,
+    "seen": 1795882244.3852932,
+    "ast_hash": "91a88728698b78b3c42ac242e0f72b65",
+    "semantic_hash": "91a88728698b78b3c42ac242e0f72b65"
+  },
+  "src/Pages/Teacher/Content/StepPrerequisites.tsx": {
+    "mtime": 1795005090.8600035,
+    "seen": 1795882244.3852973,
+    "ast_hash": "d067afe4430e666d1094501462ef1ff0",
+    "semantic_hash": "d067afe4430e666d1094501462ef1ff0"
+  },
+  "src/Pages/Teacher/Content/StepPublish.tsx": {
+    "mtime": 1795190795.2474813,
+    "seen": 1795882244.3853014,
+    "ast_hash": "07b74a68d3ba24ae539e0cd7bc0efc5f",
+    "semantic_hash": "07b74a68d3ba24ae539e0cd7bc0efc5f"
+  },
+  "src/Pages/Teacher/Content/StepSkills.tsx": {
+    "mtime": 1793799040.6350625,
+    "seen": 1795882244.3853054,
+    "ast_hash": "83332b676359d2d6b5832b1891e43562",
+    "semantic_hash": "83332b676359d2d6b5832b1891e43562"
+  },
+  "src/Pages/Teacher/Content/StepUnit.tsx": {
+    "mtime": 1794577039.6777637,
+    "seen": 1795882244.3853092,
+    "ast_hash": "de08ea2b82546daeb82dc3cc69f4cacd",
+    "semantic_hash": "de08ea2b82546daeb82dc3cc69f4cacd"
+  },
+  "src/Pages/Teacher/Content/contentUi.tsx": {
+    "mtime": 1794308078.0633352,
+    "seen": 1795882244.3853157,
+    "ast_hash": "996f0f94bc4f30093dd04936e0a845e0",
+    "semantic_hash": "996f0f94bc4f30093dd04936e0a845e0"
+  },
+  "src/Pages/Teacher/Content/importDraft.ts": {
+    "mtime": 1794690570.931136,
+    "seen": 1795882244.3853197,
+    "ast_hash": "936c31264a72c7c62162913ccc2af299",
+    "semantic_hash": "936c31264a72c7c62162913ccc2af299"
+  },
+  "src/Pages/Teacher/FatinContentPage.tsx": {
+    "mtime": 1795200314.5518115,
+    "seen": 1795882244.3853238,
+    "ast_hash": "fec072385caf6aaae5b33d47ad4143fe",
+    "semantic_hash": "fec072385caf6aaae5b33d47ad4143fe"
+  },
+  "src/Pages/Teacher/FatinTeacherHome.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.385328,
+    "ast_hash": "4bd2e4931219d9d11897bd619ce8a2cd",
+    "semantic_hash": "4bd2e4931219d9d11897bd619ce8a2cd"
+  },
+  "src/Pages/Teacher/FatinTeacherStudents.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853319,
+    "ast_hash": "26501152cb9a628a1b822e2cf27510ea",
+    "semantic_hash": "26501152cb9a628a1b822e2cf27510ea"
+  },
+  "src/Pages/Teacher/HomeTeacher.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853362,
+    "ast_hash": "1ecd4d28cef6bef5ec3102be3806c45d",
+    "semantic_hash": "1ecd4d28cef6bef5ec3102be3806c45d"
+  },
+  "src/Services/Admin/Assignments/typeAssignement.ts": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853402,
+    "ast_hash": "9e68565d69a6603ad05d2e191b68dd06",
+    "semantic_hash": "9e68565d69a6603ad05d2e191b68dd06"
+  },
+  "src/Services/Admin/Assignments/useAddAssignement.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853443,
+    "ast_hash": "bb50b727421d32ada58cc07c35d315d5",
+    "semantic_hash": "bb50b727421d32ada58cc07c35d315d5"
+  },
+  "src/Services/Admin/Assignments/useConsultReponseEtudiant.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853486,
+    "ast_hash": "b516ca8a717149c9d453c2fc73649d12",
+    "semantic_hash": "b516ca8a717149c9d453c2fc73649d12"
+  },
+  "src/Services/Admin/Assignments/useGetAllActiviyEtudiant.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853557,
+    "ast_hash": "b79b436e28332fd9ce727a5df64ee1f1",
+    "semantic_hash": "b79b436e28332fd9ce727a5df64ee1f1"
+  },
+  "src/Services/Admin/Assignments/useGetAssignement.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853598,
+    "ast_hash": "3dcda2e1165e054e753b79f5f28947c5",
+    "semantic_hash": "3dcda2e1165e054e753b79f5f28947c5"
+  },
+  "src/Services/Admin/Assignments/useSubmitAnswer.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.385364,
+    "ast_hash": "8d3bd11a2fb42e9096ed4cd422c9315a",
+    "semantic_hash": "8d3bd11a2fb42e9096ed4cd422c9315a"
+  },
+  "src/Services/Admin/Chapitres/typeChapitre.ts": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.385368,
+    "ast_hash": "8fe98f24821a51ec3965cc02273d1d17",
+    "semantic_hash": "8fe98f24821a51ec3965cc02273d1d17"
+  },
+  "src/Services/Admin/Chapitres/useAddChapitre.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853722,
+    "ast_hash": "2f80ec5c2d4987b73f986abe954aad06",
+    "semantic_hash": "2f80ec5c2d4987b73f986abe954aad06"
+  },
+  "src/Services/Admin/Chapitres/useDeleteChapitre.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853762,
+    "ast_hash": "06894985515a6787f0aaa6312b3f13e5",
+    "semantic_hash": "06894985515a6787f0aaa6312b3f13e5"
+  },
+  "src/Services/Admin/Chapitres/useGetChapitres.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853803,
+    "ast_hash": "f26753c92120e04874ef8836ff7f2d4f",
+    "semantic_hash": "f26753c92120e04874ef8836ff7f2d4f"
+  },
+  "src/Services/Admin/Chapitres/useGetOnceChapiter.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.385384,
+    "ast_hash": "34fe9bff8bfe8daed56723270cff6142",
+    "semantic_hash": "34fe9bff8bfe8daed56723270cff6142"
+  },
+  "src/Services/Admin/Chapitres/usePublishChapitre.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853884,
+    "ast_hash": "ad243ac97b3a9fa46b6a1e1577b77199",
+    "semantic_hash": "ad243ac97b3a9fa46b6a1e1577b77199"
+  },
+  "src/Services/Admin/Chapitres/useUpdateChapitre.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853924,
+    "ast_hash": "b908a6b2c9ab677a8c98933d3b5a33ba",
+    "semantic_hash": "b908a6b2c9ab677a8c98933d3b5a33ba"
+  },
+  "src/Services/Admin/Content/typeContent.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3853965,
+    "ast_hash": "ce36122c391bd6047c4860075731c138",
+    "semantic_hash": "ce36122c391bd6047c4860075731c138"
+  },
+  "src/Services/Admin/Content/useAddContent.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3854005,
+    "ast_hash": "86acabe35d7ccc610295b2f6b572040f",
+    "semantic_hash": "86acabe35d7ccc610295b2f6b572040f"
+  },
+  "src/Services/Admin/Content/useDeleteContent.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3854046,
+    "ast_hash": "16608040321c9bc01ed2be5aa5930531",
+    "semantic_hash": "16608040321c9bc01ed2be5aa5930531"
+  },
+  "src/Services/Admin/Content/useGetContent.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3854089,
+    "ast_hash": "2169fd7935714cb384c4d38a43461be1",
+    "semantic_hash": "2169fd7935714cb384c4d38a43461be1"
+  },
+  "src/Services/Admin/Content/useGetOnceContent.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3854127,
+    "ast_hash": "f3e8c310afa613d9f91e29fc0cfa1c93",
+    "semantic_hash": "f3e8c310afa613d9f91e29fc0cfa1c93"
+  },
+  "src/Services/Admin/Content/useUpdateContent.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.385417,
+    "ast_hash": "832d57a49c9e73f05d574a8325a75edb",
+    "semantic_hash": "832d57a49c9e73f05d574a8325a75edb"
+  },
+  "src/Services/Admin/Dashboard/type.ts": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.385421,
+    "ast_hash": "bbe2eaf0e9fe24bf4fc6b486c01a564c",
+    "semantic_hash": "bbe2eaf0e9fe24bf4fc6b486c01a564c"
+  },
+  "src/Services/Admin/Dashboard/useGetRapportGlobalAdmin.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.385425,
+    "ast_hash": "eb6315a706e410c5ac6a17afc93201e3",
+    "semantic_hash": "eb6315a706e410c5ac6a17afc93201e3"
+  },
+  "src/Services/Admin/Dashboard/useGetRapportUsage.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3854291,
+    "ast_hash": "92f765a493ceba327c076ddb3723e108",
+    "semantic_hash": "92f765a493ceba327c076ddb3723e108"
+  },
+  "src/Services/Admin/Matieres/typeMatiere.ts": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3854334,
+    "ast_hash": "a103132dc2a754cd7fb0e083a9ee4cf5",
+    "semantic_hash": "a103132dc2a754cd7fb0e083a9ee4cf5"
+  },
+  "src/Services/Admin/Matieres/useAddmatiere.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3854375,
+    "ast_hash": "ca3b9fb31d26fbeed50ae692a593a3b0",
+    "semantic_hash": "ca3b9fb31d26fbeed50ae692a593a3b0"
+  },
+  "src/Services/Admin/Matieres/useDeleteMatiere.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3854418,
+    "ast_hash": "27bf8b3af24cca475e6a96ad424ce110",
+    "semantic_hash": "27bf8b3af24cca475e6a96ad424ce110"
+  },
+  "src/Services/Admin/Matieres/useGetMatiere.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3854456,
+    "ast_hash": "a847424ebbcfdd4b1df4df9c765bd7c8",
+    "semantic_hash": "a847424ebbcfdd4b1df4df9c765bd7c8"
+  },
+  "src/Services/Admin/Matieres/useUpdateMatiere.tsx": {
+    "mtime": 1793799040.6360624,
+    "seen": 1795882244.3854501,
+    "ast_hash": "42c677d85200f7addf418d8aaa31fc27",
+    "semantic_hash": "42c677d85200f7addf418d8aaa31fc27"
+  },
+  "src/Services/Admin/Student/typeStudent.ts": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3854544,
+    "ast_hash": "e18fbf517b1a6e7dee9b7cdec1ba37b6",
+    "semantic_hash": "e18fbf517b1a6e7dee9b7cdec1ba37b6"
+  },
+  "src/Services/Admin/Student/useAddStudent.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3854585,
+    "ast_hash": "7f81393c4bb2570cf1b83e446def5b2c",
+    "semantic_hash": "7f81393c4bb2570cf1b83e446def5b2c"
+  },
+  "src/Services/Admin/Student/useCreateWilaya.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3854625,
+    "ast_hash": "b2b502dbfa51ed083a8531bf9e9a97c0",
+    "semantic_hash": "b2b502dbfa51ed083a8531bf9e9a97c0"
+  },
+  "src/Services/Admin/Student/useDeleteWilaya.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3854663,
+    "ast_hash": "692ee9463b80219cd2db6ba9cb624e10",
+    "semantic_hash": "692ee9463b80219cd2db6ba9cb624e10"
+  },
+  "src/Services/Admin/Student/useGetStudentById.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3854706,
+    "ast_hash": "e74a894495440d6b874fd4043a3ee8f6",
+    "semantic_hash": "e74a894495440d6b874fd4043a3ee8f6"
+  },
+  "src/Services/Admin/Student/useGetStudents.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.385475,
+    "ast_hash": "b422101c8cd4c4eb3594a60ba8ce3237",
+    "semantic_hash": "b422101c8cd4c4eb3594a60ba8ce3237"
+  },
+  "src/Services/Admin/Student/useGetWilaya.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3854792,
+    "ast_hash": "95fef27473974192f35914cfe3246c68",
+    "semantic_hash": "95fef27473974192f35914cfe3246c68"
+  },
+  "src/Services/Admin/Student/useUpdateWilaya.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.385483,
+    "ast_hash": "29133bdabd7edc664c96b402d1b65699",
+    "semantic_hash": "29133bdabd7edc664c96b402d1b65699"
+  },
+  "src/Services/Admin/Teacher/typeTeacher.ts": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3854873,
+    "ast_hash": "4c2703788486e774c00f478521af99f9",
+    "semantic_hash": "4c2703788486e774c00f478521af99f9"
+  },
+  "src/Services/Admin/Teacher/useAddTeacher.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3854914,
+    "ast_hash": "ce48dc814cf047aeff59dd088e0b8388",
+    "semantic_hash": "ce48dc814cf047aeff59dd088e0b8388"
+  },
+  "src/Services/Admin/Teacher/useGetTeacher.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.385496,
+    "ast_hash": "fce0c2b8df3da163f68496a30592056e",
+    "semantic_hash": "fce0c2b8df3da163f68496a30592056e"
+  },
+  "src/Services/Admin/Teacher/useGetTeacherById.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855,
+    "ast_hash": "63f94e4b228ec1481e37bbf12d385fb1",
+    "semantic_hash": "63f94e4b228ec1481e37bbf12d385fb1"
+  },
+  "src/Services/Analytics/useGetClassDashboard.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855038,
+    "ast_hash": "87eb3df87ec2257ddaf544af38ef6573",
+    "semantic_hash": "87eb3df87ec2257ddaf544af38ef6573"
+  },
+  "src/Services/Analytics/useGetStudentErrorAnalysis.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.385508,
+    "ast_hash": "c2747bf2d3cff6e913eb5fedfa833ca6",
+    "semantic_hash": "c2747bf2d3cff6e913eb5fedfa833ca6"
+  },
+  "src/Services/Assessment/typeAssessment.ts": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855119,
+    "ast_hash": "1380264b3e8dad2f00dc8267699e3bc1",
+    "semantic_hash": "1380264b3e8dad2f00dc8267699e3bc1"
+  },
+  "src/Services/Assessment/useAddError.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.385516,
+    "ast_hash": "4c83d6f55bffc8962a290bd67d2c879e",
+    "semantic_hash": "4c83d6f55bffc8962a290bd67d2c879e"
+  },
+  "src/Services/Assessment/useGetErrors.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855202,
+    "ast_hash": "bd79617429d1a37341821d61cc67f0d2",
+    "semantic_hash": "bd79617429d1a37341821d61cc67f0d2"
+  },
+  "src/Services/Assessment/useGetProgress.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.385524,
+    "ast_hash": "c4cce21197d5651033d1f5e0b1268071",
+    "semantic_hash": "c4cce21197d5651033d1f5e0b1268071"
+  },
+  "src/Services/Assessment/useLogAnswer.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.385528,
+    "ast_hash": "61518560f8c3e2ff1a32116b325cc34d",
+    "semantic_hash": "61518560f8c3e2ff1a32116b325cc34d"
+  },
+  "src/Services/Auth/AuthProvider.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855321,
+    "ast_hash": "7c1a27ddf84e0e6479641ded440b97cd",
+    "semantic_hash": "7c1a27ddf84e0e6479641ded440b97cd"
+  },
+  "src/Services/Auth/useAutoLogout.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.385536,
+    "ast_hash": "6e97331864f274c006c67ca210244f3b",
+    "semantic_hash": "6e97331864f274c006c67ca210244f3b"
+  },
+  "src/Services/Auth/useChangePassword.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.385543,
+    "ast_hash": "530e0d35e06c17f9afb5c311fbc3d4d0",
+    "semantic_hash": "530e0d35e06c17f9afb5c311fbc3d4d0"
+  },
+  "src/Services/Auth/useForgotPassword.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855472,
+    "ast_hash": "c5e721cce77b2567f8c4389a306fd5a1",
+    "semantic_hash": "c5e721cce77b2567f8c4389a306fd5a1"
+  },
+  "src/Services/Auth/useGetUsers.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855515,
+    "ast_hash": "9ea068430e3eb8b17a53a18cccd78e51",
+    "semantic_hash": "9ea068430e3eb8b17a53a18cccd78e51"
+  },
+  "src/Services/Auth/useLogin.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855553,
+    "ast_hash": "16271df023ae65c64a5f0f4dcb6a52c3",
+    "semantic_hash": "16271df023ae65c64a5f0f4dcb6a52c3"
+  },
+  "src/Services/Auth/useLogout.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855593,
+    "ast_hash": "17c751248809a99bfc18ddd8ea715379",
+    "semantic_hash": "17c751248809a99bfc18ddd8ea715379"
+  },
+  "src/Services/Auth/useRegister.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855631,
+    "ast_hash": "e2bd576ae5dc4ecafe7cca01a9879a42",
+    "semantic_hash": "e2bd576ae5dc4ecafe7cca01a9879a42"
+  },
+  "src/Services/Auth/useRegisterAdmin.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.385567,
+    "ast_hash": "44d4accc7727cd220aa951f7601c34fe",
+    "semantic_hash": "44d4accc7727cd220aa951f7601c34fe"
+  },
+  "src/Services/Auth/useResetPassword.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.385571,
+    "ast_hash": "983d14e9969a50e709562a86f32ae09a",
+    "semantic_hash": "983d14e9969a50e709562a86f32ae09a"
+  },
+  "src/Services/Curriculum/Goals/typeGoal.ts": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855755,
+    "ast_hash": "d3f5787ea0d10747db7e145b22773068",
+    "semantic_hash": "d3f5787ea0d10747db7e145b22773068"
+  },
+  "src/Services/Curriculum/Goals/useAddGoal.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855796,
+    "ast_hash": "42873b07f1bd3c40ccd87cb76c3491ac",
+    "semantic_hash": "42873b07f1bd3c40ccd87cb76c3491ac"
+  },
+  "src/Services/Curriculum/Goals/useGetGoals.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855836,
+    "ast_hash": "298619054521cf2cbea1cd50a879243e",
+    "semantic_hash": "298619054521cf2cbea1cd50a879243e"
+  },
+  "src/Services/Curriculum/Lessons/typeLesson.ts": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855877,
+    "ast_hash": "2685b6dbc3ae61296c4b9d7d0f3bddb1",
+    "semantic_hash": "2685b6dbc3ae61296c4b9d7d0f3bddb1"
+  },
+  "src/Services/Curriculum/Lessons/useAddLesson.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855917,
+    "ast_hash": "98bdefdec866f206ff5cb6198fcdffd5",
+    "semantic_hash": "98bdefdec866f206ff5cb6198fcdffd5"
+  },
+  "src/Services/Curriculum/Lessons/useDeleteLesson.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3855958,
+    "ast_hash": "5b12d5670581e63c80b7943aa1a7d34c",
+    "semantic_hash": "5b12d5670581e63c80b7943aa1a7d34c"
+  },
+  "src/Services/Curriculum/Lessons/useGetLessonById.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3856,
+    "ast_hash": "be808833477317fbbd46c0f229f308c3",
+    "semantic_hash": "be808833477317fbbd46c0f229f308c3"
+  },
+  "src/Services/Curriculum/Lessons/useGetLessons.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3856041,
+    "ast_hash": "a49ba5649bfdba12ce4ba1b7fc80e12a",
+    "semantic_hash": "a49ba5649bfdba12ce4ba1b7fc80e12a"
+  },
+  "src/Services/Curriculum/Lessons/usePublishLesson.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3856082,
+    "ast_hash": "ba0c8332bea7971d62ce4b371d801d01",
+    "semantic_hash": "ba0c8332bea7971d62ce4b371d801d01"
+  },
+  "src/Services/Curriculum/Lessons/useUpdateLesson.tsx": {
+    "mtime": 1793799040.6370623,
+    "seen": 1795882244.3856125,
+    "ast_hash": "670d950b176126b9a157bd8b4823e798",
+    "semantic_hash": "670d950b176126b9a157bd8b4823e798"
+  },
+  "src/Services/Curriculum/Levels/typeLevel.ts": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3856165,
+    "ast_hash": "dc4e11920b293ab331a188e990f33a0f",
+    "semantic_hash": "dc4e11920b293ab331a188e990f33a0f"
+  },
+  "src/Services/Curriculum/Levels/useAddLevel.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3856208,
+    "ast_hash": "48444d51530e543c567fea0d839142c9",
+    "semantic_hash": "48444d51530e543c567fea0d839142c9"
+  },
+  "src/Services/Curriculum/Levels/useDeleteLevel.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3856246,
+    "ast_hash": "e4a8a5b0694b61f8e7007c59c4bc4398",
+    "semantic_hash": "e4a8a5b0694b61f8e7007c59c4bc4398"
+  },
+  "src/Services/Curriculum/Levels/useGetLevels.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.385629,
+    "ast_hash": "dfdd200380775f5711cc999a6247a10f",
+    "semantic_hash": "dfdd200380775f5711cc999a6247a10f"
+  },
+  "src/Services/Curriculum/Levels/useUpdateLevel.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.385633,
+    "ast_hash": "1d4626b61b8bde452e886b09ae439eb9",
+    "semantic_hash": "1d4626b61b8bde452e886b09ae439eb9"
+  },
+  "src/Services/Curriculum/Stages/typeStage.ts": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.385637,
+    "ast_hash": "10bb9153e28012935251a9dbba2cfe20",
+    "semantic_hash": "10bb9153e28012935251a9dbba2cfe20"
+  },
+  "src/Services/Curriculum/Stages/useAddStage.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3856466,
+    "ast_hash": "319e08bbd32aea5b7308e0ab87b08d35",
+    "semantic_hash": "319e08bbd32aea5b7308e0ab87b08d35"
+  },
+  "src/Services/Curriculum/Stages/useDeleteStage.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3856506,
+    "ast_hash": "bd59cef24325ceaacbf13e555b67004b",
+    "semantic_hash": "bd59cef24325ceaacbf13e555b67004b"
+  },
+  "src/Services/Curriculum/Stages/useGetStages.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.385655,
+    "ast_hash": "117614a39c619f3b42f56105be0b5053",
+    "semantic_hash": "117614a39c619f3b42f56105be0b5053"
+  },
+  "src/Services/Curriculum/Stages/useUpdateStage.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3856592,
+    "ast_hash": "6d3932bc715ece348e08b555744d0c70",
+    "semantic_hash": "6d3932bc715ece348e08b555744d0c70"
+  },
+  "src/Services/Curriculum/Units/typeUnit.ts": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3856633,
+    "ast_hash": "e7a897980f93c5d5fa0ab7ebc977a3e6",
+    "semantic_hash": "e7a897980f93c5d5fa0ab7ebc977a3e6"
+  },
+  "src/Services/Curriculum/Units/useGetUnits.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.385667,
+    "ast_hash": "4e00ba06408c2227f1c82fa809fc5d8e",
+    "semantic_hash": "4e00ba06408c2227f1c82fa809fc5d8e"
+  },
+  "src/Services/Curriculum/useTranscrireAudio.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3856714,
+    "ast_hash": "e98f9ae12164826f628a5a978861ea82",
+    "semantic_hash": "e98f9ae12164826f628a5a978861ea82"
+  },
+  "src/Services/Fatin/apiErrorText.ts": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3856785,
+    "ast_hash": "d4bb8c6e75cd0ac0f8f2a5b0eefbf84a",
+    "semantic_hash": "d4bb8c6e75cd0ac0f8f2a5b0eefbf84a"
+  },
+  "src/Services/Fatin/types.ts": {
+    "mtime": 1795005090.8420036,
+    "seen": 1795882244.3856823,
+    "ast_hash": "219dab7a22078ae295186064a257a92e",
+    "semantic_hash": "219dab7a22078ae295186064a257a92e"
+  },
+  "src/Services/Fatin/useAdminReports.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3856866,
+    "ast_hash": "bd7b784d51dab2eb90c794c303493d56",
+    "semantic_hash": "bd7b784d51dab2eb90c794c303493d56"
+  },
+  "src/Services/Fatin/useStudentLearning.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3856907,
+    "ast_hash": "a99dfe9e908a2047858e4e79fd02f2a9",
+    "semantic_hash": "a99dfe9e908a2047858e4e79fd02f2a9"
+  },
+  "src/Services/Fatin/useTeacherContent.tsx": {
+    "mtime": 1795189929.0796611,
+    "seen": 1795882244.3856947,
+    "ast_hash": "8e7f4cf4bc05a41955fb18ec8ad8b6ba",
+    "semantic_hash": "8e7f4cf4bc05a41955fb18ec8ad8b6ba"
+  },
+  "src/Services/Profile/useGetProfile.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3856988,
+    "ast_hash": "5a9a76312197b364425d13771690075a",
+    "semantic_hash": "5a9a76312197b364425d13771690075a"
+  },
+  "src/Services/Profile/useUpdateProfile.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857026,
+    "ast_hash": "fa096984e8798c1aef5f03db7a7a6c53",
+    "semantic_hash": "fa096984e8798c1aef5f03db7a7a6c53"
+  },
+  "src/Services/Skills/typeSkill.ts": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857067,
+    "ast_hash": "3891ed1eeba59c0c3544fb2361b5e858",
+    "semantic_hash": "3891ed1eeba59c0c3544fb2361b5e858"
+  },
+  "src/Services/Skills/useAddChunk.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857105,
+    "ast_hash": "c4af14bebc496d1f605dca568d19caeb",
+    "semantic_hash": "c4af14bebc496d1f605dca568d19caeb"
+  },
+  "src/Services/Skills/useAddPrerequisite.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857148,
+    "ast_hash": "7047f1fe45db58ffb6db3e546052ebf1",
+    "semantic_hash": "7047f1fe45db58ffb6db3e546052ebf1"
+  },
+  "src/Services/Skills/useAddSkill.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857188,
+    "ast_hash": "784cd5d400dafcccfcf0c0572fef663e",
+    "semantic_hash": "784cd5d400dafcccfcf0c0572fef663e"
+  },
+  "src/Services/Skills/useDeleteChunk.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857226,
+    "ast_hash": "ef9e530a79f907349a7b68684325da08",
+    "semantic_hash": "ef9e530a79f907349a7b68684325da08"
+  },
+  "src/Services/Skills/useDeletePrerequisite.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857267,
+    "ast_hash": "e936944f64079681d637aa0e67e99151",
+    "semantic_hash": "e936944f64079681d637aa0e67e99151"
+  },
+  "src/Services/Skills/useDeleteSkill.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857305,
+    "ast_hash": "72b30512cc8b5cd57841cdcbcfb25af0",
+    "semantic_hash": "72b30512cc8b5cd57841cdcbcfb25af0"
+  },
+  "src/Services/Skills/useGetChunks.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857346,
+    "ast_hash": "b5886ca2f076b0b10edf3f64281a6787",
+    "semantic_hash": "b5886ca2f076b0b10edf3f64281a6787"
+  },
+  "src/Services/Skills/useGetPrerequisites.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857386,
+    "ast_hash": "a5022b62f833ee6c41101e8cd2b9d72c",
+    "semantic_hash": "a5022b62f833ee6c41101e8cd2b9d72c"
+  },
+  "src/Services/Skills/useGetSkills.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857455,
+    "ast_hash": "d7e29ebacace43ee2b1a0e41c0014eb3",
+    "semantic_hash": "d7e29ebacace43ee2b1a0e41c0014eb3"
+  },
+  "src/Services/Skills/useUpdateChunk.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857496,
+    "ast_hash": "778d1db22967fd50c1933fae569a8a0d",
+    "semantic_hash": "778d1db22967fd50c1933fae569a8a0d"
+  },
+  "src/Services/Skills/useUpdatePrerequisite.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857536,
+    "ast_hash": "b7b7a47f614b5717e75e07b2f15dd26f",
+    "semantic_hash": "b7b7a47f614b5717e75e07b2f15dd26f"
+  },
+  "src/Services/Skills/useUpdateSkill.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857574,
+    "ast_hash": "26c511e2f26205ac306409f7b6612cd5",
+    "semantic_hash": "26c511e2f26205ac306409f7b6612cd5"
+  },
+  "src/Services/Teacher/useGetDashboardTeacher.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857615,
+    "ast_hash": "c03dc03922d4516808809121a5fc7fd5",
+    "semantic_hash": "c03dc03922d4516808809121a5fc7fd5"
+  },
+  "src/Services/Teacher/useGetOverviewTeacher.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857656,
+    "ast_hash": "5a9decfadbba986a280ad40b9b3795e0",
+    "semantic_hash": "5a9decfadbba986a280ad40b9b3795e0"
+  },
+  "src/Services/Teacher/useGetStudentProgressTeacher.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857694,
+    "ast_hash": "31681815d9fdeb22333dfca25e72e3f9",
+    "semantic_hash": "31681815d9fdeb22333dfca25e72e3f9"
+  },
+  "src/Services/Teacher/useGetUnitPerformenceTeacher.tsx": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857737,
+    "ast_hash": "bb1950d668279db568b3e4dbf97162ab",
+    "semantic_hash": "bb1950d668279db568b3e4dbf97162ab"
+  },
+  "src/api/BaseUrl.ts": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857777,
+    "ast_hash": "f3f3c5ecbfe7257c828bbc56e39d15e6",
+    "semantic_hash": "f3f3c5ecbfe7257c828bbc56e39d15e6"
+  },
+  "src/api/endpoints.ts": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857818,
+    "ast_hash": "1adb15e1e30601f9218e95886fadf508",
+    "semantic_hash": "1adb15e1e30601f9218e95886fadf508"
+  },
+  "src/api/unwrapList.ts": {
+    "mtime": 1793799040.6380625,
+    "seen": 1795882244.3857858,
+    "ast_hash": "01a24bba695092411b936b4a8a4d3b8f",
+    "semantic_hash": "01a24bba695092411b936b4a8a4d3b8f"
+  },
+  "src/i18n.ts": {
+    "mtime": 1793799040.6390624,
+    "seen": 1795882244.3857899,
+    "ast_hash": "b39f81dc354712c886473902e4f4a83e",
+    "semantic_hash": "b39f81dc354712c886473902e4f4a83e"
+  },
+  "src/main.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3857942,
+    "ast_hash": "c0a1963f43e3904dd5aa245144b353ff",
+    "semantic_hash": "c0a1963f43e3904dd5aa245144b353ff"
+  },
+  "src/router/AuthRouter.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.385798,
+    "ast_hash": "9aeabb6999e3b3d9385c9b3870fcda78",
+    "semantic_hash": "9aeabb6999e3b3d9385c9b3870fcda78"
+  },
+  "src/router/MainRouter.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3858018,
+    "ast_hash": "11d1c1a0878a85f3331586829bec10a8",
+    "semantic_hash": "11d1c1a0878a85f3331586829bec10a8"
+  },
+  "src/router/router.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3858056,
+    "ast_hash": "b9b855d48841ae6630d67e2de2496247",
+    "semantic_hash": "b9b855d48841ae6630d67e2de2496247"
+  },
+  "src/router/type.ts": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3858097,
+    "ast_hash": "b09bb650f45a1c40bcd7a460eda066a1",
+    "semantic_hash": "b09bb650f45a1c40bcd7a460eda066a1"
+  },
+  "src/theme/AppTheme.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3858137,
+    "ast_hash": "c2e309e72df6f538ff2cd9f443542055",
+    "semantic_hash": "c2e309e72df6f538ff2cd9f443542055"
+  },
+  "src/ui/DataPanel.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3858178,
+    "ast_hash": "f7d3c754a54006d55c87355a171d1b9d",
+    "semantic_hash": "f7d3c754a54006d55c87355a171d1b9d"
+  },
+  "src/ui/FatinChrome.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.385822,
+    "ast_hash": "2f643371dc2f5358e6c5892b2601ef10",
+    "semantic_hash": "2f643371dc2f5358e6c5892b2601ef10"
+  },
+  "src/ui/FatinModal.tsx": {
+    "mtime": 1795199715.107256,
+    "seen": 1795882244.3858259,
+    "ast_hash": "4caaaa63b9aec0d4947eef7d7bba6b57",
+    "semantic_hash": "4caaaa63b9aec0d4947eef7d7bba6b57"
+  },
+  "src/ui/ImageUploader.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.38583,
+    "ast_hash": "ef3889e3f33806f055019a6fbfd270ea",
+    "semantic_hash": "ef3889e3f33806f055019a6fbfd270ea"
+  },
+  "src/ui/LoadingSpinner.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.385834,
+    "ast_hash": "d03ad495e433cefd5cc30a7d3423c715",
+    "semantic_hash": "d03ad495e433cefd5cc30a7d3423c715"
+  },
+  "src/ui/PageShell.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.385838,
+    "ast_hash": "6c190091e52fb3b7045a405c9e408718",
+    "semantic_hash": "6c190091e52fb3b7045a405c9e408718"
+  },
+  "src/ui/PageToolbar.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3858418,
+    "ast_hash": "10aa0f61b858668076214a832e9d3a01",
+    "semantic_hash": "10aa0f61b858668076214a832e9d3a01"
+  },
+  "src/ui/RelationSelect.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.385846,
+    "ast_hash": "651b96a288e3171927a548fe109906b2",
+    "semantic_hash": "651b96a288e3171927a548fe109906b2"
+  },
+  "src/ui/SpinnerLoader.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3858504,
+    "ast_hash": "08313115d9e4b37cd61560bcf517954d",
+    "semantic_hash": "08313115d9e4b37cd61560bcf517954d"
+  },
+  "src/ui/StatCard.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3858542,
+    "ast_hash": "70b6fd21476717fcca9eb3a46ff7b8a1",
+    "semantic_hash": "70b6fd21476717fcca9eb3a46ff7b8a1"
+  },
+  "src/ui/attention.ts": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3858583,
+    "ast_hash": "63f52c91db95b5cb44283007a44472ce",
+    "semantic_hash": "63f52c91db95b5cb44283007a44472ce"
+  },
+  "src/ui/fatinDashboardUi.tsx": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3858624,
+    "ast_hash": "87abdb803166cb67bd3ac80731e1edce",
+    "semantic_hash": "87abdb803166cb67bd3ac80731e1edce"
+  },
+  "src/utils/phone.ts": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3858662,
+    "ast_hash": "bc16979f8d52cc48c0386be3113cde3e",
+    "semantic_hash": "bc16979f8d52cc48c0386be3113cde3e"
+  },
+  "src/vite-env.d.ts": {
+    "mtime": 1793799040.6400623,
+    "seen": 1795882244.3858702,
+    "ast_hash": "0352474ba2918efe13895edbc3780d94",
+    "semantic_hash": "0352474ba2918efe13895edbc3780d94"
+  }
+}

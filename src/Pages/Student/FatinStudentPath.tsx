@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { LuCheck, LuLock } from "react-icons/lu";
 import { useStudentPath } from "../../Services/Fatin/useStudentLearning";
-import type { LessonStatus, PathUnit } from "../../Services/Fatin/types";
+import type { PathLesson, PathUnit } from "../../Services/Fatin/types";
 import { useFatinChrome } from "../../ui/FatinChrome";
 import { EmptyNote, Loading } from "./fatinStudentUi";
 
@@ -16,12 +17,6 @@ const UNIT_CHIP: Record<PathUnit["status"], { label: string; cls: string }> = {
   in_progress: { label: "قيد التقدم", cls: "bg-[#FFF4D6] text-[#8A5A00]" },
   available: { label: "ابدأ الآن", cls: "bg-[#E7F2ED] text-[#0F5C47]" },
   locked: { label: "مقفلة", cls: "bg-[#EEF3F1] text-[#4C6A63]" },
-};
-
-const LESSON_MARK: Record<LessonStatus, { mark: string; cls: string }> = {
-  done: { mark: "✓", cls: "bg-[#1B7F5C] text-white" },
-  current: { mark: "●", cls: "bg-[#E0A526] text-white" },
-  locked: { mark: "○", cls: "bg-[#EEF3F1] text-[#9DB1AA]" },
 };
 
 // Écran S2 du design : unités d'une matière, leçons et verrouillage par maîtrise.
@@ -85,9 +80,38 @@ export default function FatinStudentPath() {
   );
 }
 
+function ProgressRing({ ratio, size = 48 }: { ratio: number; size?: number }) {
+  const r = (size - 6) / 2;
+  const circumference = 2 * Math.PI * r;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90 shrink-0" aria-hidden="true">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#E7F2ED" strokeWidth="4" />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        fill="none"
+        stroke="#1B7F5C"
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={circumference * (1 - ratio)}
+      />
+    </svg>
+  );
+}
+
+function highlightLessons(lessons: PathLesson[]): PathLesson[] {
+  const currentIndex = lessons.findIndex((lesson) => lesson.status === "current");
+  if (currentIndex === -1) return lessons.slice(0, 2);
+  return lessons.slice(currentIndex, currentIndex + 2);
+}
+
 function UnitCard({ unit }: { unit: PathUnit }) {
   const chip = UNIT_CHIP[unit.status];
   const locked = unit.status === "locked";
+  const masteredLessons = unit.lessons.filter((lesson) => lesson.status === "done").length;
+  const shown = locked ? [] : highlightLessons(unit.lessons);
 
   return (
     <article className={`rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(0,0,0,0.06)] ${locked ? "opacity-70" : ""}`}>
@@ -99,26 +123,28 @@ function UnitCard({ unit }: { unit: PathUnit }) {
       {unit.central_question && <p className="mt-1 text-sm text-[#4C6A63]">{unit.central_question}</p>}
 
       {locked ? (
-        <p className="mt-3 rounded-xl bg-[#F3F7F5] px-3 py-2 text-sm text-[#4C6A63]">
-          🔒 تُفتح بعد إتمام {unit.locked_by_unit?.code ?? "الوحدة السابقة"}
+        <p className="mt-3 flex items-center gap-2 rounded-xl bg-[#F3F7F5] px-3 py-2 text-sm text-[#4C6A63]">
+          <LuLock size={14} className="shrink-0" aria-hidden="true" />
+          تُفتح بعد إتمام {unit.locked_by_unit?.code ?? "الوحدة السابقة"}
         </p>
       ) : (
         <>
-          <ul className="mt-3 space-y-2">
-            {unit.lessons.map((lesson) => {
-              const mark = LESSON_MARK[lesson.status];
-              return (
-                <li key={lesson.id} className={`flex items-center gap-2 text-sm ${lesson.status === "locked" ? "text-[#9DB1AA]" : "text-[#12302B]"}`}>
-                  <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${mark.cls}`}>{mark.mark}</span>
-                  <span className={lesson.status === "current" ? "font-extrabold" : ""}>
-                    {lesson.code.split("-").pop()} · {lesson.title}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#E7F2ED]">
-            <div className="h-full rounded-full bg-[#1B7F5C]" style={{ width: `${Math.round(unit.progress * 100)}%` }} />
+          <div className="mt-3 flex items-center gap-3 rounded-xl bg-[#F8FBFA] p-3">
+            <ProgressRing ratio={unit.progress} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-bold text-[#12302B]">
+                {masteredLessons} من {unit.lessons.length} درسًا مكتملًا
+              </p>
+              {shown.map((lesson) => (
+                <p
+                  key={lesson.id}
+                  className={`mt-0.5 truncate text-[12px] ${lesson.status === "current" ? "font-bold text-[#8A5A00]" : lesson.status === "done" ? "text-[#4C6A63]" : "text-[#9DB1AA]"}`}
+                >
+                  {lesson.status === "done" && <LuCheck size={11} className="ms-1 inline shrink-0" aria-hidden="true" />}
+                  {lesson.code.split("-").pop()} · {lesson.title}
+                </p>
+              ))}
+            </div>
           </div>
           <Link to={`/units/${unit.id}`} className="fatin-btn mt-3 flex items-center justify-center">
             خريطة المهارات

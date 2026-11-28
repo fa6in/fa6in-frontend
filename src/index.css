@@ -1427,6 +1427,7 @@ html[dir="rtl"] body {
 .student-frame {
   height: 100dvh;
   overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 @media (min-width: 768px) {
@@ -1444,6 +1445,14 @@ html[dir="rtl"] body {
 
   .student-frame {
     height: calc(100dvh - 48px);
+  }
+
+  .student-tabbar-portal {
+    bottom: 28px;
+  }
+
+  .student-tabbar {
+    border-radius: 0 0 28px 28px;
   }
 }
 
@@ -1586,13 +1595,24 @@ textarea.fatin-field {
   min-width: 640px;
 }
 
-.student-tabbar {
-  position: sticky;
+.student-tabbar-spacer {
+  height: 64px;
+}
+
+.student-tabbar-portal {
+  position: fixed;
+  inset-inline: 0;
   bottom: 0;
   z-index: 40;
-  margin-top: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.student-tabbar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+  max-width: 430px;
   background: #fff;
   border-top: 1px solid #dce8e3;
   padding: 8px 6px calc(8px + env(safe-area-inset-bottom));

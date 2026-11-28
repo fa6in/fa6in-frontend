@@ -34,7 +34,7 @@ export function Chip({ bg, fg, children }: { bg: string; fg: string; children: R
 /** Bandeau vert des écrans élève (fil d'Ariane + titre), comme dans le design. */
 export function StudentBanner({ kicker, title, children }: { kicker: string; title: string; children?: ReactNode }) {
   return (
-    <header className="bg-[#0F5C47] px-5 pb-4 pt-6 text-white lg:mx-7 lg:rounded-2xl">
+    <header className="bg-[#0F5C47] px-5 pb-4 pt-6 text-white lg:mx-auto lg:max-w-2xl lg:rounded-2xl">
       <p className="text-[13px] text-white/85">{kicker}</p>
       <h1 className="mt-0.5 text-[22px] font-extrabold">{title}</h1>
       {children}
