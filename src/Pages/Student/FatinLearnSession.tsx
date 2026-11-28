@@ -16,9 +16,9 @@ import { API_ENDPOINTS } from "../../api/endpoints";
 import { unwrapList } from "../../api/unwrapList";
 import { useNextAction, useSubmitAnswer } from "../../Services/Fatin/useStudentLearning";
 import { apiErrorText } from "../../Services/Fatin/apiErrorText";
-import type { NextAction, SessionChunk, SessionContext, SubmitResult } from "../../Services/Fatin/types";
+import type { InterventionStep, NextAction, SessionChunk, SessionContext, SubmitResult } from "../../Services/Fatin/types";
 import { useFatinChrome } from "../../ui/FatinChrome";
-import { BottomSheet, EmptyNote, Loading, PrimaryButton, SecondaryButton, pct } from "./fatinStudentUi";
+import { BottomSheet, Chip, EmptyNote, ERROR_COLOR, ERROR_LABEL, Loading, PrimaryButton, SecondaryButton, pct } from "./fatinStudentUi";
 import { CircularTimer } from "./LearnUi/CircularTimer";
 import { ExplorerTrail } from "./LearnUi/ExplorerTrail";
 import { MasteryCelebration } from "./LearnUi/MasteryCelebration";
@@ -94,6 +94,8 @@ export default function FatinLearnSession() {
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [reminder, setReminder] = useState<Reminder | null>(null);
   const [answerFlash, setAnswerFlash] = useState<"correct" | "wrong" | null>(null);
+  const [wrongFeedback, setWrongFeedback] = useState<SubmitResult["feedback"]>(null);
+  const [intervention, setIntervention] = useState<Pick<InterventionStep, "error_type" | "step_index" | "steps_total"> | null>(null);
   // Mémorise la règle et l'exemple (texte + image) dès qu'ils sont affichés,
   // pour permettre d'y revenir via les étapes "قاعدة"/"مثال" du bandeau
   // même après être passé à la suite. Si la skill est ouverte alors que la
@@ -112,18 +114,27 @@ export default function FatinLearnSession() {
 
   useFatinChrome({ subtitle: session ? session.skill.name : "" });
 
-  const showChunk = useCallback((next: SessionChunk | null, context: SessionContext) => {
-    setChunk(next);
-    setSession(context);
-    setAnswer("");
-    setShowHint(false);
-    setReminder(null);
-    if (next?.chunk_type === "rule") setRuleChunk({ title: "القاعدة", content: next.content, image: next.image });
-    else if (next?.chunk_type === "example") setExampleChunk({ title: "مثال", content: next.content, image: next.image });
-    setLoaded(true);
-    startedAt.current = Date.now();
-    setElapsed(0);
-  }, []);
+  const showChunk = useCallback(
+    (
+      next: SessionChunk | null,
+      context: SessionContext,
+      interventionStep?: Pick<InterventionStep, "error_type" | "step_index" | "steps_total"> | null,
+    ) => {
+      setChunk(next);
+      setSession(context);
+      setAnswer("");
+      setShowHint(false);
+      setReminder(null);
+      setWrongFeedback(null);
+      setIntervention(interventionStep ?? context.intervention ?? null);
+      if (next?.chunk_type === "rule") setRuleChunk({ title: "القاعدة", content: next.content, image: next.image });
+      else if (next?.chunk_type === "example") setExampleChunk({ title: "مثال", content: next.content, image: next.image });
+      setLoaded(true);
+      startedAt.current = Date.now();
+      setElapsed(0);
+    },
+    [],
+  );
 
   // Affiche la règle/l'exemple mis en cache, ou va le chercher si
   // l'onboarding de cette skill est déjà passé (rule_seen/example_seen) et
@@ -166,7 +177,7 @@ export default function FatinLearnSession() {
           return;
         }
         setSheet(null);
-        showChunk(data.chunk, data.session);
+        showChunk(data.chunk, data.session, data.intervention);
       },
       onError: (error) => {
         setLoaded(true);
@@ -203,6 +214,7 @@ export default function FatinLearnSession() {
       {
         onSuccess: (result) => {
           setSession(result.session);
+          setIntervention(result.session.intervention ?? null);
           if (result.mastered_now) {
             setSheet({ kind: "mastered", result });
             return;
@@ -211,15 +223,23 @@ export default function FatinLearnSession() {
             setSheet({ kind: "redirect", skillName: result.redirect.skill.name, attempts: result.redirect.attempts });
             return;
           }
-          if (result.is_correct) message.success(pickMessage(CORRECT_MESSAGES));
-          else message.error(pickMessage(WRONG_MESSAGES));
-          // Laisse le temps de voir le halo de couleur sur la carte avant de
-          // passer à l'exercice suivant (sinon la transition est trop brutale).
-          setAnswerFlash(result.is_correct ? "correct" : "wrong");
-          window.setTimeout(() => {
-            setAnswerFlash(null);
-            loadNext();
-          }, 700);
+          if (result.is_correct) {
+            message.success(pickMessage(CORRECT_MESSAGES));
+            setWrongFeedback(null);
+            // Laisse le temps de voir le halo vert avant de passer à la
+            // suite (sinon la transition est trop brutale).
+            setAnswerFlash("correct");
+            window.setTimeout(() => {
+              setAnswerFlash(null);
+              loadNext();
+            }, 700);
+          } else {
+            setWrongFeedback(result.feedback);
+            // Pas d'avancée automatique sur une mauvaise réponse : la
+            // remédiation (catégorie d'erreur + règle/exemple) doit rester
+            // affichée jusqu'à ce que l'élève clique lui-même sur "استمرار".
+            setAnswerFlash("wrong");
+          }
         },
         onError: (error) => message.error(apiErrorText(error)),
       },
@@ -265,13 +285,21 @@ export default function FatinLearnSession() {
   ) : isPractice ? (
     <motion.button
       type="button"
-      onClick={check}
-      disabled={!answer.trim() || submit.isPending || !!answerFlash}
+      onClick={
+        answerFlash === "wrong"
+          ? () => {
+              setAnswerFlash(null);
+              setWrongFeedback(null);
+              loadNext();
+            }
+          : check
+      }
+      disabled={answerFlash === "wrong" ? nextAction.isPending : !answer.trim() || submit.isPending || !!answerFlash}
       animate={{
         backgroundColor: answerFlash === "correct" ? "#1B7F5C" : answerFlash === "wrong" ? "#E0745A" : "#17A673",
         borderBottomColor: answerFlash === "correct" ? "#145E45" : answerFlash === "wrong" ? "#B84F38" : "#0F7A54",
       }}
-      whileTap={!answer.trim() || submit.isPending || !!answerFlash ? undefined : { scale: 0.98, borderBottomWidth: 2 }}
+      whileTap={answerFlash === "correct" || submit.isPending ? undefined : { scale: 0.98, borderBottomWidth: 2 }}
       transition={{ duration: 0.25 }}
       className="flex min-h-[58px] w-full items-center justify-center gap-2 rounded-2xl border-b-[5px] px-5 text-[18px] font-extrabold text-white shadow-lg disabled:opacity-50"
     >
@@ -282,7 +310,13 @@ export default function FatinLearnSession() {
           <PiCheckCircleBold className="text-xl" aria-hidden /> إجابة صحيحة
         </>
       ) : answerFlash === "wrong" ? (
-        "لنراجع معًا"
+        nextAction.isPending ? (
+          "..."
+        ) : (
+          <>
+            استمرار <PiArrowLeftBold className="text-lg" aria-hidden />
+          </>
+        )
       ) : (
         <>
           تحقق من الإجابة <PiArrowLeftBold className="text-lg" aria-hidden />
@@ -354,6 +388,23 @@ export default function FatinLearnSession() {
       </header>
 
       <div className="flex flex-col gap-3 px-4 pb-2 pt-4 lg:mx-auto lg:max-w-4xl lg:px-7">
+        {intervention && (
+          <div
+            className="flex items-center justify-between rounded-2xl px-4 py-2.5"
+            style={{ background: `${ERROR_COLOR[intervention.error_type]}14`, border: `1px solid ${ERROR_COLOR[intervention.error_type]}55` }}
+          >
+            <div className="flex items-center gap-2">
+              <PiArrowUDownLeftBold className="text-base" style={{ color: ERROR_COLOR[intervention.error_type] }} aria-hidden />
+              <span className="text-[13px] font-extrabold" style={{ color: ERROR_COLOR[intervention.error_type] }}>
+                مراجعة: {ERROR_LABEL[intervention.error_type]}
+              </span>
+            </div>
+            <span className="text-[12px] font-bold text-muted">
+              الخطوة {intervention.step_index} من {intervention.steps_total}
+            </span>
+          </div>
+        )}
+
         {!chunk && session && <EmptyNote>لا يوجد محتوى لهذه الخطوة بعد. سيضيفه المعلم قريبًا.</EmptyNote>}
 
         <AnimatePresence mode="wait">
@@ -486,6 +537,33 @@ export default function FatinLearnSession() {
                     <div className="mt-4 overflow-hidden rounded-xl border border-line bg-surface">
                       <img src={chunk.image} alt={chunk.title || "صورة توضيحية"} className="mx-auto max-h-[26rem] w-full object-contain" />
                     </div>
+                  )}
+                </section>
+              )}
+
+              {isPractice && wrongFeedback && !answerFlash && (
+                <section className="rounded-2xl border-[1.5px] bg-white p-4" style={{ borderColor: ERROR_COLOR[wrongFeedback.category] }}>
+                  <div className="flex items-center gap-2">
+                    <Chip bg={`${ERROR_COLOR[wrongFeedback.category]}1A`} fg={ERROR_COLOR[wrongFeedback.category]}>
+                      {ERROR_LABEL[wrongFeedback.category]}
+                    </Chip>
+                  </div>
+                  {wrongFeedback.message && (
+                    <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed" dir="auto">
+                      {wrongFeedback.message}
+                    </p>
+                  )}
+                  {wrongFeedback.rule && (
+                    <p className="mt-2 whitespace-pre-line text-sm text-muted" dir="auto">
+                      <span className="font-bold">القاعدة: </span>
+                      {wrongFeedback.rule}
+                    </p>
+                  )}
+                  {wrongFeedback.example && (
+                    <p className="mt-2 whitespace-pre-line text-sm text-muted" dir="auto">
+                      <span className="font-bold">مثال: </span>
+                      {wrongFeedback.example}
+                    </p>
                   )}
                 </section>
               )}

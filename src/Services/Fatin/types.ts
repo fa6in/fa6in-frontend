@@ -102,6 +102,28 @@ export type SessionChunk = {
   image: string | null;
 };
 
+// Étape d'une séquence de remédiation (Concept/Procédure/Étourderie, §6 du
+// guide FATIN). `step_index`/`steps_total` permettent d'afficher "Étape 2/4".
+export type InterventionStep = {
+  id: number;
+  error_type: ErrorCategory;
+  reason: string | null;
+  step: string;
+  step_label: string | null;
+  step_index: number;
+  steps_total: number;
+};
+
+// Renvoyé par /answer/ au moment où une séquence de remédiation démarre
+// (pas d'index courant : c'est toujours le début, `steps` liste tout le
+// parcours prévu).
+export type InterventionStarted = {
+  id: number;
+  error_type: ErrorCategory;
+  reason: string | null;
+  steps: string[];
+};
+
 export type SessionContext = {
   skill: {
     id: number;
@@ -131,10 +153,22 @@ export type SessionContext = {
   };
   chunk_counts: Partial<Record<ChunkType, number>>;
   hint: string | null;
+  // Séquence de remédiation en cours sur cette compétence, s'il y en a une
+  // (indépendant du chunk affiché à l'instant t).
+  intervention?: Pick<InterventionStep, "id" | "error_type" | "step_index" | "steps_total"> | null;
 };
 
+export type NextActionMode = "learn" | "group" | "verify" | "intervention";
+
 export type NextAction =
-  | { action: "show_chunk"; chunk: SessionChunk | null; session: SessionContext; context: { reason: string } }
+  | {
+      action: "show_chunk";
+      chunk: SessionChunk | null;
+      session: SessionContext;
+      context: { reason: string };
+      mode?: NextActionMode;
+      intervention?: InterventionStep | null;
+    }
   | {
       action: "redirect_to_prerequisite";
       chunk: SessionChunk | null;
@@ -143,6 +177,19 @@ export type NextAction =
       previous_skill: { id: number; code: string; mastery: number; attempts: number };
       message: string;
     };
+
+export type MasteryLevel = "low" | "medium" | "high";
+
+// Résultat d'évaluation d'un groupe d'exercices (§3 et §4 du guide),
+// présent uniquement sur la réponse qui termine/évalue un groupe —
+// `null` sur les réponses intermédiaires (groupe pas encore jugé, §3.2).
+export type EvaluationResult = {
+  mastery: number;
+  mastery_level: MasteryLevel;
+  judged: boolean;
+  dominant_error_type: ErrorCategory | null;
+  intervention: InterventionStarted | null;
+};
 
 export type SubmitResult = {
   is_correct: boolean;
@@ -154,6 +201,12 @@ export type SubmitResult = {
   next_skill: (Ref & { unit_id: number }) | null;
   redirect: null | { skill: Ref; attempts: number; mastery: number };
   session: SessionContext;
+  // Non-null seulement quand cette réponse vient de clore un groupe
+  // d'exercices (le Decision Engine a statué sur l'étape suivante).
+  evaluation?: EvaluationResult | null;
+  // Contexte de la réponse qu'on vient de soumettre : fait partie d'une
+  // séquence de remédiation, d'un groupe d'exercices ordinaire, ou libre.
+  answer_context?: "intervention" | "group" | "free";
 };
 
 // ==================== Enseignant (T1 → T11) ====================
