@@ -36,6 +36,7 @@ export type PathLesson = {
   code: string;
   title: string;
   status: LessonStatus;
+  week: number | null;
   skills_total: number;
   skills_mastered: number;
 };
@@ -51,12 +52,16 @@ export type PathUnit = {
   skills_mastered: number;
   progress: number;
   locked_by_unit: { id: number; code: string } | null;
+  week: number | null;
+  next_opening_week: number | null;
   lessons: PathLesson[];
 };
 
 export type StudentPath = {
   subject: null | { id: number; name: string; color: string; icon: string; level_name: string };
   units: PathUnit[];
+  /** Semaine ouverte pour l'étudiant (null = rien n'est verrouillé). */
+  current_week?: number | null;
   subjects: { id: number; name: string; color: string }[];
 };
 
