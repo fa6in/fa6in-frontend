@@ -36,6 +36,7 @@ export type PathLesson = {
   code: string;
   title: string;
   status: LessonStatus;
+  week: number | null;
   skills_total: number;
   skills_mastered: number;
 };
@@ -47,6 +48,8 @@ export type PathUnit = {
   central_question: string | null;
   thumbnail: string | null;
   status: UnitStatus;
+  week: number | null;
+  next_opening_week: number | null;
   skills_total: number;
   skills_mastered: number;
   progress: number;
@@ -58,6 +61,7 @@ export type StudentPath = {
   subject: null | { id: number; name: string; color: string; icon: string; level_name: string };
   units: PathUnit[];
   subjects: { id: number; name: string; color: string }[];
+  current_week: number | null;
 };
 
 export type MapSkill = {
