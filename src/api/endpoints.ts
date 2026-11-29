@@ -43,6 +43,7 @@ export const API_ENDPOINTS = {
     errors: "api/assessment/errors/",
     logAnswers: "api/assessment/log-answers/",
     progress: "api/assessment/progress/",
+    engineSettings: "api/assessment/engine-settings/",
   },
   analytics: {
     classDashboard: "api/analytics/class-dashboard/",
@@ -62,6 +63,7 @@ export const API_ENDPOINTS = {
     progressSummary: (id: number | string) => `api/students/${id}/progress-summary/`,
     nextAction: (id: number | string) => `api/students/${id}/next-action/`,
     answer: (id: number | string) => `api/students/${id}/answer/`,
+    learningTrace: (id: number | string) => `api/students/${id}/learning-trace/`,
   },
   // Éditeur de contenu enseignant (T2 → T9)
   content: {

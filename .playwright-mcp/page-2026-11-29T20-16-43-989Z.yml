@@ -1,0 +1,37 @@
+- generic [ref=f3e2]:
+  - generic [ref=f3e3]:
+    - generic [ref=f3e4]:
+      - generic [ref=f3e5]:
+        - generic [ref=f3e6]:
+          - generic [ref=f3e7]: فَطِن
+          - generic [ref=f3e8]: مدير النظام
+        - button [ref=f3e9] [cursor=pointer]:
+          - img "menu-fold" [ref=f3e10]
+      - navigation [ref=f3e14]:
+        - generic [ref=f3e16] [cursor=pointer]:
+          - img "appstore" [ref=f3e18]
+          - generic [ref=f3e21]: نظرة عامة
+        - generic [ref=f3e23] [cursor=pointer]:
+          - img "team" [ref=f3e25]
+          - generic [ref=f3e28]: المستخدمون
+        - generic [ref=f3e30] [cursor=pointer]:
+          - img "book" [ref=f3e32]
+          - generic [ref=f3e35]: المنهج
+        - generic [ref=f3e37] [cursor=pointer]:
+          - img "audit" [ref=f3e39]
+          - generic [ref=f3e42]: التقييم
+        - generic [ref=f3e44] [cursor=pointer]:
+          - img "bar-chart" [ref=f3e46]
+          - generic [ref=f3e49]: التقارير
+        - generic [ref=f3e51] [cursor=pointer]:
+          - img "user" [ref=f3e53]
+          - generic [ref=f3e56]: حسابي
+      - button "تسجيل الخروج" [ref=f3e58] [cursor=pointer]
+    - main [ref=f3e63]:
+      - generic [ref=f3e67]:
+        - heading "التقييم" [level=1] [ref=f3e69]
+        - generic [ref=f3e70]:
+          - searchbox [ref=f3e75]
+          - button "—" [ref=f3e76] [cursor=pointer]: ف
+      - main [ref=f3e77]
+  - region "Notifications Alt+T"

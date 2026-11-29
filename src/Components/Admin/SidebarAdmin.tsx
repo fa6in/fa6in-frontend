@@ -9,6 +9,7 @@ import {
     BookOutlined,
     BarChartOutlined,
     UserOutlined,
+    AuditOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -44,6 +45,7 @@ const SidebarAdmin: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
                 { key: "board", label: "لوحتي", icon: <AppstoreOutlined />, path: "/" },
                 { key: "content", label: "محتواي", icon: <BookOutlined />, path: "/content" },
                 { key: "students", label: "طلابي", icon: <TeamOutlined />, path: "/students" },
+                { key: "assessment", label: "التقييم", icon: <AuditOutlined />, path: "/assessment" },
                 { key: "account", label: "حسابي", icon: <UserOutlined />, path: "/account" },
             ];
         }
@@ -67,6 +69,7 @@ const SidebarAdmin: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
             { key: "overview", label: "نظرة عامة", icon: <AppstoreOutlined />, path: "/" },
             { key: "users", label: "المستخدمون", icon: <TeamOutlined />, path: "/students", match: ["/wilayas"] },
             { key: "curriculum", label: "المنهج", icon: <BookOutlined />, path: "/curriculum", match: ["/content"] },
+            { key: "assessment", label: "التقييم", icon: <AuditOutlined />, path: "/assessment" },
             { key: "reports", label: "التقارير", icon: <BarChartOutlined />, path: "/analytics" },
             { key: "account", label: "حسابي", icon: <UserOutlined />, path: "/account" },
         ];

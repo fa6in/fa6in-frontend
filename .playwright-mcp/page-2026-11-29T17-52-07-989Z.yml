@@ -1,0 +1,74 @@
+- generic [active] [ref=f7e1]:
+  - generic [ref=f7e2]:
+    - generic [ref=f7e3]:
+      - generic [ref=f7e4]:
+        - generic [ref=f7e5]:
+          - generic [ref=f7e6]:
+            - generic [ref=f7e7]: فَطِن
+            - generic [ref=f7e8]: تلميذ
+          - button [ref=f7e9] [cursor=pointer]:
+            - img "menu-fold" [ref=f7e10]
+        - navigation [ref=f7e14]:
+          - generic [ref=f7e16] [cursor=pointer]:
+            - img "appstore" [ref=f7e18]
+            - generic [ref=f7e21]: الرئيسية
+          - generic [ref=f7e23] [cursor=pointer]:
+            - img "book" [ref=f7e25]
+            - generic [ref=f7e28]: مساري
+          - generic [ref=f7e30] [cursor=pointer]:
+            - img "bar-chart" [ref=f7e32]
+            - generic [ref=f7e35]: تقدمي
+          - generic [ref=f7e37] [cursor=pointer]:
+            - img "user" [ref=f7e39]
+            - generic [ref=f7e42]: حسابي
+        - button "تسجيل الخروج" [ref=f7e44] [cursor=pointer]
+      - main [ref=f7e49]:
+        - generic [ref=f7e53]:
+          - generic [ref=f7e54]:
+            - heading "جلسة تعلّم" [level=1] [ref=f7e55]
+            - paragraph [ref=f7e67]: عَدُّ وَتَعْيِينُ وَإِكْمَالُ الْعَدَدِ 3
+          - generic [ref=f7e56]:
+            - searchbox [ref=f7e61]
+            - button "التنبيهات" [ref=f7e68] [cursor=pointer]
+            - button "Fatima Ba" [ref=f7e72] [cursor=pointer]
+        - main [ref=f7e63]:
+          - generic [ref=f7e75]:
+            - generic [ref=f7e79]:
+              - generic [ref=f7e80]:
+                - generic [ref=f7e81]:
+                  - generic [ref=f7e82]:
+                    - generic [ref=f7e83]: 67٪ / الهدف 80٪
+                    - generic [ref=f7e84]: مستوى الإتقان
+                  - generic [ref=f7e87]: "صحيحة متتالية: 2 من 3"
+                - generic [ref=f7e88]:
+                  - paragraph [ref=f7e89]: الرياضيات › U02 › L03
+                  - heading "عَدُّ وَتَعْيِينُ وَإِكْمَالُ الْعَدَدِ 3" [level=1] [ref=f7e90]
+              - generic [ref=f7e91]:
+                - generic [ref=f7e94]:
+                  - button [ref=f7e95] [cursor=pointer]
+                  - generic [ref=f7e99]: قاعدة
+                - generic [ref=f7e100]:
+                  - button [ref=f7e101] [cursor=pointer]
+                  - generic [ref=f7e105]: مثال
+                - generic [ref=f7e106]: تمارين
+                - generic [ref=f7e111]: تطبيق
+            - generic [ref=f7e166]:
+              - generic [ref=f7e167]:
+                - generic [ref=f7e168]: "رَبْطُ الصُّورَةِ بِالْعَدَدِ: الدَّفْتَرَانِ (يَمِين)"
+                - 'generic "الوقت المتبقي: 53 ثانية" [ref=f7e194]':
+                  - generic [ref=f7e175]:
+                    - generic [ref=f7e176]: "53"
+                    - generic [ref=f7e177]: ثانية
+              - generic [ref=f7e178]:
+                - 'img "رَبْطُ الصُّورَةِ بِالْعَدَدِ: الدَّفْتَرَانِ (يَمِين)" [ref=f7e179]'
+                - generic [ref=f7e180]:
+                  - generic [ref=f7e181]: مَا هُوَ الْعَدَدُ الَّذِي يُنَاسِبُ صُورَةَ الدَّفْتَرَيْنِ (أَسْفَلَ الْيَمِينِ)؟
+                  - generic [ref=f7e182]:
+                    - button "2" [ref=f7e183] [cursor=pointer]
+                    - button "3" [ref=f7e186] [cursor=pointer]
+                    - button "1" [ref=f7e189] [cursor=pointer]
+            - button "تحقق من الإجابة" [disabled] [ref=f7e151]
+    - region "Notifications Alt+T"
+  - generic [ref=f7e198]:
+    - img "check-circle" [ref=f7e199]
+    - generic [ref=f7e202]: ممتاز! إجابة صحيحة!

@@ -1,0 +1,63 @@
+- generic [active] [ref=f5e1]:
+  - generic [ref=f5e2]:
+    - generic [ref=f5e19]:
+      - banner [ref=f5e20]:
+        - generic [ref=f5e23]:
+          - generic [ref=f5e24]:
+            - generic [ref=f5e25]:
+              - generic [ref=f5e26]:
+                - generic [ref=f5e27]: 60٪ / الهدف 80٪
+                - generic [ref=f5e28]: مستوى الإتقان
+              - generic [ref=f5e30]: "صحيحة متتالية: 1 من 3"
+            - generic [ref=f5e31]:
+              - paragraph [ref=f5e32]: الرياضيات › U01 › L05
+              - heading "تَحْدِيدُ وَتَتَبُّعُ مَسْلَكٍ لِلْوُصُولِ إِلَى هَدَفٍ" [level=1] [ref=f5e33]
+          - generic [ref=f5e34]:
+            - generic [ref=f5e37]:
+              - button [ref=f5e38] [cursor=pointer]
+              - generic [ref=f5e42]: قاعدة
+            - generic [ref=f5e43]:
+              - button [ref=f5e44] [cursor=pointer]
+              - generic [ref=f5e48]: مثال
+            - generic [ref=f5e49]: تمارين
+            - generic [ref=f5e54]: تطبيق
+      - generic [ref=f5e59]:
+        - generic [ref=f5e258]:
+          - generic [ref=f5e259]: "مراجعة: خطأ إهمالي"
+          - generic [ref=f5e263]: الخطوة 1 من 2
+        - generic [ref=f5e230]:
+          - generic [ref=f5e231]:
+            - generic [ref=f5e232]: أَقْصَرُ طَرِيقٍ إِلَى الْكُرَةِ
+            - 'generic "الوقت المتبقي: 51 ثانية" [ref=f5e264]':
+              - generic [ref=f5e239]:
+                - generic [ref=f5e240]: "51"
+                - generic [ref=f5e241]: ثانية
+          - generic [ref=f5e242]:
+            - img "أَقْصَرُ طَرِيقٍ إِلَى الْكُرَةِ" [ref=f5e243]
+            - generic [ref=f5e244]:
+              - generic [ref=f5e245]: لِيَصِلَ الْوَلَدُ إِلَى الْكُرَةِ فِي أَقْصَرِ طَرِيقٍ، مَاذَا يَفْعَلُ؟
+              - generic [ref=f5e246]:
+                - button "يَسْلُكُ الطَّرِيقَ الْمُبَاشِرَ الْمَفْتُوحَ بِأَقَلِّ انْعِطَافَاتٍ" [ref=f5e247] [cursor=pointer]
+                - button "يَدْخُلُ فِي كُلِّ الْمَمَرَّاتِ الْجَانِبِيَّةِ" [ref=f5e250] [cursor=pointer]
+      - button "تحقق من الإجابة" [disabled] [ref=f5e253]
+    - region "Notifications Alt+T"
+  - navigation [ref=f5e10]:
+    - link "⌂ الرئيسية" [ref=f5e11] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f5e12]: ⌂
+      - text: الرئيسية
+    - link "▤ مساري" [ref=f5e13] [cursor=pointer]:
+      - /url: /matieres
+      - generic [ref=f5e14]: ▤
+      - text: مساري
+    - link "◍ تقدمي" [ref=f5e15] [cursor=pointer]:
+      - /url: /progress
+      - generic [ref=f5e16]: ◍
+      - text: تقدمي
+    - link "☺ حسابي" [ref=f5e17] [cursor=pointer]:
+      - /url: /account
+      - generic [ref=f5e18]: ☺
+      - text: حسابي
+  - generic [ref=f5e268]:
+    - img "check-circle" [ref=f5e269]
+    - generic [ref=f5e272]: عمل رائع!

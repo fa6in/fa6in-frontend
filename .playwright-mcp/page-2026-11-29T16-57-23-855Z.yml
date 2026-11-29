@@ -1,0 +1,154 @@
+- generic [ref=f19e2]:
+  - main [ref=f19e4]:
+    - generic [ref=f19e6]:
+      - button "القائمة" [ref=f19e7] [cursor=pointer]:
+        - img "menu" [ref=f19e9]
+      - generic [ref=f19e13]:
+        - generic [ref=f19e14]:
+          - heading "محتواي" [level=1] [ref=f19e152]
+          - paragraph [ref=f19e153]: 10 وحدات · 2 منشورة
+        - generic [ref=f19e16]:
+          - searchbox [ref=f19e21]
+          - button "+ وحدة جديدة" [ref=f19e154] [cursor=pointer]
+          - button "1 تنبيهات" [ref=f19e30] [cursor=pointer]:
+            - generic [ref=f19e34]: "1"
+          - button "Sarah Lamine" [ref=f19e35] [cursor=pointer]: S
+    - main [ref=f19e23]:
+      - generic [ref=f19e156]:
+        - generic [ref=f19e158]:
+          - button "الكل" [ref=f19e159] [cursor=pointer]
+          - button "منشورة" [ref=f19e160] [cursor=pointer]
+          - button "مسودة" [ref=f19e161] [cursor=pointer]
+          - button "نقل دروس بين الوحدات" [ref=f19e162] [cursor=pointer]
+          - button "استيراد" [ref=f19e168] [cursor=pointer]
+        - table [ref=f19e174]:
+          - rowgroup [ref=f19e175]:
+            - row [ref=f19e176]:
+              - columnheader "الرمز" [ref=f19e177]
+              - columnheader "العنوان" [ref=f19e178]
+              - columnheader "المادة" [ref=f19e179]
+              - columnheader "الدروس" [ref=f19e180]
+              - columnheader "الحالة" [ref=f19e181]
+              - columnheader "إجراءات" [ref=f19e182]
+          - rowgroup [ref=f19e183]:
+            - row [ref=f19e184]:
+              - cell "U01" [ref=f19e185]
+              - cell [ref=f19e186]:
+                - button "تحديد المواقع والاتجاهات والمسالك" [ref=f19e187] [cursor=pointer]
+              - cell "الرياضيات" [ref=f19e188]
+              - cell "5" [ref=f19e189]
+              - cell "منشورة" [ref=f19e190]
+              - cell [ref=f19e191]:
+                - generic [ref=f19e192]:
+                  - button "الدروس" [ref=f19e193] [cursor=pointer]
+                  - button "تعديل الوحدة" [ref=f19e194] [cursor=pointer]: ✎
+                  - button "حذف" [ref=f19e195] [cursor=pointer]: ⌫
+            - row [ref=f19e196]:
+              - cell "U02" [ref=f19e197]
+              - cell [ref=f19e198]:
+                - button "الأعداد حتى 10 ومقارنتها وتفكيكها" [ref=f19e199] [cursor=pointer]
+              - cell "الرياضيات" [ref=f19e200]
+              - cell "20" [ref=f19e201]
+              - cell "منشورة" [ref=f19e202]
+              - cell [ref=f19e203]:
+                - generic [ref=f19e204]:
+                  - button "الدروس" [ref=f19e205] [cursor=pointer]
+                  - button "تعديل الوحدة" [ref=f19e206] [cursor=pointer]: ✎
+                  - button "حذف" [ref=f19e207] [cursor=pointer]: ⌫
+            - row [ref=f19e208]:
+              - cell "U03" [ref=f19e209]
+              - cell [ref=f19e210]:
+                - button "مقارنة الأطوال والكتل والمسافات" [ref=f19e211] [cursor=pointer]
+              - cell "الرياضيات" [ref=f19e212]
+              - cell "3" [ref=f19e213]
+              - cell "مسودة" [ref=f19e214]
+              - cell [ref=f19e215]:
+                - generic [ref=f19e216]:
+                  - button "الدروس" [ref=f19e217] [cursor=pointer]
+                  - button "تعديل الوحدة" [ref=f19e218] [cursor=pointer]: ✎
+                  - button "حذف" [ref=f19e219] [cursor=pointer]: ⌫
+            - row [ref=f19e220]:
+              - cell "U04" [ref=f19e221]
+              - cell [ref=f19e222]:
+                - button "الأعداد حتى 30 والجمع البسيط" [ref=f19e223] [cursor=pointer]
+              - cell "الرياضيات" [ref=f19e224]
+              - cell "15" [ref=f19e225]
+              - cell "مسودة" [ref=f19e226]
+              - cell [ref=f19e227]:
+                - generic [ref=f19e228]:
+                  - button "الدروس" [ref=f19e229] [cursor=pointer]
+                  - button "تعديل الوحدة" [ref=f19e230] [cursor=pointer]: ✎
+                  - button "حذف" [ref=f19e231] [cursor=pointer]: ⌫
+            - row [ref=f19e232]:
+              - cell "U05" [ref=f19e233]
+              - cell [ref=f19e234]:
+                - button "الوقت وأيام الأسبوع واستعمال النقود" [ref=f19e235] [cursor=pointer]
+              - cell "الرياضيات" [ref=f19e236]
+              - cell "6" [ref=f19e237]
+              - cell "مسودة" [ref=f19e238]
+              - cell [ref=f19e239]:
+                - generic [ref=f19e240]:
+                  - button "الدروس" [ref=f19e241] [cursor=pointer]
+                  - button "تعديل الوحدة" [ref=f19e242] [cursor=pointer]: ✎
+                  - button "حذف" [ref=f19e243] [cursor=pointer]: ⌫
+            - row [ref=f19e244]:
+              - cell "U06" [ref=f19e245]
+              - cell [ref=f19e246]:
+                - button "الأشكال الهندسية والمجسمات المألوفة" [ref=f19e247] [cursor=pointer]
+              - cell "الرياضيات" [ref=f19e248]
+              - cell "2" [ref=f19e249]
+              - cell "مسودة" [ref=f19e250]
+              - cell [ref=f19e251]:
+                - generic [ref=f19e252]:
+                  - button "الدروس" [ref=f19e253] [cursor=pointer]
+                  - button "تعديل الوحدة" [ref=f19e254] [cursor=pointer]: ✎
+                  - button "حذف" [ref=f19e255] [cursor=pointer]: ⌫
+            - row [ref=f19e256]:
+              - cell "U07" [ref=f19e257]
+              - cell [ref=f19e258]:
+                - button "تقدير وقياس الأطوال" [ref=f19e259] [cursor=pointer]
+              - cell "الرياضيات" [ref=f19e260]
+              - cell "1" [ref=f19e261]
+              - cell "مسودة" [ref=f19e262]
+              - cell [ref=f19e263]:
+                - generic [ref=f19e264]:
+                  - button "الدروس" [ref=f19e265] [cursor=pointer]
+                  - button "تعديل الوحدة" [ref=f19e266] [cursor=pointer]: ✎
+                  - button "حذف" [ref=f19e267] [cursor=pointer]: ⌫
+            - row [ref=f19e268]:
+              - cell "U08" [ref=f19e269]
+              - cell [ref=f19e270]:
+                - button "استكشاف خصائص المجسمات" [ref=f19e271] [cursor=pointer]
+              - cell "الرياضيات" [ref=f19e272]
+              - cell "1" [ref=f19e273]
+              - cell "مسودة" [ref=f19e274]
+              - cell [ref=f19e275]:
+                - generic [ref=f19e276]:
+                  - button "الدروس" [ref=f19e277] [cursor=pointer]
+                  - button "تعديل الوحدة" [ref=f19e278] [cursor=pointer]: ✎
+                  - button "حذف" [ref=f19e279] [cursor=pointer]: ⌫
+            - row [ref=f19e280]:
+              - cell "U09" [ref=f19e281]
+              - cell [ref=f19e282]:
+                - button "حساب ضعف العدد ونصفه" [ref=f19e283] [cursor=pointer]
+              - cell "الرياضيات" [ref=f19e284]
+              - cell "1" [ref=f19e285]
+              - cell "مسودة" [ref=f19e286]
+              - cell [ref=f19e287]:
+                - generic [ref=f19e288]:
+                  - button "الدروس" [ref=f19e289] [cursor=pointer]
+                  - button "تعديل الوحدة" [ref=f19e290] [cursor=pointer]: ✎
+                  - button "حذف" [ref=f19e291] [cursor=pointer]: ⌫
+            - row [ref=f19e292]:
+              - cell "U10" [ref=f19e293]
+              - cell [ref=f19e294]:
+                - button "حل مشكلات الجمع والطرح" [ref=f19e295] [cursor=pointer]
+              - cell "الرياضيات" [ref=f19e296]
+              - cell "2" [ref=f19e297]
+              - cell "مسودة" [ref=f19e298]
+              - cell [ref=f19e299]:
+                - generic [ref=f19e300]:
+                  - button "الدروس" [ref=f19e301] [cursor=pointer]
+                  - button "تعديل الوحدة" [ref=f19e302] [cursor=pointer]: ✎
+                  - button "حذف" [ref=f19e303] [cursor=pointer]: ⌫
+  - region "Notifications Alt+T"

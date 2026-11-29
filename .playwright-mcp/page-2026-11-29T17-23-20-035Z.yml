@@ -1,0 +1,274 @@
+- generic [ref=f2e2]:
+  - generic [ref=f2e3]:
+    - generic [ref=f2e4]:
+      - generic [ref=f2e5]:
+        - generic [ref=f2e6]:
+          - generic [ref=f2e7]: فَطِن
+          - generic [ref=f2e8]: أستاذ
+        - button [ref=f2e9] [cursor=pointer]:
+          - img "menu-fold" [ref=f2e10]
+      - navigation [ref=f2e14]:
+        - generic [ref=f2e16] [cursor=pointer]:
+          - img "appstore" [ref=f2e18]
+          - generic [ref=f2e21]: لوحتي
+        - generic [ref=f2e23] [cursor=pointer]:
+          - img "book" [ref=f2e25]
+          - generic [ref=f2e28]: محتواي
+        - generic [ref=f2e30] [cursor=pointer]:
+          - img "team" [ref=f2e32]
+          - generic [ref=f2e35]: طلابي
+        - generic [ref=f2e37] [cursor=pointer]:
+          - img "user" [ref=f2e39]
+          - generic [ref=f2e42]: حسابي
+      - button "تسجيل الخروج" [ref=f2e44] [cursor=pointer]
+    - main [ref=f2e49]:
+      - generic [ref=f2e53]:
+        - generic [ref=f2e54]:
+          - heading "محتواي" [level=1] [ref=f2e67]
+          - paragraph [ref=f2e68]: U02 · الأعداد حتى 10 ومقارنتها وتفكيكها
+        - generic [ref=f2e56]:
+          - searchbox [ref=f2e61]
+          - button "1 تنبيهات" [ref=f2e69] [cursor=pointer]:
+            - generic [ref=f2e73]: "1"
+          - button "Sarah Lamine" [ref=f2e74] [cursor=pointer]: S
+      - main [ref=f2e63]:
+        - generic [ref=f2e75]:
+          - generic [ref=f2e76]:
+            - button "→ وحداتي" [ref=f2e77] [cursor=pointer]
+            - generic [ref=f2e78]: "الدرس: U02-L03 · الْعَدَدُ ثَلَاثَةٌ 3"
+          - generic [ref=f2e80]:
+            - list [ref=f2e81]:
+              - listitem [ref=f2e82]:
+                - button "✓" [ref=f2e83] [cursor=pointer]
+                - generic [ref=f2e84]: الوحدة
+              - listitem [ref=f2e85]:
+                - button "✓" [ref=f2e86] [cursor=pointer]
+                - generic [ref=f2e87]: الدرس
+              - listitem [ref=f2e88]:
+                - button "✓" [ref=f2e89] [cursor=pointer]
+                - generic [ref=f2e90]: الأهداف
+              - listitem [ref=f2e91]:
+                - button "✓" [ref=f2e92] [cursor=pointer]
+                - generic [ref=f2e93]: المهارات
+              - listitem [ref=f2e94]:
+                - button "✓" [ref=f2e95] [cursor=pointer]
+                - generic [ref=f2e96]: المتطلبات
+              - listitem [ref=f2e97]:
+                - button "6" [ref=f2e98] [cursor=pointer]
+                - generic [ref=f2e99]: القطع
+              - listitem [ref=f2e100]:
+                - button "7" [ref=f2e101] [cursor=pointer]
+                - generic [ref=f2e102]: النشر
+            - generic [ref=f2e103]:
+              - generic [ref=f2e104]:
+                - button "✓ تَمْيِيزُ مَدْلُولِ الْعَدَدِ 3" [ref=f2e105] [cursor=pointer]
+                - button "✓ عَدُّ وَتَعْيِينُ وَإِكْمَالُ الْعَدَدِ 3" [ref=f2e106] [cursor=pointer]
+              - generic [ref=f2e107]:
+                - generic [ref=f2e108]:
+                  - generic [ref=f2e109]:
+                    - heading "قطع المحتوى · SK-U02-L03-O01" [level=3] [ref=f2e192]
+                    - button "+ قطعة" [ref=f2e111] [cursor=pointer]
+                  - generic [ref=f2e112]:
+                    - generic [ref=f2e193]:
+                      - generic [ref=f2e194]: قاعدةعَدُّ وَإِكْمَالُ الْعَدَدِ 3
+                      - generic [ref=f2e195]:
+                        - button "تعديل" [ref=f2e196] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e197] [cursor=pointer]: ⌫
+                    - generic [ref=f2e198]:
+                      - generic [ref=f2e199]: مثالإِكْمَالُ الرَّسْمِ إِلَى 3
+                      - generic [ref=f2e200]:
+                        - button "تعديل" [ref=f2e201] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e202] [cursor=pointer]: ⌫
+                    - generic [ref=f2e203]:
+                      - generic [ref=f2e204]:
+                        - text: "تمرينإِكْمَالُ الرَّسْمِ: دَائِرَتَانِ"
+                        - generic [ref=f2e205]: "الإجابة: دَائِرَةٌ وَاحِدَةٌ (1) · دَائِرَةٌ وَاحِدَةٌ (1) ، دَائِرَتَانِ (2) ، ثَلَاثُ دَوَائِرَ (3)"
+                        - 'img "إِكْمَالُ الرَّسْمِ: دَائِرَتَانِ" [ref=f2e206]'
+                      - generic [ref=f2e207]:
+                        - button "تعديل" [ref=f2e208] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e209] [cursor=pointer]: ⌫
+                    - generic [ref=f2e210]:
+                      - generic [ref=f2e211]:
+                        - text: "تمرينإِكْمَالُ الرَّسْمِ: دَائِرَةٌ وَاحِدَةٌ"
+                        - generic [ref=f2e212]: "الإجابة: دَائِرَتَانِ (2) · دَائِرَتَانِ (2) ، دَائِرَةٌ وَاحِدَةٌ (1) ، ثَلَاثُ دَوَائِرَ (3)"
+                        - 'img "إِكْمَالُ الرَّسْمِ: دَائِرَةٌ وَاحِدَةٌ" [ref=f2e213]'
+                      - generic [ref=f2e214]:
+                        - button "تعديل" [ref=f2e215] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e216] [cursor=pointer]: ⌫
+                    - generic [ref=f2e217]:
+                      - generic [ref=f2e218]:
+                        - text: "تمرينعَدُّ عَنَاصِرِ الْمَجْمُوعَةِ: السَّيَّارَاتُ"
+                        - generic [ref=f2e219]: "الإجابة: 3 · 3 ، 2 ، 1"
+                        - 'img "عَدُّ عَنَاصِرِ الْمَجْمُوعَةِ: السَّيَّارَاتُ" [ref=f2e220]'
+                      - generic [ref=f2e221]:
+                        - button "تعديل" [ref=f2e222] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e223] [cursor=pointer]: ⌫
+                    - generic [ref=f2e224]:
+                      - generic [ref=f2e225]:
+                        - text: "تمرينعَدُّ عَنَاصِرِ الْمَجْمُوعَةِ: الدِّيَكَةُ"
+                        - generic [ref=f2e226]: "الإجابة: 2 · 2 ، 3 ، 1"
+                        - 'img "عَدُّ عَنَاصِرِ الْمَجْمُوعَةِ: الدِّيَكَةُ" [ref=f2e227]'
+                      - generic [ref=f2e228]:
+                        - button "تعديل" [ref=f2e229] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e230] [cursor=pointer]: ⌫
+                    - generic [ref=f2e231]:
+                      - generic [ref=f2e232]:
+                        - text: "تمرينعَدُّ عَنَاصِرِ الْمَجْمُوعَةِ: الْحِمَارُ"
+                        - generic [ref=f2e233]: "الإجابة: 1 · 1 ، 2 ، 3"
+                        - 'img "عَدُّ عَنَاصِرِ الْمَجْمُوعَةِ: الْحِمَارُ" [ref=f2e234]'
+                      - generic [ref=f2e235]:
+                        - button "تعديل" [ref=f2e236] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e237] [cursor=pointer]: ⌫
+                    - generic [ref=f2e238]:
+                      - generic [ref=f2e239]:
+                        - text: "تمرينرَبْطُ الصُّورَةِ بِالْعَدَدِ: الْمَوْزُ"
+                        - generic [ref=f2e240]: "الإجابة: 3 · 3 ، 2 ، 1"
+                        - 'img "رَبْطُ الصُّورَةِ بِالْعَدَدِ: الْمَوْزُ" [ref=f2e241]'
+                      - generic [ref=f2e242]:
+                        - button "تعديل" [ref=f2e243] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e244] [cursor=pointer]: ⌫
+                    - generic [ref=f2e245]:
+                      - generic [ref=f2e246]:
+                        - text: "تمرينرَبْطُ الصُّورَةِ بِالْعَدَدِ: التُّفَّاحَةُ"
+                        - generic [ref=f2e247]: "الإجابة: 1 · 1 ، 2 ، 3"
+                        - 'img "رَبْطُ الصُّورَةِ بِالْعَدَدِ: التُّفَّاحَةُ" [ref=f2e248]'
+                      - generic [ref=f2e249]:
+                        - button "تعديل" [ref=f2e250] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e251] [cursor=pointer]: ⌫
+                    - generic [ref=f2e252]:
+                      - generic [ref=f2e253]:
+                        - text: "تمرينرَبْطُ الصُّورَةِ بِالْعَدَدِ: الدَّفْتَرَانِ (يَمِين)"
+                        - generic [ref=f2e254]: "الإجابة: 2 · 2 ، 3 ، 1"
+                        - 'img "رَبْطُ الصُّورَةِ بِالْعَدَدِ: الدَّفْتَرَانِ (يَمِين)" [ref=f2e255]'
+                      - generic [ref=f2e256]:
+                        - button "تعديل" [ref=f2e257] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e258] [cursor=pointer]: ⌫
+                    - generic [ref=f2e259]:
+                      - generic [ref=f2e260]:
+                        - text: "تمرينرَبْطُ الصُّورَةِ بِالْعَدَدِ: الْخَرُوفُ"
+                        - generic [ref=f2e261]: "الإجابة: 1 · 1 ، 2 ، 3"
+                        - 'img "رَبْطُ الصُّورَةِ بِالْعَدَدِ: الْخَرُوفُ" [ref=f2e262]'
+                      - generic [ref=f2e263]:
+                        - button "تعديل" [ref=f2e264] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e265] [cursor=pointer]: ⌫
+                    - generic [ref=f2e266]:
+                      - generic [ref=f2e267]:
+                        - text: "تمرينرَبْطُ الصُّورَةِ بِالْعَدَدِ: الْفَوَاكِهُ الثَّلَاثُ"
+                        - generic [ref=f2e268]: "الإجابة: 3 · 3 ، 2 ، 1"
+                        - 'img "رَبْطُ الصُّورَةِ بِالْعَدَدِ: الْفَوَاكِهُ الثَّلَاثُ" [ref=f2e269]'
+                      - generic [ref=f2e270]:
+                        - button "تعديل" [ref=f2e271] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e272] [cursor=pointer]: ⌫
+                    - generic [ref=f2e273]:
+                      - generic [ref=f2e274]:
+                        - text: "تمرينرَبْطُ الصُّورَةِ بِالْعَدَدِ: الْكِتَابَانِ (يَسَار)"
+                        - generic [ref=f2e275]: "الإجابة: 2 · 2 ، 3 ، 1"
+                        - 'img "رَبْطُ الصُّورَةِ بِالْعَدَدِ: الْكِتَابَانِ (يَسَار)" [ref=f2e276]'
+                      - generic [ref=f2e277]:
+                        - button "تعديل" [ref=f2e278] [cursor=pointer]: ✎
+                        - button "حذف" [ref=f2e279] [cursor=pointer]: ⌫
+                - complementary [ref=f2e174]:
+                  - heading "قائمة النشر" [level=3] [ref=f2e175]
+                  - generic [ref=f2e176]:
+                    - generic [ref=f2e177]:
+                      - generic [ref=f2e178]: ✓
+                      - text: قاعدة
+                    - generic [ref=f2e179]: 1/1
+                  - generic [ref=f2e180]:
+                    - generic [ref=f2e181]:
+                      - generic [ref=f2e182]: ✓
+                      - text: مثال
+                    - generic [ref=f2e183]: 1/1
+                  - generic [ref=f2e184]:
+                    - generic [ref=f2e185]:
+                      - generic [ref=f2e186]: ✓
+                      - text: تمارين
+                    - generic [ref=f2e187]: 2/2
+              - generic [ref=f2e189]:
+                - button "رجوع" [ref=f2e190] [cursor=pointer]
+                - button "التالي ← النشر" [ref=f2e191] [cursor=pointer]
+              - generic [ref=f2e281]:
+                - generic [ref=f2e282]:
+                  - button "إغلاق" [ref=f2e283] [cursor=pointer]: ×
+                  - heading "تعديل القطعة" [level=2] [ref=f2e285]
+                - generic [ref=f2e286]:
+                  - button "قاعدة" [ref=f2e287] [cursor=pointer]
+                  - button "مثال" [ref=f2e288] [cursor=pointer]
+                  - button "تمرين" [ref=f2e289] [cursor=pointer]
+                  - button "خطأ" [ref=f2e290] [cursor=pointer]
+                  - button "تلميح" [ref=f2e291] [cursor=pointer]
+                  - button "تطبيق" [ref=f2e292] [cursor=pointer]
+                - generic [ref=f2e293]:
+                  - generic [ref=f2e294]:
+                    - text: العنوان
+                    - textbox "العنوان" [ref=f2e296]:
+                      - /placeholder: تمرين جمع 2
+                      - text: "رَبْطُ الصُّورَةِ بِالْعَدَدِ: الْمَوْزُ"
+                  - generic [ref=f2e297]:
+                    - text: المحتوى
+                    - textbox "المحتوى" [ref=f2e299]:
+                      - /placeholder: 4/9 + 3/9 = ؟
+                      - text: مَا هُوَ الْعَدَدُ الَّذِي يُنَاسِبُ صُورَةَ الْمَوْزِ؟
+                  - generic [ref=f2e300]:
+                    - text: نوع الإجابة
+                    - generic [ref=f2e302]:
+                      - button "نوع الإجابة اختيار من متعدد" [ref=f2e303] [cursor=pointer]: إجابة نصية حرة
+                      - button "اختيار من متعدد" [ref=f2e304] [cursor=pointer]
+                  - generic [ref=f2e305]:
+                    - text: الخيارات — حدّد الدائرة بجانب الخيار الصحيح
+                    - generic [ref=f2e307]:
+                      - generic [ref=f2e309]:
+                        - button "تحديد كالخيار الصحيح" [pressed] [ref=f2e310] [cursor=pointer]: ✓
+                        - textbox "خيار 1" [ref=f2e311]: "3"
+                        - button "حذف الخيار" [ref=f2e312] [cursor=pointer]: ⌫
+                      - generic [ref=f2e313]:
+                        - generic [ref=f2e314]:
+                          - button "تحديد كالخيار الصحيح" [ref=f2e315] [cursor=pointer]: ✓
+                          - textbox "خيار 2" [ref=f2e316]: "2"
+                          - button "حذف الخيار" [ref=f2e317] [cursor=pointer]: ⌫
+                        - generic [ref=f2e319]:
+                          - generic [ref=f2e320]: "نوعية الخطأ:"
+                          - button "خطأ مفاهيمي" [active] [ref=f2e321] [cursor=pointer]
+                          - button "خطأ إجرائي" [ref=f2e322] [cursor=pointer]
+                          - button "خطأ إهمالي" [ref=f2e323] [cursor=pointer]
+                      - generic [ref=f2e324]:
+                        - generic [ref=f2e325]:
+                          - button "تحديد كالخيار الصحيح" [ref=f2e326] [cursor=pointer]: ✓
+                          - textbox "خيار 3" [ref=f2e327]: "1"
+                          - button "حذف الخيار" [ref=f2e328] [cursor=pointer]: ⌫
+                        - generic [ref=f2e330]:
+                          - generic [ref=f2e331]: "نوعية الخطأ:"
+                          - button "خطأ مفاهيمي" [ref=f2e332] [cursor=pointer]
+                          - button "خطأ إجرائي" [ref=f2e333] [cursor=pointer]
+                          - button "خطأ إهمالي" [ref=f2e334] [cursor=pointer]
+                      - button "+ خيار" [ref=f2e335] [cursor=pointer]
+                  - generic [ref=f2e336]:
+                    - text: الصعوبة
+                    - generic [ref=f2e338]:
+                      - button "الصعوبة 1" [pressed] [ref=f2e339] [cursor=pointer]: ★
+                      - button "الصعوبة 2" [ref=f2e340] [cursor=pointer]: ★
+                      - button "الصعوبة 3" [ref=f2e341] [cursor=pointer]: ★
+                      - button "الصعوبة 4" [ref=f2e342] [cursor=pointer]: ★
+                      - button "الصعوبة 5" [ref=f2e343] [cursor=pointer]: ★
+                  - generic [ref=f2e344]:
+                    - text: النقاط
+                    - spinbutton "النقاط" [ref=f2e346]: "1"
+                  - generic [ref=f2e347]:
+                    - text: الحد الزمني
+                    - generic [ref=f2e349]:
+                      - button "الحد الزمني 1د 1د 30ث 2د 3د 60" [ref=f2e350] [cursor=pointer]: 30ث
+                      - button "1د" [ref=f2e351] [cursor=pointer]
+                      - button "1د 30ث" [ref=f2e352] [cursor=pointer]
+                      - button "2د" [ref=f2e353] [cursor=pointer]
+                      - button "3د" [ref=f2e354] [cursor=pointer]
+                      - spinbutton "مخصص (ث)" [ref=f2e355]: "60"
+                - generic [ref=f2e356]:
+                  - img "معاينة صورة القطعة" [ref=f2e357]
+                  - generic [ref=f2e358] [cursor=pointer]: تم رفع صورة لهذه القطعة — اضغط لتغييرها
+                  - generic [ref=f2e359]:
+                    - checkbox "هذه القطعة تحتاج صورة ولم تُرفع بعد" [ref=f2e360]
+                    - text: هذه القطعة تحتاج صورة ولم تُرفع بعد
+                - generic [ref=f2e361]:
+                  - button "حفظ القطعة" [ref=f2e362] [cursor=pointer]
+                  - button "إلغاء" [ref=f2e363] [cursor=pointer]
+  - region "Notifications Alt+T"

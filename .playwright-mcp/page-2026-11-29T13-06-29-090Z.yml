@@ -1,0 +1,59 @@
+- generic [active] [ref=f5e1]:
+  - generic [ref=f5e2]:
+    - generic [ref=f5e19]:
+      - banner [ref=f5e20]:
+        - generic [ref=f5e23]:
+          - generic [ref=f5e24]:
+            - generic [ref=f5e25]:
+              - generic [ref=f5e26]:
+                - generic [ref=f5e27]: 0٪ / الهدف 80٪
+                - generic [ref=f5e28]: مستوى الإتقان
+              - generic [ref=f5e30]: "صحيحة متتالية: 2 من 3"
+            - generic [ref=f5e31]:
+              - paragraph [ref=f5e32]: الرياضيات › U01 › L05
+              - heading "تَحْدِيدُ وَتَتَبُّعُ مَسْلَكٍ لِلْوُصُولِ إِلَى هَدَفٍ" [level=1] [ref=f5e33]
+          - generic [ref=f5e34]:
+            - generic [ref=f5e37]:
+              - button [ref=f5e38] [cursor=pointer]
+              - generic [ref=f5e42]: قاعدة
+            - generic [ref=f5e43]:
+              - button [ref=f5e44] [cursor=pointer]
+              - generic [ref=f5e48]: مثال
+            - generic [ref=f5e49]: تمارين
+            - generic [ref=f5e54]: تطبيق
+      - generic [ref=f5e157]:
+        - generic [ref=f5e158]:
+          - generic [ref=f5e159]: طَرِيقُ الْمَنْزِلِ إِلَى الْمَلْعَبِ
+          - 'generic "الوقت المتبقي: 39 ثانية" [ref=f5e182]':
+            - generic [ref=f5e166]:
+              - generic [ref=f5e167]: "39"
+              - generic [ref=f5e168]: ثانية
+        - generic [ref=f5e169]:
+          - img "طَرِيقُ الْمَنْزِلِ إِلَى الْمَلْعَبِ" [ref=f5e170]
+          - generic [ref=f5e171]:
+            - generic [ref=f5e172]: مِنْ بَيْنِ الطُّرُقِ الْمُنْطَلِقَةِ مِنَ الْمَنَازِلِ، أَيُّ طَرِيقٍ يَصِلُ فِعْلِيّاً إِلَى الْمَلْعَبِ؟
+            - generic [ref=f5e173]:
+              - button "الطَّرِيقُ الْمَفْتُوحُ الَّذِي يَمْتَدُّ مُبَاشَرَةً إِلَى بَوَّابَةِ الْمَلْعَبِ" [ref=f5e174] [cursor=pointer]
+              - button "الطَّرِيقُ الْمُنْقَطِعُ الَّذِي يَنْتَهِي فِي الْفَرَاغِ" [ref=f5e177] [cursor=pointer]
+      - button "تحقق من الإجابة" [disabled] [ref=f5e143]
+    - region "Notifications Alt+T"
+  - navigation [ref=f5e10]:
+    - link "⌂ الرئيسية" [ref=f5e11] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f5e12]: ⌂
+      - text: الرئيسية
+    - link "▤ مساري" [ref=f5e13] [cursor=pointer]:
+      - /url: /matieres
+      - generic [ref=f5e14]: ▤
+      - text: مساري
+    - link "◍ تقدمي" [ref=f5e15] [cursor=pointer]:
+      - /url: /progress
+      - generic [ref=f5e16]: ◍
+      - text: تقدمي
+    - link "☺ حسابي" [ref=f5e17] [cursor=pointer]:
+      - /url: /account
+      - generic [ref=f5e18]: ☺
+      - text: حسابي
+  - generic [ref=f5e186]:
+    - img "check-circle" [ref=f5e187]
+    - generic [ref=f5e190]: أحسنت! واصل هكذا!

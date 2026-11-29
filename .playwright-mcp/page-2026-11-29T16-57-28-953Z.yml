@@ -1,0 +1,136 @@
+- generic [ref=f19e2]:
+  - main [ref=f19e4]:
+    - generic [ref=f19e6]:
+      - button "القائمة" [ref=f19e7] [cursor=pointer]:
+        - img "menu" [ref=f19e9]
+      - generic [ref=f19e13]:
+        - generic [ref=f19e14]:
+          - heading "محتواي" [level=1] [ref=f19e152]
+          - paragraph [ref=f19e153]: U02 · الأعداد حتى 10 ومقارنتها وتفكيكها
+        - generic [ref=f19e16]:
+          - searchbox [ref=f19e21]
+          - button "1 تنبيهات" [ref=f19e30] [cursor=pointer]:
+            - generic [ref=f19e34]: "1"
+          - button "Sarah Lamine" [ref=f19e35] [cursor=pointer]: S
+    - main [ref=f19e23]:
+      - generic [ref=f19e304]:
+        - button "→ وحداتي" [ref=f19e306] [cursor=pointer]
+        - generic [ref=f19e307]:
+          - list [ref=f19e308]:
+            - listitem [ref=f19e309]:
+              - button "✓" [ref=f19e310] [cursor=pointer]
+              - generic [ref=f19e311]: الوحدة
+            - listitem [ref=f19e312]:
+              - button "2" [ref=f19e313] [cursor=pointer]
+              - generic [ref=f19e314]: الدرس
+            - listitem [ref=f19e315]:
+              - button "3" [disabled] [ref=f19e316]
+              - generic [ref=f19e317]: الأهداف
+            - listitem [ref=f19e318]:
+              - button "4" [disabled] [ref=f19e319]
+              - generic [ref=f19e320]: المهارات
+            - listitem [ref=f19e321]:
+              - button "5" [disabled] [ref=f19e322]
+              - generic [ref=f19e323]: المتطلبات
+            - listitem [ref=f19e324]:
+              - button "6" [disabled] [ref=f19e325]
+              - generic [ref=f19e326]: القطع
+            - listitem [ref=f19e327]:
+              - button "7" [disabled] [ref=f19e328]
+              - generic [ref=f19e329]: النشر
+          - generic [ref=f19e330]:
+            - generic [ref=f19e331]:
+              - paragraph [ref=f19e332]: دروس الوحدة
+              - generic [ref=f19e333]:
+                - button "U02-L01الْعَدَدُ وَاحِدٌ 1 منشور" [ref=f19e334] [cursor=pointer]:
+                  - generic [ref=f19e335]: U02-L01الْعَدَدُ وَاحِدٌ 1
+                  - generic [ref=f19e336]: منشور
+                - button "U02-L02الْعَدَدُ اثْنَان 2 منشور" [ref=f19e337] [cursor=pointer]:
+                  - generic [ref=f19e338]: U02-L02الْعَدَدُ اثْنَان 2
+                  - generic [ref=f19e339]: منشور
+                - button "U02-L03الْعَدَدُ ثَلَاثَةٌ 3 منشور" [ref=f19e340] [cursor=pointer]:
+                  - generic [ref=f19e341]: U02-L03الْعَدَدُ ثَلَاثَةٌ 3
+                  - generic [ref=f19e342]: منشور
+                - button "U02-L04الْعَدَدُ أَرْبَعَةٌ 4 منشور" [ref=f19e343] [cursor=pointer]:
+                  - generic [ref=f19e344]: U02-L04الْعَدَدُ أَرْبَعَةٌ 4
+                  - generic [ref=f19e345]: منشور
+                - button "U02-L05الْعَدَدُ خَمْسَةٌ 5 منشور" [ref=f19e346] [cursor=pointer]:
+                  - generic [ref=f19e347]: U02-L05الْعَدَدُ خَمْسَةٌ 5
+                  - generic [ref=f19e348]: منشور
+                - button "U02-L06الْعَدَدُ سِتَّةٌ 6 منشور" [ref=f19e349] [cursor=pointer]:
+                  - generic [ref=f19e350]: U02-L06الْعَدَدُ سِتَّةٌ 6
+                  - generic [ref=f19e351]: منشور
+                - button "U02-L07الْعَدَدُ سَبْعَةٌ 7 منشور" [ref=f19e352] [cursor=pointer]:
+                  - generic [ref=f19e353]: U02-L07الْعَدَدُ سَبْعَةٌ 7
+                  - generic [ref=f19e354]: منشور
+                - button "U02-L08الْعَدَدُ ثَمَانِيَةٌ 8 منشور" [ref=f19e355] [cursor=pointer]:
+                  - generic [ref=f19e356]: U02-L08الْعَدَدُ ثَمَانِيَةٌ 8
+                  - generic [ref=f19e357]: منشور
+                - button "U02-L09العَدَدُ تِسْعَةٌ 9 منشور" [ref=f19e358] [cursor=pointer]:
+                  - generic [ref=f19e359]: U02-L09العَدَدُ تِسْعَةٌ 9
+                  - generic [ref=f19e360]: منشور
+                - button "U02-L10الْعَدَدُ صِفْر 0 منشور" [ref=f19e361] [cursor=pointer]:
+                  - generic [ref=f19e362]: U02-L10الْعَدَدُ صِفْر 0
+                  - generic [ref=f19e363]: منشور
+                - button "U02-L11الْعَدَدُ 10 وَمُكَوِّنَاتُهُ منشور" [ref=f19e364] [cursor=pointer]:
+                  - generic [ref=f19e365]: U02-L11الْعَدَدُ 10 وَمُكَوِّنَاتُهُ
+                  - generic [ref=f19e366]: منشور
+                - button "U02-L12الأَلْوَانُ منشور" [ref=f19e367] [cursor=pointer]:
+                  - generic [ref=f19e368]: U02-L12الأَلْوَانُ
+                  - generic [ref=f19e369]: منشور
+                - button "U02-L13التَّرْتِيبُ التَّنَازُلِيُّ لِلأَعْدَادِ منشور" [ref=f19e370] [cursor=pointer]:
+                  - generic [ref=f19e371]: U02-L13التَّرْتِيبُ التَّنَازُلِيُّ لِلأَعْدَادِ
+                  - generic [ref=f19e372]: منشور
+                - button "U02-L14الْعَدَدُ التَّالِي منشور" [ref=f19e373] [cursor=pointer]:
+                  - generic [ref=f19e374]: U02-L14الْعَدَدُ التَّالِي
+                  - generic [ref=f19e375]: منشور
+                - button "U02-L15الْعَدَدُ السَّابِقُ منشور" [ref=f19e376] [cursor=pointer]:
+                  - generic [ref=f19e377]: U02-L15الْعَدَدُ السَّابِقُ
+                  - generic [ref=f19e378]: منشور
+                - button "U02-L16تَفْكِيكُ الأَعْدَادِ منشور" [ref=f19e379] [cursor=pointer]:
+                  - generic [ref=f19e380]: U02-L16تَفْكِيكُ الأَعْدَادِ
+                  - generic [ref=f19e381]: منشور
+                - button "U02-L17تَفْكِيكُ الأَعْدَادِ ( تابع ) منشور" [ref=f19e382] [cursor=pointer]:
+                  - generic [ref=f19e383]: U02-L17تَفْكِيكُ الأَعْدَادِ ( تابع )
+                  - generic [ref=f19e384]: منشور
+                - 'button "U02-L18مُقَارَنَةُ عَدَدَيْنِ : أَكْبَرُ مِن منشور" [ref=f19e385] [cursor=pointer]':
+                  - generic [ref=f19e386]: "U02-L18مُقَارَنَةُ عَدَدَيْنِ : أَكْبَرُ مِن"
+                  - generic [ref=f19e387]: منشور
+                - 'button "U02-L19مُقَارَنَةُ عَدَدَيْنِ : أَصْغَرِ مِن منشور" [ref=f19e388] [cursor=pointer]':
+                  - generic [ref=f19e389]: "U02-L19مُقَارَنَةُ عَدَدَيْنِ : أَصْغَرِ مِن"
+                  - generic [ref=f19e390]: منشور
+                - 'button "U02-L20مُقَارَنَةُ عَدَدَيْنِ : التساوي منشور" [ref=f19e391] [cursor=pointer]':
+                  - generic [ref=f19e392]: "U02-L20مُقَارَنَةُ عَدَدَيْنِ : التساوي"
+                  - generic [ref=f19e393]: منشور
+              - paragraph [ref=f19e394]: أو أنشئ درسًا جديدًا
+            - generic [ref=f19e395]:
+              - generic [ref=f19e396]:
+                - text: رمز الدرس
+                - textbox "رمز الدرس" [ref=f19e398]: U02-L21
+              - generic [ref=f19e399]:
+                - text: عنوان الدرس
+                - textbox "عنوان الدرس" [ref=f19e401]:
+                  - /placeholder: جمع الكسور المتشابهة
+              - generic [ref=f19e402]:
+                - text: الوصف
+                - textbox "الوصف" [ref=f19e404]
+              - generic [ref=f19e405]:
+                - text: مرجع البرنامج
+                - textbox "مرجع البرنامج" [ref=f19e407]:
+                  - /placeholder: "مثال: P2-U1-L1"
+              - generic [ref=f19e408]:
+                - text: الأسبوع *
+                - spinbutton "الأسبوع *" [ref=f19e410]
+              - generic [ref=f19e411]:
+                - text: أسابيع البرنامج
+                - spinbutton "أسابيع البرنامج" [ref=f19e414]
+              - generic [ref=f19e415]:
+                - text: تمارين الكتاب (مفصولة بفواصل)
+                - textbox "تمارين الكتاب (مفصولة بفواصل)" [ref=f19e417]:
+                  - /placeholder: ص12-ت1، ص13-ت2
+            - generic [ref=f19e418]:
+              - generic [ref=f19e419]: أدخل رمز الدرس وعنوانه والأسبوع.
+              - generic [ref=f19e420]:
+                - button "رجوع" [ref=f19e421] [cursor=pointer]
+                - button "حفظ ← الأهداف" [disabled] [ref=f19e422]
+  - region "Notifications Alt+T"

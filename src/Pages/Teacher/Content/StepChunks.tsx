@@ -14,11 +14,16 @@ const formatTime = (seconds: number) => {
   return `${Math.floor(seconds / 60)}د ${seconds % 60}ث`;
 };
 
-// Les lectures élève aplatissent les options en string[] ; on les
-// re-normalise en { text, is_correct } pour l'éditeur enseignant.
-function normalizeOptions(options: CChunk["options"]): CChunkOption[] {
+// Les lectures élève (et l'API skills/chunks utilisée par cet éditeur,
+// voir SK-U02-L03-C01-CH04) aplatissent les options en string[] sans
+// is_correct ; on les re-normalise en { text, is_correct } en comparant
+// chaque texte à `correct_answer`, seule source fiable de la bonne réponse
+// dans ce cas, pour ne pas perdre silencieusement quelle option est correcte.
+function normalizeOptions(options: CChunk["options"], correctAnswer?: string | null): CChunkOption[] {
   if (!options) return [];
-  return options.map((item) => (typeof item === "string" ? { text: item, is_correct: false } : item));
+  return options.map((item) =>
+    typeof item === "string" ? { text: item, is_correct: correctAnswer != null && item === correctAnswer } : item,
+  );
 }
 
 function optionsLabel(options: CChunk["options"]) {
@@ -202,7 +207,7 @@ function ChunkEditor({ skill, chunk, usedCodes, order, defaultType, onClose }: E
     title: chunk?.title ?? "",
     content: chunk?.content ?? "",
     correct_answer: chunk?.correct_answer ?? "",
-    options: normalizeOptions(chunk?.options ?? null),
+    options: normalizeOptions(chunk?.options ?? null, chunk?.correct_answer),
     difficulty: chunk?.difficulty ?? 2,
     points: chunk?.points ?? 1,
     time_limit: chunk?.time_limit ?? 60,

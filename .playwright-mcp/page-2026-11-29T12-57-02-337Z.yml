@@ -1,0 +1,57 @@
+- generic [ref=f4e1]:
+  - generic [ref=f4e2]:
+    - generic [ref=f4e19]:
+      - banner [ref=f4e20]:
+        - generic [ref=f4e23]:
+          - generic [ref=f4e24]:
+            - generic [ref=f4e25]:
+              - generic [ref=f4e26]:
+                - generic [ref=f4e27]: 0٪ / الهدف 80٪
+                - generic [ref=f4e28]: مستوى الإتقان
+              - generic [ref=f4e30]: "صحيحة متتالية: 0 من 3"
+            - generic [ref=f4e31]:
+              - paragraph [ref=f4e32]: الرياضيات › U01 › L05
+              - heading "تَمْيِيزُ الْمَسَالِكِ وَأَنْوَاعِهَا" [level=1] [ref=f4e33]
+          - generic [ref=f4e34]:
+            - generic [ref=f4e37]:
+              - button [ref=f4e38] [cursor=pointer]
+              - generic [ref=f4e42]: قاعدة
+            - generic [ref=f4e43]:
+              - button [ref=f4e44] [cursor=pointer]
+              - generic [ref=f4e48]: مثال
+            - generic [ref=f4e49]: تمارين
+            - generic [ref=f4e54]: تطبيق
+      - generic [ref=f4e61]:
+        - generic [ref=f4e62]:
+          - generic [ref=f4e63]: تَمْيِيزُ الْمَسْلَكِ 2
+          - 'generic "الوقت المتبقي: 45 ثانية" [ref=f4e91]':
+            - generic [ref=f4e70]:
+              - generic [ref=f4e71]: "45"
+              - generic [ref=f4e72]: ثانية
+        - generic [ref=f4e73]:
+          - img "تَمْيِيزُ الْمَسْلَكِ 2" [ref=f4e74]
+          - generic [ref=f4e75]:
+            - generic [ref=f4e76]: فِي صُورَةِ الْمَلْعَبِ، كَيْفَ هُوَ شَكْلُ الْمَسْلَكِ 2؟
+            - generic [ref=f4e77]:
+              - button "مُسْتَقِيمٌ" [ref=f4e78] [cursor=pointer]
+              - button "مُتَعَرِّجٌ" [ref=f4e81] [cursor=pointer]
+              - button "مَغْلُوقٌ" [active] [ref=f4e84] [cursor=pointer]
+      - button "تحقق من الإجابة" [ref=f4e88] [cursor=pointer]
+    - region "Notifications Alt+T"
+  - navigation [ref=f4e10]:
+    - link "⌂ الرئيسية" [ref=f4e11] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f4e12]: ⌂
+      - text: الرئيسية
+    - link "▤ مساري" [ref=f4e13] [cursor=pointer]:
+      - /url: /matieres
+      - generic [ref=f4e14]: ▤
+      - text: مساري
+    - link "◍ تقدمي" [ref=f4e15] [cursor=pointer]:
+      - /url: /progress
+      - generic [ref=f4e16]: ◍
+      - text: تقدمي
+    - link "☺ حسابي" [ref=f4e17] [cursor=pointer]:
+      - /url: /account
+      - generic [ref=f4e18]: ☺
+      - text: حسابي

@@ -1,0 +1,20 @@
+- generic [active] [ref=f13e1]:
+  - generic [ref=f13e2]:
+    - region "Notifications Alt+T"
+  - navigation [ref=f13e10]:
+    - link "⌂ الرئيسية" [ref=f13e11] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f13e12]: ⌂
+      - text: الرئيسية
+    - link "▤ مساري" [ref=f13e13] [cursor=pointer]:
+      - /url: /matieres
+      - generic [ref=f13e14]: ▤
+      - text: مساري
+    - link "◍ تقدمي" [ref=f13e15] [cursor=pointer]:
+      - /url: /progress
+      - generic [ref=f13e16]: ◍
+      - text: تقدمي
+    - link "☺ حسابي" [ref=f13e17] [cursor=pointer]:
+      - /url: /account
+      - generic [ref=f13e18]: ☺
+      - text: حسابي

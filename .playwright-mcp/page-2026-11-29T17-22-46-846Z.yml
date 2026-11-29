@@ -1,0 +1,31 @@
+- generic [ref=f3e2]:
+  - generic [ref=f3e3]:
+    - generic [ref=f3e4]:
+      - generic [ref=f3e5]:
+        - generic [ref=f3e6]:
+          - generic [ref=f3e7]: فَطِن
+          - generic [ref=f3e8]: تلميذ
+        - button [ref=f3e9] [cursor=pointer]:
+          - img "menu-fold" [ref=f3e10]
+      - navigation [ref=f3e14]:
+        - generic [ref=f3e16] [cursor=pointer]:
+          - img "appstore" [ref=f3e18]
+          - generic [ref=f3e21]: الرئيسية
+        - generic [ref=f3e23] [cursor=pointer]:
+          - img "book" [ref=f3e25]
+          - generic [ref=f3e28]: مساري
+        - generic [ref=f3e30] [cursor=pointer]:
+          - img "bar-chart" [ref=f3e32]
+          - generic [ref=f3e35]: تقدمي
+        - generic [ref=f3e37] [cursor=pointer]:
+          - img "user" [ref=f3e39]
+          - generic [ref=f3e42]: حسابي
+      - button "تسجيل الخروج" [ref=f3e44] [cursor=pointer]
+    - main [ref=f3e49]:
+      - generic [ref=f3e53]:
+        - heading "جلسة تعلّم" [level=1] [ref=f3e55]
+        - generic [ref=f3e56]:
+          - searchbox [ref=f3e61]
+          - button "—" [ref=f3e62] [cursor=pointer]: ف
+      - main [ref=f3e63]
+  - region "Notifications Alt+T"

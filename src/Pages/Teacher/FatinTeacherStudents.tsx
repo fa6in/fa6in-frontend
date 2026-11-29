@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useStudentErrors, useStudentSummary, useTeacherStudents } from "../../Services/Fatin/useTeacherContent";
+import { useStudentErrors, useStudentLearningTrace, useStudentSummary, useTeacherStudents } from "../../Services/Fatin/useTeacherContent";
 import type { ErrorCategory, StudentRow } from "../../Services/Fatin/types";
 import { useFatinChrome, useFatinQuery } from "../../ui/FatinChrome";
 import {
@@ -158,6 +158,7 @@ function StudentDetail({ studentId, onBack }: { studentId: number; onBack: () =>
   const { data: list = [] } = useTeacherStudents();
   const { data: summary, isLoading, isError } = useStudentSummary(studentId);
   const { data: errors = [], isLoading: loadingErrors } = useStudentErrors(studentId);
+  const { data: trace, isLoading: loadingTrace } = useStudentLearningTrace(studentId);
   const row = list.find((item) => item.student_id === studentId);
   const name = summary ? personName(summary) : row ? personName(row) : "";
   useFatinChrome({ subtitle: name });
@@ -273,6 +274,145 @@ function StudentDetail({ studentId, onBack }: { studentId: number; onBack: () =>
           )}
         </section>
       </div>
+
+      <div className="mt-3">
+        <LearningTraceSection loading={loadingTrace} evaluations={trace?.evaluations ?? []} returns={trace?.prerequisite_returns ?? []} />
+      </div>
+    </div>
+  );
+}
+
+const DECISION_TEXT: Record<string, string> = {
+  intervention: "تدخل",
+  teacher_review: "مراجعة المعلم",
+  mastered: "إتقان",
+  verify_streak: "تأكيد الإتقان",
+  continue: "استمرار",
+  prerequisite_return: "عودة لمهارة سابقة",
+};
+
+const RETURN_STATUS_TEXT: Record<string, { label: string; cls: string }> = {
+  active: { label: "جارية", cls: "bg-[#FFF4D6] text-[#8A5A00]" },
+  completed: { label: "مكتملة", cls: "bg-[#E7F2ED] text-[#0F5C47]" },
+  teacher_review: { label: "بانتظار المعلم", cls: "bg-[#FDECEA] text-[#B3392F]" },
+  reviewed: { label: "تمت المراجعة", cls: "bg-[#E7F2ED] text-[#0F5C47]" },
+};
+
+function masteryPct(value: string | number | null | undefined) {
+  if (value === null || value === undefined) return null;
+  return asPercent(value);
+}
+
+// Section 9 du PRD : trace brute de chaque évaluation (mastery avant/après
+// intervention) + historique des retours à une skill préalable.
+function LearningTraceSection({
+  loading,
+  evaluations,
+  returns,
+}: {
+  loading: boolean;
+  evaluations: import("../../Services/Fatin/types").LearningTraceEntry[];
+  returns: import("../../Services/Fatin/types").PrerequisiteReturnEntry[];
+}) {
+  if (loading) return <Loading />;
+
+  return (
+    <div className="grid gap-3">
+      <section className="fatin-panel">
+        <h3 className="mb-3 font-extrabold text-[#12302B]">سجل التتبع · الإتقان قبل وبعد كل تقييم</h3>
+        {evaluations.length === 0 && <p className="text-sm text-[#4C6A63]">لا توجد تقييمات مسجَّلة بعد.</p>}
+        {evaluations.length > 0 && (
+          <div className="fatin-table-wrap">
+            <table className="w-full text-sm">
+              <thead className="text-[#4C6A63]">
+                <tr>
+                  <th className="py-2 text-start font-semibold">التاريخ</th>
+                  <th className="py-2 text-start font-semibold">المهارة</th>
+                  <th className="py-2 text-start font-semibold">المحاولات</th>
+                  <th className="py-2 text-start font-semibold">الخطأ الغالب</th>
+                  <th className="py-2 text-start font-semibold">القرار</th>
+                  <th className="py-2 text-start font-semibold">الإتقان قبل</th>
+                  <th className="py-2 text-start font-semibold">الإتقان بعد</th>
+                  <th className="py-2 text-start font-semibold">التحسّن</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...evaluations]
+                  .sort((a, b) => new Date(b.evaluation_date).getTime() - new Date(a.evaluation_date).getTime())
+                  .map((item) => {
+                    const before = masteryPct(item.mastery_before);
+                    const after = masteryPct(item.mastery_after);
+                    const improvement = item.mastery_improvement;
+                    return (
+                      <tr key={item.id} className="border-t border-[#E7F2ED]">
+                        <td className="py-2.5 text-[#4C6A63]">{formatDate(item.evaluation_date)}</td>
+                        <td className="py-2.5 font-bold text-[#12302B]">{item.skill_name}</td>
+                        <td className="py-2.5">{item.correct_answers}/{item.total_attempts}</td>
+                        <td className="py-2.5">
+                          {item.dominant_error_type ? (
+                            <span className="rounded-full px-2 py-0.5 text-xs font-bold text-white" style={{ background: ERROR_TINT[item.dominant_error_type] }}>
+                              {ERROR_TEXT[item.dominant_error_type]}
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className="py-2.5 text-[#4C6A63]">{DECISION_TEXT[item.decision] ?? item.decision ?? "—"}</td>
+                        <td className="py-2.5">{before !== null ? <MasteryBar value={before} width="w-16" /> : "—"}</td>
+                        <td className="py-2.5">{after !== null ? <MasteryBar value={after} width="w-16" /> : "— (قيد التدخل)"}</td>
+                        <td className="py-2.5 font-bold" style={{ color: improvement == null ? "#8CA39C" : improvement >= 0 ? "#1B7F5C" : "#C4564A" }}>
+                          {improvement == null ? "—" : `${improvement >= 0 ? "+" : ""}${Math.round(improvement * 100)}٪`}
+                        </td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="fatin-panel">
+        <h3 className="mb-3 font-extrabold text-[#12302B]">العودة إلى مهارة سابقة</h3>
+        {returns.length === 0 && <p className="text-sm text-[#4C6A63]">لا توجد حالات عودة لمهارة سابقة.</p>}
+        {returns.length > 0 && (
+          <div className="fatin-table-wrap">
+            <table className="w-full text-sm">
+              <thead className="text-[#4C6A63]">
+                <tr>
+                  <th className="py-2 text-start font-semibold">التاريخ</th>
+                  <th className="py-2 text-start font-semibold">من مهارة</th>
+                  <th className="py-2 text-start font-semibold">إلى مهارة سابقة</th>
+                  <th className="py-2 text-start font-semibold">الحالة</th>
+                  <th className="py-2 text-start font-semibold">إتقان المهارة قبل</th>
+                  <th className="py-2 text-start font-semibold">إتقان المهارة بعد</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...returns]
+                  .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+                  .map((item) => {
+                    const status = RETURN_STATUS_TEXT[item.status];
+                    const before = masteryPct(item.skill_mastery_before);
+                    const after = masteryPct(item.skill_mastery_after);
+                    return (
+                      <tr key={item.id} className="border-t border-[#E7F2ED]">
+                        <td className="py-2.5 text-[#4C6A63]">{formatDate(item.created_at)}</td>
+                        <td className="py-2.5 font-bold text-[#12302B]">{item.from_skill_name}</td>
+                        <td className="py-2.5">{item.to_skill_name || "—"}</td>
+                        <td className="py-2.5">
+                          {status ? <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${status.cls}`}>{status.label}</span> : item.status}
+                        </td>
+                        <td className="py-2.5">{before !== null ? <MasteryBar value={before} width="w-16" /> : "—"}</td>
+                        <td className="py-2.5">{after !== null ? <MasteryBar value={after} width="w-16" /> : "—"}</td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

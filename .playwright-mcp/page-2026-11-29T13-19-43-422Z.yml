@@ -1,0 +1,57 @@
+- generic [ref=f10e1]:
+  - generic [ref=f10e2]:
+    - generic [ref=f10e19]:
+      - banner [ref=f10e20]:
+        - generic [ref=f10e23]:
+          - generic [ref=f10e24]:
+            - generic [ref=f10e25]:
+              - generic [ref=f10e26]:
+                - generic [ref=f10e27]: 0٪ / الهدف 80٪
+                - generic [ref=f10e28]: مستوى الإتقان
+              - generic [ref=f10e30]: "صحيحة متتالية: 1 من 3"
+            - generic [ref=f10e31]:
+              - paragraph [ref=f10e32]: الرياضيات › U02 › L02
+              - heading "تَعَرُّفُ الْعَدَدِ اثْنَانِ (2) وَمَدْلُولِهِ" [level=1] [ref=f10e33]
+          - generic [ref=f10e34]:
+            - generic [ref=f10e36]:
+              - button [ref=f10e37] [cursor=pointer]
+              - generic [ref=f10e41]: قاعدة
+            - generic [ref=f10e42]:
+              - button [ref=f10e43] [cursor=pointer]
+              - generic [ref=f10e47]: مثال
+            - generic [ref=f10e48]: تمارين
+            - generic [ref=f10e53]: تطبيق
+      - generic [ref=f10e114]:
+        - generic [ref=f10e115]:
+          - generic [ref=f10e116]: تمرين
+          - 'generic "الوقت المتبقي: 52 ثانية" [ref=f10e140]':
+            - generic [ref=f10e123]:
+              - generic [ref=f10e124]: "52"
+              - generic [ref=f10e125]: ثانية
+        - generic [ref=f10e126]:
+          - img "صورة التمرين" [ref=f10e127]
+          - generic [ref=f10e128]:
+            - generic [ref=f10e129]: فِي وَجْهِ الإِنْسَانِ، أَيُّ هَذِهِ الأَعْضَاءِ مُكَرَّرٌ مَرَّتَيْنِ (عَدَدُهُ اثْنَانِ)؟
+            - generic [ref=f10e130]:
+              - button "الْعَيْنَانِ وَالأُذُنَانِ" [ref=f10e131] [cursor=pointer]
+              - button "الأَنْفُ" [active] [ref=f10e134] [cursor=pointer]
+              - button "الْفَمُ" [ref=f10e137] [cursor=pointer]
+      - button "تحقق من الإجابة" [ref=f10e98] [cursor=pointer]
+    - region "Notifications Alt+T"
+  - navigation [ref=f10e10]:
+    - link "⌂ الرئيسية" [ref=f10e11] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f10e12]: ⌂
+      - text: الرئيسية
+    - link "▤ مساري" [ref=f10e13] [cursor=pointer]:
+      - /url: /matieres
+      - generic [ref=f10e14]: ▤
+      - text: مساري
+    - link "◍ تقدمي" [ref=f10e15] [cursor=pointer]:
+      - /url: /progress
+      - generic [ref=f10e16]: ◍
+      - text: تقدمي
+    - link "☺ حسابي" [ref=f10e17] [cursor=pointer]:
+      - /url: /account
+      - generic [ref=f10e18]: ☺
+      - text: حسابي

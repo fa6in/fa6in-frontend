@@ -14,6 +14,7 @@ import type {
   PrereqCandidate,
   PublicationCheck,
   StudentErrorRow,
+  StudentLearningTrace,
   StudentRow,
   StudentSummary,
   TeacherOverview,
@@ -66,6 +67,17 @@ export function useStudentErrors(studentId?: number) {
     queryKey: [...TEACHER_STATS_KEY, "errors", studentId],
     queryFn: async (): Promise<StudentErrorRow[]> =>
       unwrapList<StudentErrorRow>((await api.get(API_ENDPOINTS.dashboards.studentErrors(studentId!), { params: { days: 90 } })).data),
+    enabled: !!studentId,
+  });
+}
+
+// Student Learning Trace (section 9) : historique brut des évaluations
+// (mastery avant/après) et des retours à une skill préalable.
+export function useStudentLearningTrace(studentId?: number, skillId?: number | null) {
+  return useQuery({
+    queryKey: [...TEACHER_STATS_KEY, "learning-trace", studentId, skillId ?? null],
+    queryFn: async (): Promise<StudentLearningTrace> =>
+      (await api.get(API_ENDPOINTS.student.learningTrace(studentId!), { params: skillId ? { skill: skillId } : {} })).data,
     enabled: !!studentId,
   });
 }

@@ -1,0 +1,59 @@
+- generic [ref=f9e1]:
+  - generic [ref=f9e2]:
+    - generic [ref=f9e19]:
+      - banner [ref=f9e20]:
+        - generic [ref=f9e23]:
+          - generic [ref=f9e24]:
+            - generic [ref=f9e25]:
+              - generic [ref=f9e26]:
+                - generic [ref=f9e27]: 0٪ / الهدف 80٪
+                - generic [ref=f9e28]: مستوى الإتقان
+              - generic [ref=f9e30]: "صحيحة متتالية: 0 من 3"
+            - generic [ref=f9e31]:
+              - paragraph [ref=f9e32]: الرياضيات › U02 › L01
+              - heading "تَمْيِيزُ الْعَدَدِ 1 وَمَدْلُولِهِ" [level=1] [ref=f9e33]
+          - generic [ref=f9e34]:
+            - generic [ref=f9e37]:
+              - button [ref=f9e38] [cursor=pointer]
+              - generic [ref=f9e42]: قاعدة
+            - generic [ref=f9e43]:
+              - button [ref=f9e44] [cursor=pointer]
+              - generic [ref=f9e48]: مثال
+            - generic [ref=f9e49]: تمارين
+            - generic [ref=f9e54]: تطبيق
+      - generic [ref=f9e161]:
+        - generic [ref=f9e162]:
+          - generic [ref=f9e163]: تمرين
+          - 'generic "الوقت المتبقي: 54 ثانية" [ref=f9e195]':
+            - generic [ref=f9e170]:
+              - generic [ref=f9e171]: "54"
+              - generic [ref=f9e172]: ثانية
+        - generic [ref=f9e173]:
+          - img "صورة التمرين" [ref=f9e174]
+          - generic [ref=f9e175]:
+            - generic [ref=f9e176]: هَلْ تَحْتَوِي صُورَةُ الْهِلَالِ عَلَى شَيْءٍ وَاحِدٍ (1)؟
+            - generic [ref=f9e177]:
+              - button "نَعَمْ" [ref=f9e178] [cursor=pointer]
+              - button "فِيهَا شَيْءٌ وَاحِدٌ (1)" [ref=f9e181] [cursor=pointer]
+              - button "لَا" [ref=f9e184] [cursor=pointer]
+              - button "لَيْسَ فِيهَا شَيْءٌ وَاحِدٌ" [active] [ref=f9e187] [cursor=pointer]
+              - button "نَعَمْ، فِيهَا شَيْءٌ وَاحِدٌ (1)" [ref=f9e190] [cursor=pointer]
+      - button "تحقق من الإجابة" [ref=f9e193] [cursor=pointer]
+    - region "Notifications Alt+T"
+  - navigation [ref=f9e10]:
+    - link "⌂ الرئيسية" [ref=f9e11] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f9e12]: ⌂
+      - text: الرئيسية
+    - link "▤ مساري" [ref=f9e13] [cursor=pointer]:
+      - /url: /matieres
+      - generic [ref=f9e14]: ▤
+      - text: مساري
+    - link "◍ تقدمي" [ref=f9e15] [cursor=pointer]:
+      - /url: /progress
+      - generic [ref=f9e16]: ◍
+      - text: تقدمي
+    - link "☺ حسابي" [ref=f9e17] [cursor=pointer]:
+      - /url: /account
+      - generic [ref=f9e18]: ☺
+      - text: حسابي

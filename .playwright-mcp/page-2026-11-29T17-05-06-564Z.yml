@@ -1,0 +1,56 @@
+- generic [ref=f1e2]:
+  - generic [ref=f1e3]:
+    - generic [ref=f1e4]:
+      - generic [ref=f1e5]:
+        - generic [ref=f1e6]:
+          - generic [ref=f1e7]: فَطِن
+          - generic [ref=f1e8]: تلميذ
+        - button [ref=f1e9] [cursor=pointer]:
+          - img "menu-fold" [ref=f1e10]
+      - navigation [ref=f1e14]:
+        - generic [ref=f1e16] [cursor=pointer]:
+          - img "appstore" [ref=f1e18]
+          - generic [ref=f1e21]: الرئيسية
+        - generic [ref=f1e23] [cursor=pointer]:
+          - img "book" [ref=f1e25]
+          - generic [ref=f1e28]: مساري
+        - generic [ref=f1e30] [cursor=pointer]:
+          - img "bar-chart" [ref=f1e32]
+          - generic [ref=f1e35]: تقدمي
+        - generic [ref=f1e37] [cursor=pointer]:
+          - img "user" [ref=f1e39]
+          - generic [ref=f1e42]: حسابي
+      - button "تسجيل الخروج" [ref=f1e44] [cursor=pointer]
+    - main [ref=f1e49]:
+      - generic [ref=f1e53]:
+        - heading "أهلاً Fatima" [level=1] [ref=f1e55]
+        - generic [ref=f1e56]:
+          - searchbox [ref=f1e61]
+          - button "التنبيهات" [ref=f1e62] [cursor=pointer]
+          - button "Fatima Ba" [ref=f1e66] [cursor=pointer]
+      - main [ref=f1e69]:
+        - generic [ref=f1e71]:
+          - generic [ref=f1e72]:
+            - generic [ref=f1e73]:
+              - generic [ref=f1e74]: الرياضيات · U02-L02
+              - generic [ref=f1e75]: تابع من حيث توقفت
+            - heading "تَحْدِيدُ وَتَعْدَادُ الْمَجْمُوعَاتِ الْمُكَوَّنَةِ مِنِ اثْنَيْنِ (2)" [level=2] [ref=f1e76]
+            - paragraph [ref=f1e78]: الإتقان 0٪ / الهدف 80٪
+            - link "متابعة التعلّم" [ref=f1e79] [cursor=pointer]:
+              - /url: /learn/179
+          - generic [ref=f1e80]:
+            - generic [ref=f1e81]:
+              - generic [ref=f1e82]: "8"
+              - text: مهارة متقنة
+            - generic [ref=f1e83]:
+              - generic [ref=f1e84]: "2"
+              - text: أيام متتالية
+            - generic [ref=f1e85]:
+              - generic [ref=f1e86]: "124"
+              - text: تمرين اليوم
+          - heading "موادي" [level=3] [ref=f1e87]
+          - link "الرياضيات 8 / 58 مهارة" [ref=f1e89] [cursor=pointer]:
+            - /url: /matieres?subject=18
+            - generic [ref=f1e91]: الرياضيات
+            - generic [ref=f1e92]: 8 / 58 مهارة
+  - region "Notifications Alt+T"

@@ -18,7 +18,7 @@ import { useNextAction, useSubmitAnswer } from "../../Services/Fatin/useStudentL
 import { apiErrorText } from "../../Services/Fatin/apiErrorText";
 import type { InterventionStep, NextAction, SessionChunk, SessionContext, SubmitResult } from "../../Services/Fatin/types";
 import { useFatinChrome } from "../../ui/FatinChrome";
-import { BottomSheet, Chip, EmptyNote, ERROR_COLOR, ERROR_LABEL, Loading, PrimaryButton, SecondaryButton, pct } from "./fatinStudentUi";
+import { BottomSheet, EmptyNote, ERROR_COLOR, ERROR_LABEL, Loading, PrimaryButton, SecondaryButton, pct } from "./fatinStudentUi";
 import { CircularTimer } from "./LearnUi/CircularTimer";
 import { ExplorerTrail } from "./LearnUi/ExplorerTrail";
 import { MasteryCelebration } from "./LearnUi/MasteryCelebration";
@@ -34,7 +34,7 @@ type Preload = { skillId: number; chunk: SessionChunk | null; session: SessionCo
 type Reminder = { title: string; content: string; image: string | null };
 
 type Sheet =
-  | { kind: "redirect"; skillName: string; attempts: number }
+  | { kind: "redirect"; skillName: string; attempts: number; mastery: number }
   | { kind: "mastered"; result: SubmitResult };
 
 const STEPS = ["قاعدة", "مثال", "تمارين", "تطبيق"];
@@ -173,7 +173,7 @@ export default function FatinLearnSession() {
         if (data.action === "redirect_to_prerequisite") {
           pendingRedirect.current = data;
           setLoaded(true);
-          setSheet({ kind: "redirect", skillName: data.new_skill.name, attempts: data.previous_skill.attempts });
+          setSheet({ kind: "redirect", skillName: data.new_skill.name, attempts: data.previous_skill.attempts, mastery: data.previous_skill.mastery });
           return;
         }
         setSheet(null);
@@ -220,7 +220,7 @@ export default function FatinLearnSession() {
             return;
           }
           if (result.redirect) {
-            setSheet({ kind: "redirect", skillName: result.redirect.skill.name, attempts: result.redirect.attempts });
+            setSheet({ kind: "redirect", skillName: result.redirect.skill.name, attempts: result.redirect.attempts, mastery: result.redirect.mastery });
             return;
           }
           if (result.is_correct) {
@@ -388,7 +388,11 @@ export default function FatinLearnSession() {
       </header>
 
       <div className="flex flex-col gap-3 px-4 pb-2 pt-4 lg:mx-auto lg:max-w-4xl lg:px-7">
-        {intervention && (
+        {/* Si le backend sert la règle/l'exemple (onboarding) alors qu'une
+            intervention est active en parallèle (incohérence connue côté
+            Decision Engine), on masque le bandeau plutôt que d'afficher un
+            contenu contradictoire : "مراجعة: ..." à côté de "القاعدة". */}
+        {intervention && chunk?.chunk_type !== "rule" && chunk?.chunk_type !== "example" && (
           <div
             className="flex items-center justify-between rounded-2xl px-4 py-2.5"
             style={{ background: `${ERROR_COLOR[intervention.error_type]}14`, border: `1px solid ${ERROR_COLOR[intervention.error_type]}55` }}
@@ -541,12 +545,11 @@ export default function FatinLearnSession() {
                 </section>
               )}
 
-              {isPractice && wrongFeedback && !answerFlash && (
-                <section className="rounded-2xl border-[1.5px] bg-white p-4" style={{ borderColor: ERROR_COLOR[wrongFeedback.category] }}>
-                  <div className="flex items-center gap-2">
-                    <Chip bg={`${ERROR_COLOR[wrongFeedback.category]}1A`} fg={ERROR_COLOR[wrongFeedback.category]}>
-                      {ERROR_LABEL[wrongFeedback.category]}
-                    </Chip>
+              {isPractice && wrongFeedback && (
+                <section className="rounded-2xl border-[1.5px] border-[#D68468]/50 bg-[#FBF0EC] p-4">
+                  <div className="flex items-center gap-2 text-[13px] font-bold text-[#8A5340]">
+                    <PiLightbulbFilamentFill aria-hidden />
+                    لماذا كانت هذه الإجابة غير صحيحة؟
                   </div>
                   {wrongFeedback.message && (
                     <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed" dir="auto">
@@ -585,7 +588,7 @@ export default function FatinLearnSession() {
       {/* Zone d'action dans le flux normal de la page (pas fixed/sticky) :
           apparaît juste après le contenu de l'exercice, suit le défilement
           naturel de .student-frame comme le reste de la page. */}
-      <div className="px-4 pb-6 pt-2 lg:mx-auto lg:max-w-4xl lg:px-7">{footerAction}</div>
+      <div className="px-4 pb-24 pt-2 lg:mx-auto lg:max-w-4xl lg:px-7 lg:pb-6">{footerAction}</div>
 
       {sheet?.kind === "redirect" && (
         <BottomSheet>
@@ -599,7 +602,7 @@ export default function FatinLearnSession() {
             </div>
           </div>
           <p className="text-[15px] leading-relaxed text-muted">
-            {sheet.attempts} محاولات بإتقان أقل من 50٪ — سنراجع الأساس أولًا ثم نعود إلى هنا.
+            {sheet.attempts} محاولات بإتقان {pct(sheet.mastery)}٪ — سنراجع الأساس أولًا ثم نعود إلى هنا.
           </p>
           <div className="flex gap-2.5">
             <PrimaryButton className="flex-1" onClick={goToPrerequisite} disabled={nextAction.isPending}>

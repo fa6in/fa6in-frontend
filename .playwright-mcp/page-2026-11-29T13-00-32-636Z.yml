@@ -1,0 +1,63 @@
+- generic [active] [ref=f5e1]:
+  - generic [ref=f5e2]:
+    - generic [ref=f5e19]:
+      - banner [ref=f5e20]:
+        - generic [ref=f5e23]:
+          - generic [ref=f5e24]:
+            - generic [ref=f5e25]:
+              - generic [ref=f5e26]:
+                - generic [ref=f5e27]: 0٪ / الهدف 80٪
+                - generic [ref=f5e28]: مستوى الإتقان
+              - generic [ref=f5e30]: "صحيحة متتالية: 0 من 3"
+            - generic [ref=f5e31]:
+              - paragraph [ref=f5e32]: الرياضيات › U01 › L05
+              - heading "تَحْدِيدُ وَتَتَبُّعُ مَسْلَكٍ لِلْوُصُولِ إِلَى هَدَفٍ" [level=1] [ref=f5e33]
+          - generic [ref=f5e34]:
+            - generic [ref=f5e37]:
+              - button [ref=f5e38] [cursor=pointer]
+              - generic [ref=f5e42]: قاعدة
+            - generic [ref=f5e43]:
+              - button [ref=f5e44] [cursor=pointer]
+              - generic [ref=f5e48]: مثال
+            - generic [ref=f5e49]: تمارين
+            - generic [ref=f5e54]: تطبيق
+      - generic [ref=f5e71]:
+        - generic [ref=f5e72]:
+          - generic [ref=f5e73]:
+            - generic [ref=f5e74]: طَرِيقُ الْقِطِّ إِلَى الْفَأْرِ
+            - 'generic "الوقت المتبقي: 51 ثانية" [ref=f5e104]':
+              - generic [ref=f5e81]:
+                - generic [ref=f5e82]: "51"
+                - generic [ref=f5e83]: ثانية
+          - generic [ref=f5e84]:
+            - img "طَرِيقُ الْقِطِّ إِلَى الْفَأْرِ" [ref=f5e85]
+            - generic [ref=f5e86]:
+              - generic [ref=f5e87]: عِنْدَمَا يَتَّبِعُ الْقِطُّ الْمَسْلَكَ السَّالِكَ لِيَصِلَ إِلَى الْفَأْرِ، كَيْفَ يَبْدَأُ حَرَكَتَهُ؟
+              - generic [ref=f5e88]:
+                - button "يَتَقَدَّمُ إِلَى الْأَمَامِ ثُمَّ يَنْزِلُ لِلْأَسْفَلِ" [disabled] [ref=f5e89]
+                - button "يَنْعَطِفُ إِلَى الْأَعْلَى نَحْوَ جِدَارٍ مُغْلَقٍ" [disabled] [ref=f5e92]
+                - button "يَقِفُ مَكَانَهُ لِأَنَّ الطَّرِيقَ كُلَّهُ مَسْدُودٌ" [disabled] [ref=f5e95]
+        - generic [ref=f5e105]:
+          - generic [ref=f5e106]: لماذا كانت هذه الإجابة غير صحيحة؟
+          - paragraph [ref=f5e109]: انتبه إلى التفاصيل وتحقق من إجابتك قبل الإرسال.
+          - paragraph [ref=f5e110]: "القاعدة: أُحَدِّدُ مَسْلَكاً بِخَطٍّ أَوْ بِسِهَامٍ أَوْ أَصِفُهُ بِكَلِمَاتٍ: إِلَى الْأَمَامِ - يَمِيناً - يَسَاراً."
+          - paragraph [ref=f5e111]: "مثال: لِلِانْتِقَالِ مِنَ الْمَدْخَلِ إِلَى الْمَخْرَجِ، نَتَّبِعُ السِّهَامَ: نَسِيرُ إِلَى الْأَمَامِ، ثُمَّ نَنْعَطِفُ يَمِيناً أَوْ يَسَاراً دُونَ أَنْ نَصْطَدِمَ بِحَاجِزٍ."
+      - button "استمرار" [ref=f5e112] [cursor=pointer]
+    - region "Notifications Alt+T"
+  - navigation [ref=f5e10]:
+    - link "⌂ الرئيسية" [ref=f5e11] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f5e12]: ⌂
+      - text: الرئيسية
+    - link "▤ مساري" [ref=f5e13] [cursor=pointer]:
+      - /url: /matieres
+      - generic [ref=f5e14]: ▤
+      - text: مساري
+    - link "◍ تقدمي" [ref=f5e15] [cursor=pointer]:
+      - /url: /progress
+      - generic [ref=f5e16]: ◍
+      - text: تقدمي
+    - link "☺ حسابي" [ref=f5e17] [cursor=pointer]:
+      - /url: /account
+      - generic [ref=f5e18]: ☺
+      - text: حسابي

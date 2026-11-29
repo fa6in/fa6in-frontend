@@ -1,0 +1,65 @@
+- generic [active] [ref=f9e1]:
+  - generic [ref=f9e2]:
+    - generic [ref=f9e19]:
+      - banner [ref=f9e20]:
+        - generic [ref=f9e23]:
+          - generic [ref=f9e24]:
+            - generic [ref=f9e25]:
+              - generic [ref=f9e26]:
+                - generic [ref=f9e27]: 0٪ / الهدف 80٪
+                - generic [ref=f9e28]: مستوى الإتقان
+              - generic [ref=f9e30]: "صحيحة متتالية: 0 من 3"
+            - generic [ref=f9e31]:
+              - paragraph [ref=f9e32]: الرياضيات › U02 › L01
+              - heading "تَمْيِيزُ الْعَدَدِ 1 وَمَدْلُولِهِ" [level=1] [ref=f9e33]
+          - generic [ref=f9e34]:
+            - generic [ref=f9e37]:
+              - button [ref=f9e38] [cursor=pointer]
+              - generic [ref=f9e42]: قاعدة
+            - generic [ref=f9e43]:
+              - button [ref=f9e44] [cursor=pointer]
+              - generic [ref=f9e48]: مثال
+            - generic [ref=f9e49]: تمارين
+            - generic [ref=f9e54]: تطبيق
+      - generic [ref=f9e111]:
+        - generic [ref=f9e112]:
+          - generic [ref=f9e113]:
+            - generic [ref=f9e114]: تمرين
+            - 'generic "الوقت المتبقي: 50 ثانية" [ref=f9e148]':
+              - generic [ref=f9e121]:
+                - generic [ref=f9e122]: "50"
+                - generic [ref=f9e123]: ثانية
+          - generic [ref=f9e124]:
+            - img "صورة التمرين" [ref=f9e125]
+            - generic [ref=f9e126]:
+              - generic [ref=f9e127]: هَلْ تَحْتَوِي صُورَةُ الْخِرَافِ فِي الْمَرْعَى عَلَى شَيْءٍ وَاحِدٍ (1)؟
+              - generic [ref=f9e128]:
+                - button "نَعَمْ" [disabled] [ref=f9e129]
+                - button "فِيهَا شَيْءٌ وَاحِدٌ (1)" [disabled] [ref=f9e132]
+                - button "لَا" [disabled] [ref=f9e135]
+                - button "لَيْسَ فِيهَا شَيْءٌ وَاحِدٌ" [disabled] [ref=f9e138]
+                - button "لَا، لَيْسَ فِيهَا شَيْءٌ وَاحِدٌ" [disabled] [ref=f9e141]
+        - generic [ref=f9e149]:
+          - generic [ref=f9e150]: لماذا كانت هذه الإجابة غير صحيحة؟
+          - paragraph [ref=f9e153]: انتبه إلى التفاصيل وتحقق من إجابتك قبل الإرسال.
+          - paragraph [ref=f9e154]: "القاعدة: الْعَدَدُ 1 (وَاحِدٌ) يَدُلُّ عَلَى شَيْءٍ وَاحِدٍ مُفْرَدٍ، مِثْلَ: إِصْبَعٍ وَاحِدَةٍ أَوْ نُقْطَةٍ وَاحِدَةٍ."
+          - paragraph [ref=f9e155]: "مثال: عَلَمٌ وَاحِدٌ ← يَدُلُّ عَلَى الْعَدَدِ 1. شَجَرَةٌ وَاحِدَةٌ ← تَدُلُّ عَلَى الْعَدَدِ 1."
+      - button "استمرار" [ref=f9e156] [cursor=pointer]
+    - region "Notifications Alt+T"
+  - navigation [ref=f9e10]:
+    - link "⌂ الرئيسية" [ref=f9e11] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f9e12]: ⌂
+      - text: الرئيسية
+    - link "▤ مساري" [ref=f9e13] [cursor=pointer]:
+      - /url: /matieres
+      - generic [ref=f9e14]: ▤
+      - text: مساري
+    - link "◍ تقدمي" [ref=f9e15] [cursor=pointer]:
+      - /url: /progress
+      - generic [ref=f9e16]: ◍
+      - text: تقدمي
+    - link "☺ حسابي" [ref=f9e17] [cursor=pointer]:
+      - /url: /account
+      - generic [ref=f9e18]: ☺
+      - text: حسابي

@@ -273,6 +273,64 @@ export type StudentErrorRow = {
   occurrences: number;
 };
 
+// Student Learning Trace (section 9 du PRD) : historique d'évaluations
+// (mastery avant/après intervention) et des retours à une skill préalable.
+export type LearningTraceEntry = {
+  id: number;
+  student: number;
+  skill: number;
+  skill_code: string;
+  skill_name: string;
+  evaluation_date: string;
+  exercise_group: number | null;
+  total_attempts: number;
+  correct_answers: number;
+  mastery_before: string;
+  mastery_level: "low" | "medium" | "high" | null;
+  error_frequency: Record<ErrorCategory, number> | null;
+  dominant_error_type: ErrorCategory | null;
+  decision: string;
+  intervention: number | null;
+  intervention_type: ErrorCategory | null;
+  intervention_sequence: number | null;
+  intervention_status: string | null;
+  mastery_after: string | null;
+  error_type_after: ErrorCategory | null;
+  evaluation_after_date: string | null;
+  mastery_improvement: number | null;
+};
+
+export type PrerequisiteReturnEntry = {
+  id: number;
+  student: number;
+  student_username: string;
+  student_name: string;
+  from_skill: number;
+  from_skill_code: string;
+  from_skill_name: string;
+  to_skill: number | null;
+  to_skill_code: string | null;
+  to_skill_name: string | null;
+  exercise_group: number | null;
+  status: "active" | "completed" | "teacher_review" | "reviewed" | string;
+  reason: string;
+  dominant_error_type: ErrorCategory | null;
+  skill_mastery_before: string | null;
+  prerequisite_mastery_before: string | null;
+  prerequisite_mastery_after: string | null;
+  skill_mastery_after: string | null;
+  review_note: string;
+  reviewed_by: number | null;
+  reviewed_by_username: string | null;
+  created_at: string;
+  resolved_at: string | null;
+};
+
+export type StudentLearningTrace = {
+  evaluations: LearningTraceEntry[];
+  prerequisite_returns: PrerequisiteReturnEntry[];
+};
+
 // Contenu (éditeur T2 → T9)
 export type CUnit = {
   id: number;

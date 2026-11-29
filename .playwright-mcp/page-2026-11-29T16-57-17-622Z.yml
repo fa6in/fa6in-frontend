@@ -1,0 +1,12 @@
+- generic [ref=f19e2]:
+  - main [ref=f19e4]:
+    - generic [ref=f19e6]:
+      - button "القائمة" [ref=f19e7] [cursor=pointer]:
+        - img "menu" [ref=f19e9]
+      - generic [ref=f19e13]:
+        - heading "نظرة عامة" [level=1] [ref=f19e15]
+        - generic [ref=f19e16]:
+          - searchbox [ref=f19e21]
+          - button "—" [ref=f19e22] [cursor=pointer]: ف
+    - main [ref=f19e23]
+  - region "Notifications Alt+T"

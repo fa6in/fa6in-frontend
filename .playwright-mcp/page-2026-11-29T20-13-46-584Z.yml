@@ -1,0 +1,110 @@
+- generic [ref=f2e2]:
+  - generic [ref=f2e3]:
+    - generic [ref=f2e4]:
+      - generic [ref=f2e5]:
+        - generic [ref=f2e6]:
+          - generic [ref=f2e7]: فَطِن
+          - generic [ref=f2e8]: مدير النظام
+        - button [ref=f2e9] [cursor=pointer]:
+          - img "menu-fold" [ref=f2e10]
+      - navigation [ref=f2e14]:
+        - generic [ref=f2e16] [cursor=pointer]:
+          - img "appstore" [ref=f2e18]
+          - generic [ref=f2e21]: نظرة عامة
+        - generic [ref=f2e23] [cursor=pointer]:
+          - img "team" [ref=f2e25]
+          - generic [ref=f2e28]: المستخدمون
+        - generic [ref=f2e30] [cursor=pointer]:
+          - img "book" [ref=f2e32]
+          - generic [ref=f2e35]: المنهج
+        - generic [ref=f2e37] [cursor=pointer]:
+          - img "bar-chart" [ref=f2e39]
+          - generic [ref=f2e42]: التقارير
+        - generic [ref=f2e44] [cursor=pointer]:
+          - img "user" [ref=f2e46]
+          - generic [ref=f2e49]: حسابي
+      - button "تسجيل الخروج" [ref=f2e51] [cursor=pointer]
+    - main [ref=f2e56]:
+      - generic [ref=f2e60]:
+        - heading "التقييم" [level=1] [ref=f2e62]
+        - generic [ref=f2e63]:
+          - searchbox [ref=f2e68]
+          - button "8 تنبيهات" [ref=f2e74] [cursor=pointer]:
+            - generic [ref=f2e78]: "8"
+          - button "admin admin" [ref=f2e79] [cursor=pointer]: a
+      - main [ref=f2e70]:
+        - generic "التقييم" [ref=f2e80]:
+          - generic [ref=f2e82]:
+            - img "audit" [ref=f2e84]
+            - paragraph [ref=f2e87]: أخطاء التعلم وتقدم الطلاب
+          - generic [ref=f2e88]:
+            - generic [ref=f2e94]:
+              - generic [ref=f2e96]:
+                - generic [ref=f2e97]: سجلات التقدم
+                - generic [ref=f2e98]: "18"
+              - img "line-chart" [ref=f2e101]
+            - generic [ref=f2e105]:
+              - tablist [ref=f2e106]:
+                - generic [ref=f2e108]:
+                  - tab "التقدم" [ref=f2e110] [cursor=pointer]
+                  - tab "إعدادات المحرك" [active] [selected] [ref=f2e112] [cursor=pointer]
+              - tabpanel "إعدادات المحرك" [ref=f2e198]:
+                - generic [ref=f2e201]:
+                  - generic [ref=f2e202]:
+                    - generic [ref=f2e205]:
+                      - generic "حد الإتقان المنخفض (Low) ٪" [ref=f2e207]:
+                        - text: "* حد الإتقان المنخفض (Low) ٪"
+                        - img "question-circle" [ref=f2e208]
+                      - generic [ref=f2e216]:
+                        - generic [ref=f2e217]:
+                          - generic:
+                            - button "Increase Value" [ref=f2e218] [cursor=pointer]:
+                              - img "up" [ref=f2e219]
+                            - button "Decrease Value" [ref=f2e222] [cursor=pointer]:
+                              - img "down" [ref=f2e223]
+                          - spinbutton "* حد الإتقان المنخفض (Low) ٪ question-circle" [ref=f2e227]: "50"
+                        - generic [ref=f2e228]: ٪
+                    - generic [ref=f2e231]:
+                      - generic "حد الإتقان المرتفع (High) ٪" [ref=f2e233]:
+                        - text: "* حد الإتقان المرتفع (High) ٪"
+                        - img "question-circle" [ref=f2e234]
+                      - generic [ref=f2e242]:
+                        - generic [ref=f2e243]:
+                          - generic:
+                            - button "Increase Value" [ref=f2e244] [cursor=pointer]:
+                              - img "up" [ref=f2e245]
+                            - button "Decrease Value" [ref=f2e248] [cursor=pointer]:
+                              - img "down" [ref=f2e249]
+                          - spinbutton "* حد الإتقان المرتفع (High) ٪ question-circle" [ref=f2e253]: "80"
+                        - generic [ref=f2e254]: ٪
+                    - generic [ref=f2e257]:
+                      - generic "عدد الإجابات الصحيحة المتتالية المطلوبة لتأكيد الإتقان" [ref=f2e259]: "* عدد الإجابات الصحيحة المتتالية المطلوبة لتأكيد الإتقان"
+                      - generic [ref=f2e263]:
+                        - generic:
+                          - button "Increase Value" [ref=f2e264] [cursor=pointer]:
+                            - img "up" [ref=f2e265]
+                          - button "Decrease Value" [ref=f2e268] [cursor=pointer]:
+                            - img "down" [ref=f2e269]
+                        - spinbutton "* عدد الإجابات الصحيحة المتتالية المطلوبة لتأكيد الإتقان" [ref=f2e273]: "3"
+                    - generic [ref=f2e276]:
+                      - generic "الحد الأدنى للمحاولات قبل الحكم على الإتقان" [ref=f2e278]: "* الحد الأدنى للمحاولات قبل الحكم على الإتقان"
+                      - generic [ref=f2e282]:
+                        - generic:
+                          - button "Increase Value" [ref=f2e283] [cursor=pointer]:
+                            - img "up" [ref=f2e284]
+                          - button "Decrease Value" [ref=f2e287] [cursor=pointer]:
+                            - img "down" [ref=f2e288]
+                        - spinbutton "* الحد الأدنى للمحاولات قبل الحكم على الإتقان" [ref=f2e292]: "4"
+                    - generic [ref=f2e295]:
+                      - generic "عدد التمارين في مجموعة التقييم" [ref=f2e297]:
+                        - text: "* عدد التمارين في مجموعة التقييم"
+                        - img "question-circle" [ref=f2e298]
+                      - generic [ref=f2e305]:
+                        - generic:
+                          - button "Increase Value" [ref=f2e306] [cursor=pointer]:
+                            - img "up" [ref=f2e307]
+                          - button "Decrease Value" [ref=f2e310] [cursor=pointer]:
+                            - img "down" [ref=f2e311]
+                        - spinbutton "* عدد التمارين في مجموعة التقييم question-circle" [ref=f2e315]: "5"
+                  - button "حفظ الإعدادات" [ref=f2e321] [cursor=pointer]
+  - region "Notifications Alt+T"
