@@ -48,12 +48,6 @@ const CHUNK_TITLE: Record<string, string> = {
 };
 
 const CORRECT_MESSAGES = ["أحسنت! واصل هكذا!", "رائع! تتقدّم بشكل ممتاز!", "ممتاز! إجابة صحيحة!", "عمل رائع!"];
-const WRONG_MESSAGES = [
-  "ليس تمامًا! لا بأس، حاول مرة أخرى.",
-  "واصل، أنت في الطريق الصحيح!",
-  "لا تيأس، ستصل بالتأكيد!",
-  "المهم أن تتقدّم خطوة خطوة!",
-];
 
 function pickMessage(list: string[]) {
   return list[Math.floor(Math.random() * list.length)];
