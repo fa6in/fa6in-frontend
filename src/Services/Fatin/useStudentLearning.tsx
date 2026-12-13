@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../../Auth-service/axios";
 import AuthService from "../../Auth-service/AuthService";
 import { API_ENDPOINTS } from "../../api/endpoints";
-import type { NextAction, ProgressSummary, SkillMap, StudentHome, StudentPath, SubmitResult } from "./types";
+import type { NextAction, ProgressSummary, SkillMap, SkipPrerequisiteResult, StudentHome, StudentPath, SubmitResult } from "./types";
 
 // Toutes les données de parcours dépendent de la maîtrise : on les
 // invalide ensemble après chaque réponse.
@@ -55,6 +55,16 @@ export function useSubmitAnswer() {
   return useMutation({
     mutationFn: async (body: { chunk_id: number; answer: string; time_taken: number }): Promise<SubmitResult> =>
       (await api.post(API_ENDPOINTS.student.answer(me()), body)).data,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: STUDENT_LEARNING_KEY }),
+  });
+}
+
+// L'élève renvoyé au prérequis choisit de passer à une autre skill sans le faire.
+export function useSkipPrerequisite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (skillId: number): Promise<SkipPrerequisiteResult> =>
+      (await api.post(API_ENDPOINTS.student.skipPrerequisite(me()), { skill: skillId })).data,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: STUDENT_LEARNING_KEY }),
   });
 }

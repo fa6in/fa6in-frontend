@@ -46,6 +46,7 @@ const FatinUsersPage = lazy(() => import("../Pages/Admin/Users/FatinUsersPage"))
 const FatinCurriculumPage = lazy(() => import("../Pages/Admin/Curriculum/FatinCurriculumPage"));
 const FatinContentPage = lazy(() => import("../Pages/Teacher/FatinContentPage"));
 const FatinTeacherStudents = lazy(() => import("../Pages/Teacher/FatinTeacherStudents"));
+const FatinTeacherAlerts = lazy(() => import("../Pages/Teacher/FatinTeacherAlerts"));
 const FatinReportsPage = lazy(() => import("../Pages/Admin/Analytics/FatinReportsPage"));
 const FatinStudentPath = lazy(() => import("../Pages/Student/FatinStudentPath"));
 const FatinSkillMap = lazy(() => import("../Pages/Student/FatinSkillMap"));
@@ -322,6 +323,16 @@ const MainRouter: RouteType[] = [
   // },
 
 
+  {
+    path: "/alerts",
+    element: (
+      <Suspense fallback={<SpinnerLoader />}>
+        <FatinTeacherAlerts />
+      </Suspense>
+    ),
+    layout: "private",
+    allowedRoles: ["teacher"],
+  },
   {
     path: "/account",
     element: (

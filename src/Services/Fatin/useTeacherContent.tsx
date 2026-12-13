@@ -5,6 +5,14 @@ import { API_ENDPOINTS } from "../../api/endpoints";
 import { unwrapList } from "../../api/unwrapList";
 import { apiErrorText } from "./apiErrorText";
 import type {
+  CertificationHistory,
+  Classroom,
+  ClassroomDashboard,
+  ClassroomStudents,
+  SkillAnswers,
+  TeacherAlert,
+  ConfirmMasteryResult,
+  StudentSkills,
   CChunk,
   CGoal,
   CLesson,
@@ -67,6 +75,124 @@ export function useStudentErrors(studentId?: number) {
     queryFn: async (): Promise<StudentErrorRow[]> =>
       unwrapList<StudentErrorRow>((await api.get(API_ENDPOINTS.dashboards.studentErrors(studentId!), { params: { days: 90 } })).data),
     enabled: !!studentId,
+  });
+}
+
+// ==================== Classes et suivi des skills ====================
+
+export function useMyClassrooms() {
+  return useQuery({
+    queryKey: [...TEACHER_STATS_KEY, "classrooms"],
+    queryFn: async (): Promise<Classroom[]> =>
+      unwrapList<Classroom>((await api.get(API_ENDPOINTS.classrooms.list, { params: ALL })).data),
+  });
+}
+
+export function useClassroomStudents(classroomId?: number) {
+  return useQuery({
+    queryKey: [...TEACHER_STATS_KEY, "classroom-students", classroomId],
+    queryFn: async (): Promise<ClassroomStudents> => (await api.get(API_ENDPOINTS.classrooms.students(classroomId!))).data,
+    enabled: !!classroomId,
+  });
+}
+
+export function useStudentSkills(studentId?: number) {
+  return useQuery({
+    queryKey: [...TEACHER_STATS_KEY, "student-skills", studentId],
+    queryFn: async (): Promise<StudentSkills> => (await api.get(API_ENDPOINTS.classrooms.studentSkills(studentId!))).data,
+    enabled: !!studentId,
+    retry: false,
+  });
+}
+
+export function useConfirmMastery(studentId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ skillId, note }: { skillId: number; note: string }): Promise<ConfirmMasteryResult> =>
+      (await api.post(API_ENDPOINTS.classrooms.confirmMastery(studentId, skillId), { note })).data,
+    onSuccess: () => {
+      message.success("تم تأكيد الإتقان.");
+      queryClient.invalidateQueries({ queryKey: [...TEACHER_STATS_KEY, "student-skills", studentId] });
+    },
+    onError: (error) => message.error(apiErrorText(error)),
+  });
+}
+
+// 3.2 : liste des élèves + « صورة القسم ».
+export function useClassroomDashboard(classroomId?: number) {
+  return useQuery({
+    queryKey: [...TEACHER_STATS_KEY, "classroom-dashboard", classroomId],
+    queryFn: async (): Promise<ClassroomDashboard> => (await api.get(API_ENDPOINTS.classrooms.dashboard(classroomId!))).data,
+    enabled: !!classroomId,
+  });
+}
+
+// 2.2 / 3.5 : confirmer ou refuser (raison obligatoire). Chaque appel ajoute une ligne d'historique.
+export function useCertifySkill(studentId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ skillId, value, reason }: { skillId: number; value: "confirmed" | "rejected"; reason: string }): Promise<ConfirmMasteryResult> =>
+      (await api.post(API_ENDPOINTS.classrooms.certification(studentId, skillId), { value, reason })).data,
+    onSuccess: (_data, variables) => {
+      message.success(variables.value === "confirmed" ? "تم تأكيد الإتقان." : "تم تسجيل عدم التأكيد مع السبب.");
+      queryClient.invalidateQueries({ queryKey: TEACHER_STATS_KEY });
+    },
+    onError: (error) => message.error(apiErrorText(error)),
+  });
+}
+
+export function useCertificationHistory(studentId: number, skillId?: number) {
+  return useQuery({
+    queryKey: [...TEACHER_STATS_KEY, "certification", studentId, skillId],
+    queryFn: async (): Promise<CertificationHistory> => (await api.get(API_ENDPOINTS.classrooms.certification(studentId, skillId!))).data,
+    enabled: !!skillId,
+  });
+}
+
+// 3.3 : 3e niveau de la fiche élève, les réponses d'une skill.
+export function useSkillAnswers(studentId: number, skillId?: number) {
+  return useQuery({
+    queryKey: [...TEACHER_STATS_KEY, "answers", studentId, skillId],
+    queryFn: async (): Promise<SkillAnswers> => (await api.get(API_ENDPOINTS.classrooms.answers(studentId, skillId!))).data,
+    enabled: !!skillId,
+  });
+}
+
+// 3.5 « تأكيد الكل ».
+export function useCertifyAll(classroomId?: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ unit, note }: { unit?: number; note?: string } = {}): Promise<{ confirmed: number }> =>
+      (await api.post(API_ENDPOINTS.classrooms.certifyAll(classroomId!), { unit, note })).data,
+    onSuccess: (data) => {
+      message.success(data.confirmed ? `تم تأكيد ${data.confirmed} مهارة.` : "لا توجد مهارات متقنة بانتظار التأكيد.");
+      queryClient.invalidateQueries({ queryKey: TEACHER_STATS_KEY });
+    },
+    onError: (error) => message.error(apiErrorText(error)),
+  });
+}
+
+// 5.2 : alertes de l'enseignant.
+export function useTeacherAlerts(status: "open" | "closed" | "all" = "open") {
+  return useQuery({
+    queryKey: [...TEACHER_STATS_KEY, "alerts", status],
+    queryFn: async (): Promise<TeacherAlert[]> =>
+      unwrapList<TeacherAlert>(
+        (await api.get(API_ENDPOINTS.alerts.list, { params: { ...ALL, ...(status === "all" ? {} : { status }) } })).data,
+      ),
+  });
+}
+
+export function useUpdateAlert() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status, note }: { id: number; status: "open" | "closed"; note?: string }): Promise<TeacherAlert> =>
+      (await api.patch(API_ENDPOINTS.alerts.detail(id), { status, ...(note !== undefined ? { note } : {}) })).data,
+    onSuccess: (data) => {
+      message.success(data.status === "closed" ? "تم إغلاق التنبيه." : "أُعيد فتح التنبيه.");
+      queryClient.invalidateQueries({ queryKey: TEACHER_STATS_KEY });
+    },
+    onError: (error) => message.error(apiErrorText(error)),
   });
 }
 

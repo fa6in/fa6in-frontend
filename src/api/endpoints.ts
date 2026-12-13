@@ -62,6 +62,29 @@ export const API_ENDPOINTS = {
     progressSummary: (id: number | string) => `api/students/${id}/progress-summary/`,
     nextAction: (id: number | string) => `api/students/${id}/next-action/`,
     answer: (id: number | string) => `api/students/${id}/answer/`,
+    // Passer le prérequis et aller à une autre skill (moteur, déc. 2026)
+    skipPrerequisite: (id: number | string) => `api/students/${id}/skip-prerequisite/`,
+  },
+  // Classes de l'enseignant et suivi des skills (spécification « دور المعلم »)
+  classrooms: {
+    list: "api/auth/classrooms/",
+    detail: (id: number | string) => `api/auth/classrooms/${id}/`,
+    students: (id: number | string) => `api/auth/classrooms/${id}/students/`,
+    addStudents: (id: number | string) => `api/auth/classrooms/${id}/add-students/`,
+    removeStudents: (id: number | string) => `api/auth/classrooms/${id}/remove-students/`,
+    studentSkills: (studentId: number | string) => `api/analytics/students/${studentId}/skills/`,
+    confirmMastery: (studentId: number | string, skillId: number | string) =>
+      `api/analytics/students/${studentId}/skills/${skillId}/confirm-mastery/`,
+    dashboard: (id: number | string) => `api/auth/classrooms/${id}/dashboard/`,
+    certifyAll: (id: number | string) => `api/auth/classrooms/${id}/certify-all/`,
+    certification: (studentId: number | string, skillId: number | string) =>
+      `api/analytics/students/${studentId}/skills/${skillId}/certification/`,
+    answers: (studentId: number | string, skillId: number | string) =>
+      `api/analytics/students/${studentId}/skills/${skillId}/answers/`,
+  },
+  alerts: {
+    list: "api/alerts/",
+    detail: (id: number | string) => `api/alerts/${id}/`,
   },
   // Éditeur de contenu enseignant (T2 → T9)
   content: {

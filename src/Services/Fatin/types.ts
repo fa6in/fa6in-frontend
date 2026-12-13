@@ -138,28 +138,60 @@ export type SessionContext = {
   hint: string | null;
 };
 
+/** Autre skill ouverte proposée quand l'élève ne veut pas faire le prérequis. */
+export type AlternativeSkill = Ref & { unit_id: number; lesson_id: number };
+
 export type NextAction =
   | { action: "show_chunk"; chunk: SessionChunk | null; session: SessionContext; context: { reason: string } }
   | {
       action: "redirect_to_prerequisite";
       chunk: SessionChunk | null;
       session: SessionContext;
-      new_skill: Ref & { current_mastery: number };
+      new_skill: Ref & { current_mastery: number; reason?: string };
       previous_skill: { id: number; code: string; mastery: number; attempts: number };
       message: string;
+      can_skip?: boolean;
+      alternative_skill?: AlternativeSkill | null;
     };
+
+export type SkipPrerequisiteResult = {
+  skipped: true;
+  skipped_prerequisite: Ref;
+  skill: Ref;
+  next_skill: AlternativeSkill | null;
+};
 
 export type SubmitResult = {
   is_correct: boolean;
   error_type: ErrorCategory | null;
-  feedback: null | { category: ErrorCategory; message: string | null; example: string | null; rule: string | null };
+  feedback: null | {
+    category: ErrorCategory;
+    message: string | null;
+    example: string | null;
+    rule: string | null;
+    /** Erreur au milieu d'un groupe : on passe à l'exercice suivant (pas de nouvel essai). */
+    continue?: boolean;
+    short_message?: string;
+  };
+  /** group / intervention : piloté par le moteur ; free : réponse hors groupe. */
+  answer_context?: "group" | "intervention" | "free";
   progress: SessionContext["progress"];
   mastered_now: boolean;
   points: number | null;
   next_skill: (Ref & { unit_id: number }) | null;
-  redirect: null | { skill: Ref; attempts: number; mastery: number };
+  redirect: null | {
+    skill: Ref;
+    attempts: number;
+    mastery: number;
+    reason?: string;
+    can_skip?: boolean;
+    alternative_skill?: AlternativeSkill | null;
+  };
+  decision?: EngineDecision | null;
   session: SessionContext;
 };
+
+export type EngineDecision = "continue" | "intervention" | "verify_streak" | "mastered" | "prerequisite_return" | "teacher_review";
 
 // ==================== Enseignant (T1 → T11) ====================
 
@@ -188,6 +220,7 @@ export type StudentRow = {
   blocked_skills: number;
   needs_attention: boolean;
   attention_reason: AttentionReason | null;
+  open_alerts?: number;
 };
 
 export type UnitPerformance = {
@@ -377,6 +410,176 @@ export type AppUser = {
   phone_number: string;
   school: string;
   is_active: boolean;
+  teacher_profile?: { levels: number[]; levels_detail: { id: number; name: string }[] } | null;
 };
 
 export type Page<T> = { count: number; next: string | null; previous: string | null; results: T[] };
+
+
+// ==================== Classes et suivi enseignant (déc. 2026) ====================
+
+export type Classroom = {
+  id: number;
+  name: string;
+  level: number;
+  level_name: string;
+  school: string;
+  wilaya: number | null;
+  wilaya_name: string | null;
+  teachers: number[];
+  students: number[];
+  students_count: number;
+  open_alerts?: number;
+  is_active: boolean;
+  created_at: string;
+};
+
+export type ClassroomStudents = {
+  classroom: { id: number; name: string; level: number; level_name: string; school: string };
+  students: StudentRow[];
+};
+
+export type MasteryLevel = "low" | "medium" | "high";
+
+export type UserBrief = { id: number; username: string; name: string };
+
+export type CertificationValue = "none" | "confirmed" | "rejected";
+
+export type TeacherConfirmation = {
+  value: CertificationValue;
+  confirmed: boolean;
+  rejected: boolean;
+  can_confirm: boolean;
+  can_reject: boolean;
+  by: UserBrief | null;
+  at: string | null;
+  reason: string;
+  confirmed_by: UserBrief | null;
+  confirmed_at: string | null;
+  note: string;
+  skill_status_at: SkillStatus | null;
+  /** La skill a changé de statut depuis l'attestation. */
+  stale: boolean;
+  history_count: number;
+};
+
+export type CertificationHistory = ConfirmMasteryResult & {
+  history: { value: "confirmed" | "rejected"; reason: string; by: UserBrief | null; at: string; skill_status_at: SkillStatus | null }[];
+};
+
+export type SkillAnswer = {
+  id: number;
+  timestamp: string;
+  chunk: { id: number; code: string; content: string; title: string };
+  options: string[];
+  answer: string;
+  selected_option: string | null;
+  correct_answer: string;
+  is_correct: boolean;
+  error_type: ErrorCategory | null;
+  error_source: string | null;
+  feedback: string | null;
+  time_taken: number | null;
+  context: "group" | "intervention" | "free";
+};
+
+export type SkillAnswers = { student_id: number; skill: Ref; answers: SkillAnswer[] };
+
+export type ClassroomOverview = {
+  period_days: number;
+  class_size: number;
+  struggling_skills: {
+    skill: Ref;
+    students_tried: number;
+    students_not_mastered: number;
+    dominant_error_type: ErrorCategory | null;
+    errors: Partial<Record<ErrorCategory, number>>;
+  }[];
+  error_distribution: Record<ErrorCategory, number>;
+  open_alerts: number | null;
+};
+
+export type ClassroomDashboard = ClassroomStudents & { overview: ClassroomOverview };
+
+export type AlertCode = "NO_PREREQ" | "PREREQ_CHAIN" | "BEHIND_CLASS" | "LESSON_BLOCKED" | "PLACEMENT_DONE";
+
+export type TeacherAlert = {
+  id: number;
+  teacher: number;
+  student: number;
+  student_name: string;
+  student_username: string;
+  skill: number | null;
+  skill_code: string | null;
+  skill_name: string | null;
+  code: AlertCode;
+  code_label: string;
+  data: { chain?: Ref[]; stopped_at?: Ref; mastery?: number; [key: string]: unknown };
+  status: "open" | "closed";
+  note: string;
+  created_at: string;
+  closed_at: string | null;
+};
+
+export type StudentSkillDetail = {
+  id: number;
+  code: string;
+  name: string;
+  skill_type: "conceptual" | "operational";
+  status: SkillStatus;
+  mastery: number;
+  mastery_level: MasteryLevel | null;
+  attempts: number;
+  correct_count: number;
+  last_error_type: ErrorCategory | null;
+  started_at: string | null;
+  mastered_at: string | null;
+  last_activity: string | null;
+  last_evaluation: null | {
+    date: string;
+    total_attempts: number;
+    correct_answers: number;
+    mastery: number | null;
+    dominant_error_type: ErrorCategory | null;
+    error_frequency: Partial<Record<ErrorCategory, number>>;
+    decision: EngineDecision;
+  };
+  missing_prerequisites: Ref[];
+  consecutive_correct?: number;
+  intervention?: { error_type: ErrorCategory | null; step_index: number; steps_total: number } | null;
+  teacher_confirmation: TeacherConfirmation;
+};
+
+export type StudentSkills = {
+  student: { id: number; username: string; first_name: string; last_name: string; classrooms: { id: number; name: string }[] };
+  summary: {
+    skills_total: number;
+    mastered: number;
+    confirmed: number;
+    rejected?: number;
+    to_confirm?: number;
+    in_progress: number;
+    not_started: number;
+    by_level: Record<MasteryLevel, number>;
+  };
+  subjects: {
+    id: number;
+    name: string;
+    current_week: number | null;
+    units: {
+      id: number;
+      code: string;
+      title: string;
+      status: UnitStatus;
+      lessons: { id: number; code: string; title: string; status: LessonStatus; skills: StudentSkillDetail[] }[];
+    }[];
+  }[];
+};
+
+export type ConfirmMasteryResult = {
+  student_id: number;
+  skill: Ref;
+  status: string;
+  mastery: number;
+  teacher_confirmation: TeacherConfirmation;
+};
