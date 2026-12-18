@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { message } from "antd";
 import api from "../../../Auth-service/axios";
 import { API_ENDPOINTS } from "../../../api/endpoints";
@@ -9,7 +9,20 @@ import type { CUnit } from "../../../Services/Fatin/types";
 import { useFatinChrome } from "../../../ui/FatinChrome";
 import { Loading } from "../../Student/fatinStudentUi";
 import { CHUNK_TYPES, GOAL_LABEL, Pill, nextCode } from "./contentUi";
-import { parseImportFile, type DraftChunk, type DraftGoal, type DraftLesson, type DraftSkill, type DraftUnit, type ImportDraft } from "./importDraft";
+import {
+  bookExerciseLabel,
+  correctOptionText,
+  newOption,
+  parseImportFile,
+  type DraftChunk,
+  type DraftGoal,
+  type DraftLesson,
+  type DraftOption,
+  type DraftSkill,
+  type DraftUnit,
+  type ErrorCategory,
+  type ImportDraft,
+} from "./importDraft";
 
 // Case à cocher stylisée (coche dessinée en SVG) : plus nette et cohérente
 // avec la marque que le rendu natif du navigateur, utilisée pour la
@@ -163,6 +176,13 @@ type Selected = { level: "unit"; unitKey: string } | { level: "lesson"; unitKey:
 
 type SaveReport = { unitTitle: string; lessonTitle: string; ok: boolean; error?: string }[];
 
+// Liens de prérequis non créés (compétence absente de l'import ou refus de l'API).
+type PrereqIssue = { skill: string; prerequisite: string; error: string };
+
+// Nom de chaque compétence du brouillon, indexé par sa référence d'origine,
+// pour afficher les prérequis par leur nom dans la zone de lecture.
+const SkillNamesContext = createContext<Map<string, string>>(new Map());
+
 /**
  * Import "livre" : arborescence unité → leçon sur la droite, chacune avec
  * une case à cocher, et zone de lecture large à gauche affichant tout le
@@ -185,6 +205,7 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
   const [saveTotal, setSaveTotal] = useState(0);
   const [error, setError] = useState("");
   const [report, setReport] = useState<SaveReport | null>(null);
+  const [prereqIssues, setPrereqIssues] = useState<PrereqIssue[]>([]);
   const [lessonsByUnit, setLessonsByUnit] = useState<Record<number, ExistingLesson[]>>({});
   const [imagesByPath, setImagesByPath] = useState<Map<string, File>>(new Map());
   // Réaffectation locale d'une leçon vers une autre unité du même brouillon,
@@ -204,6 +225,12 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
       lessons: allLessons.filter((lesson) => (lessonUnitOverride[lesson.key] ?? lessonToOriginalUnit.get(lesson.key)) === unit.key),
     }));
   }, [draft, lessonUnitOverride]);
+
+  const skillNames = useMemo(() => {
+    const names = new Map<string, string>();
+    draft?.units.forEach((u) => u.lessons.forEach((l) => l.goals.forEach((g) => g.skills.forEach((sk) => sk.ref && names.set(sk.ref, sk.name)))));
+    return names;
+  }, [draft]);
 
   const moveLessonToUnit = (lessonKey: string, targetUnitKey: string) => {
     setLessonUnitOverride((prev) => ({ ...prev, [lessonKey]: targetUnitKey }));
@@ -381,9 +408,14 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
     if (!draft || !subject) return;
     setSaving(true);
     setReport(null);
+    setPrereqIssues([]);
     setSavedCount(0);
     setSaveTotal(totalChecked);
     const results: SaveReport = [];
+    // Référence d'origine d'une compétence → id créé, alimenté par saveLesson
+    // puis utilisé dans la seconde passe des prérequis.
+    const skillIdsByRef = new Map<string, number>();
+    const savedSkills: DraftSkill[] = [];
     try {
       const usedUnitCodes = existingUnits.map((item) => item.code);
       for (const unit of effectiveUnits) {
@@ -403,7 +435,7 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
             setProgress(`جارٍ حفظ: ${unit.title} ← ${lesson.title}`);
             lessonOrder += 1;
             try {
-              await saveLesson(lesson, unitId, code, lessonOrder, existingLessons, lessonCodes, imagesByPath, chunkImageOverride, setProgress);
+              await saveLesson(lesson, unitId, code, lessonOrder, existingLessons, lessonCodes, imagesByPath, chunkImageOverride, setProgress, skillIdsByRef, savedSkills);
               results.push({ unitTitle: unit.title, lessonTitle: lesson.title, ok: true });
             } catch (err) {
               results.push({ unitTitle: unit.title, lessonTitle: lesson.title, ok: false, error: apiErrorText(err) });
@@ -418,6 +450,10 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
           });
         }
       }
+      // Seconde passe : toutes les compétences existent, on peut relier les prérequis.
+      setProgress("ربط المتطلبات القبلية بين المهارات…");
+      const issues = await linkPrerequisites(savedSkills, skillIdsByRef, skillNames);
+      setPrereqIssues(issues);
       setReport(results);
       const failed = results.filter((r) => !r.ok).length;
       if (failed === 0) message.success(`تم استيراد ${results.length} درسًا بنجاح كمسودة.`);
@@ -530,6 +566,7 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
         </nav>
 
         <section className="max-h-[65vh] overflow-auto rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(0,0,0,0.06)] sm:p-5 lg:max-h-[72vh]">
+          <SkillNamesContext.Provider value={skillNames}>
           <DetailView
             draft={{ ...draft, units: effectiveUnits }}
             selected={selected}
@@ -550,10 +587,11 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
             onUpdateChunk={updateChunk}
             onChunkImage={setChunkImage}
           />
+          </SkillNamesContext.Provider>
         </section>
       </div>
 
-      {report && <SaveReportView report={report} />}
+      {report && <SaveReportView report={report} prereqIssues={prereqIssues} />}
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E7F2ED] bg-white/95 px-3 py-3 backdrop-blur sm:px-4 md:px-7">
         <div className="mx-auto flex max-w-screen-xl flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -613,7 +651,7 @@ function ImagesBadge({ expected, matched }: { expected: number; matched: number 
   );
 }
 
-function SaveReportView({ report }: { report: SaveReport }) {
+function SaveReportView({ report, prereqIssues }: { report: SaveReport; prereqIssues: PrereqIssue[] }) {
   const failed = report.filter((r) => !r.ok);
   const ok = report.filter((r) => r.ok);
   return (
@@ -628,6 +666,18 @@ function SaveReportView({ report }: { report: SaveReport }) {
             </li>
           ))}
         </ul>
+      )}
+      {prereqIssues.length > 0 && (
+        <>
+          <p className="mt-3 text-sm font-bold text-[#8A5A00]">{prereqIssues.length} رابط متطلب قبلي لم يُنشأ</p>
+          <ul className="mt-1.5 space-y-1.5">
+            {prereqIssues.map((item, index) => (
+              <li key={index} className="rounded-xl bg-[#FFF4D6] px-3 py-2 text-sm text-[#8A5A00]" dir="auto">
+                <b>{item.skill} ← {item.prerequisite}:</b> {item.error}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );
@@ -1137,13 +1187,15 @@ function LessonDetail({
         </div>
         <div>
           <p className="mb-1 text-xs font-bold text-[#4C6A63]">تمارين الكتاب</p>
+          {/* Les entrées peuvent être des objets du fichier : on les manipule par index et on les affiche par libellé. */}
           <EditableTagList
-            values={lesson.book_exercises}
+            values={lesson.book_exercises.map((_, index) => index)}
+            format={(index) => bookExerciseLabel(lesson.book_exercises[Number(index)])}
             placeholder="+ تمرين"
             onAdd={(raw) => {
-              if (!lesson.book_exercises.includes(raw)) onUpdateLesson(lesson.key, { book_exercises: [...lesson.book_exercises, raw] });
+              if (!lesson.book_exercises.some((item) => bookExerciseLabel(item) === raw)) onUpdateLesson(lesson.key, { book_exercises: [...lesson.book_exercises, raw] });
             }}
-            onRemove={(value) => onUpdateLesson(lesson.key, { book_exercises: lesson.book_exercises.filter((item) => item !== value) })}
+            onRemove={(index) => onUpdateLesson(lesson.key, { book_exercises: lesson.book_exercises.filter((_, i) => i !== Number(index)) })}
           />
         </div>
       </div>
@@ -1226,6 +1278,7 @@ function SkillSection({
   chunkImageOverride: Record<string, File | null>;
 } & Pick<DraftMutators, "onUpdateSkill" | "onUpdateChunk" | "onChunkImage">) {
   const counts = CHUNK_TYPES.map((type) => ({ ...type, count: skill.chunks.filter((c) => c.chunk_type === type.id).length })).filter((t) => t.count > 0);
+  const skillNames = useContext(SkillNamesContext);
   return (
     <div className="rounded-lg border-s-[3px] border-[#9BC3B4] bg-white p-3 shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
       <EditableText value={skill.name} onCommit={(name) => onUpdateSkill(skill.key, { name })} placeholder="مهارة بلا اسم" className="font-bold text-[#12302B]" />
@@ -1237,6 +1290,24 @@ function SkillSection({
           <span key={type.id} className="rounded-full bg-[#F3F7F5] px-2.5 py-1 text-xs font-bold text-[#4C6A63]">{type.label}: {type.count}</span>
         ))}
       </div>
+      {skill.prerequisites.length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold text-[#4C6A63]">المتطلبات القبلية:</span>
+          {skill.prerequisites.map((ref) => (
+            <span key={ref} className="flex items-center gap-1 rounded-full bg-[#EAF1FB] px-2.5 py-1 text-xs font-bold text-[#2B5C9E]" dir="auto" title={ref}>
+              {skillNames.get(ref) || ref}
+              <button
+                type="button"
+                onClick={() => onUpdateSkill(skill.key, { prerequisites: skill.prerequisites.filter((item) => item !== ref) })}
+                className="text-[#C4564A]"
+                aria-label={`حذف المتطلب ${skillNames.get(ref) || ref}`}
+              >
+                ⌫
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
       <div className="mt-3 space-y-2">
         {skill.chunks.map((chunk) => (
           <ChunkCard
@@ -1280,18 +1351,13 @@ function ChunkCard({
         <EditableTextarea value={chunk.content} onCommit={(content) => update({ content })} placeholder="لا يوجد محتوى — اضغط للإضافة" />
       </div>
 
-      {isPractice && (
-        <div className="grid gap-2 py-2 sm:grid-cols-2">
-          <div>
-            <p className="text-xs font-bold text-[#4C6A63]">الإجابة الصحيحة</p>
-            <EditableText value={chunk.correct_answer} onCommit={(correct_answer) => update({ correct_answer })} placeholder="—" className="text-sm" dir="auto" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-[#4C6A63]">الخيارات (مفصولة بـ ،)</p>
-            <EditableText value={chunk.options} onCommit={(options) => update({ options })} placeholder="—" className="text-sm" dir="auto" />
-          </div>
+      {isPractice && chunk.options.length === 0 && (
+        <div className="py-2">
+          <p className="text-xs font-bold text-[#4C6A63]">الإجابة الصحيحة</p>
+          <EditableText value={chunk.correct_answer} onCommit={(correct_answer) => update({ correct_answer })} placeholder="—" className="text-sm" dir="auto" />
         </div>
       )}
+      {isPractice && <OptionsEditor options={chunk.options} onChange={(options) => update({ options, correct_answer: correctOptionText(options) || chunk.correct_answer })} />}
 
       <div className="flex flex-wrap items-center gap-3 py-2">
         <div className="flex items-center gap-2">
@@ -1344,6 +1410,57 @@ function ChunkCard({
           <EditableTextarea value={chunk.image_note} onCommit={(image_note) => update({ image_note })} placeholder="وصف الرسم المطلوب رفعه لاحقًا" rows={1} />
         )}
       </div>
+    </div>
+  );
+}
+
+const ERROR_CATEGORIES: { id: ErrorCategory; label: string }[] = [
+  { id: "concept", label: "خطأ مفاهيمي" },
+  { id: "procedure", label: "خطأ إجرائي" },
+  { id: "careless", label: "سهو" },
+];
+
+// Édition des options riches d'une question : bonne réponse (une seule),
+// catégorie d'erreur et feedback de chaque mauvaise réponse.
+function OptionsEditor({ options, onChange }: { options: DraftOption[]; onChange: (options: DraftOption[]) => void }) {
+  const patch = (key: string, value: Partial<DraftOption>) => onChange(options.map((o) => (o.key === key ? { ...o, ...value } : o)));
+  const markCorrect = (key: string) =>
+    onChange(options.map((o) => (o.key === key ? { ...o, is_correct: true, error_category: null } : { ...o, is_correct: false })));
+  return (
+    <div className="space-y-2 py-2">
+      <p className="text-xs font-bold text-[#4C6A63]">الخيارات</p>
+      {options.map((option) => (
+        <div key={option.key} className={`rounded-lg border px-2.5 py-2 ${option.is_correct ? "border-[#9BC3B4] bg-[#E3F4EC]" : "border-[#E7F2ED] bg-white"}`}>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => markCorrect(option.key)}
+              className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${option.is_correct ? "bg-[#1B7F5C] text-white" : "bg-[#F3F7F5] text-[#8CA39C]"}`}
+              aria-pressed={option.is_correct}
+            >
+              {option.is_correct ? "✓ صحيحة" : "صحيحة؟"}
+            </button>
+            <div className="min-w-0 flex-1">
+              <EditableText value={option.text} onCommit={(text) => patch(option.key, { text })} placeholder="نص الخيار" className="text-sm" dir="auto" />
+            </div>
+            <button type="button" onClick={() => onChange(options.filter((o) => o.key !== option.key))} className="shrink-0 text-xs text-[#C4564A]" aria-label="حذف الخيار">⌫</button>
+          </div>
+          {!option.is_correct && (
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-bold text-[#4C6A63]">نوع الخطأ:</span>
+              {ERROR_CATEGORIES.map((cat) => (
+                <Pill key={cat.id} active={option.error_category === cat.id} onClick={() => patch(option.key, { error_category: option.error_category === cat.id ? null : cat.id })}>
+                  {cat.label}
+                </Pill>
+              ))}
+            </div>
+          )}
+          <div className="mt-1">
+            <EditableTextarea value={option.feedback} onCommit={(feedback) => patch(option.key, { feedback })} placeholder="لا يوجد تعليق راجع — اضغط للإضافة" rows={1} />
+          </div>
+        </div>
+      ))}
+      <button type="button" onClick={() => onChange([...options, newOption(options.length)])} className="text-xs font-bold text-[#0F5C47]">+ إضافة خيار</button>
     </div>
   );
 }
@@ -1406,6 +1523,8 @@ async function saveLesson(
   imagesByPath: Map<string, File>,
   chunkImageOverride: Record<string, File | null>,
   onProgress: (text: string) => void,
+  skillIdsByRef: Map<string, number>,
+  savedSkills: DraftSkill[],
 ) {
   const duplicate = existingLessons.find((item) => item.title.trim() === lesson.title.trim());
   if (duplicate) {
@@ -1454,6 +1573,8 @@ async function saveLesson(
         required_consecutive_correct: 3,
         order_index: skillOrder,
       });
+      if (skill.ref) skillIdsByRef.set(skill.ref, savedSkill.id);
+      savedSkills.push(skill);
 
       const chunkCodes: string[] = [];
       let chunkOrder = 0;
@@ -1462,10 +1583,14 @@ async function saveLesson(
         const chunkCode = nextCode(`${skillCode}-CH`, chunkCodes, 2);
         chunkCodes.push(chunkCode);
         const isPractice = chunk.chunk_type === "practice";
-        const options = chunk.options.split(/[،,]/).map((item) => item.trim()).filter(Boolean);
-        const optionObjects = isPractice && options.length && chunk.correct_answer && !options.includes(chunk.correct_answer)
-          ? [...options, chunk.correct_answer]
-          : isPractice ? options : [];
+        // Options envoyées comme objets riches : is_correct, error_category
+        // et feedback sont conservés tels qu'importés/révisés.
+        const optionObjects = isPractice
+          ? chunk.options
+              .filter((o) => o.text.trim())
+              .map((o) => ({ id: o.id, text: o.text.trim(), is_correct: o.is_correct, error_category: o.is_correct ? null : o.error_category, feedback: o.feedback || null }))
+          : [];
+        const correctAnswer = correctOptionText(chunk.options).trim() || chunk.correct_answer;
         // L'override posé en révision (upload/suppression manuelle) prime
         // toujours sur la résolution automatique par image_path.
         const imageFile = chunkImageOverride[chunk.key] !== undefined
@@ -1481,7 +1606,7 @@ async function saveLesson(
           content: chunk.content || "",
           difficulty: chunk.difficulty,
           points: chunk.points,
-          correct_answer: isPractice ? chunk.correct_answer : null,
+          correct_answer: isPractice ? correctAnswer : null,
           options: optionObjects,
           time_limit: isPractice ? chunk.time_limit : null,
           needs_image: chunk.needs_image && !imageFile,
@@ -1503,4 +1628,34 @@ async function saveLesson(
       }
     }
   }
+}
+
+// Seconde passe : crée chaque lien de prérequis une fois toutes les
+// compétences enregistrées. Une référence absente de cet import (leçon non
+// cochée ou échouée) ou un refus de l'API (cycle, doublon inverse) est
+// signalé dans le rapport sans interrompre les autres liens.
+async function linkPrerequisites(
+  savedSkills: DraftSkill[],
+  skillIdsByRef: Map<string, number>,
+  skillNames: Map<string, string>,
+): Promise<PrereqIssue[]> {
+  const issues: PrereqIssue[] = [];
+  const nameOf = (ref: string) => skillNames.get(ref) || ref;
+  for (const skill of savedSkills) {
+    const skillId = skillIdsByRef.get(skill.ref);
+    if (!skillId) continue;
+    for (const ref of skill.prerequisites) {
+      const prerequisiteId = skillIdsByRef.get(ref);
+      if (!prerequisiteId) {
+        issues.push({ skill: skill.name, prerequisite: nameOf(ref), error: "المهارة المطلوبة ليست ضمن الدروس المحفوظة في هذا الاستيراد." });
+        continue;
+      }
+      try {
+        await api.post(API_ENDPOINTS.skills.prerequisites, { skill: skillId, prerequisite: prerequisiteId });
+      } catch (err) {
+        issues.push({ skill: skill.name, prerequisite: nameOf(ref), error: apiErrorText(err) });
+      }
+    }
+  }
+  return issues;
 }

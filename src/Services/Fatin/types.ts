@@ -74,6 +74,8 @@ export type MapSkill = {
   attempts: number;
   mastery_threshold: number;
   locked_by: Ref[];
+  // Prérequis non maîtrisés, signalés par le Backend sans verrouiller la skill.
+  missing_prerequisites?: Ref[];
 };
 
 export type SkillMap = {
@@ -177,7 +179,7 @@ export type NextAction =
       action: "redirect_to_prerequisite";
       chunk: SessionChunk | null;
       session: SessionContext;
-      new_skill: Ref & { current_mastery: number };
+      new_skill: Ref & { current_mastery: number; reason?: string };
       previous_skill: { id: number; code: string; mastery: number; attempts: number };
       message: string;
     };
@@ -203,7 +205,7 @@ export type SubmitResult = {
   mastered_now: boolean;
   points: number | null;
   next_skill: (Ref & { unit_id: number }) | null;
-  redirect: null | { skill: Ref; attempts: number; mastery: number };
+  redirect: null | { skill: Ref; attempts: number; mastery: number; reason?: string };
   session: SessionContext;
   // Non-null seulement quand cette réponse vient de clore un groupe
   // d'exercices (le Decision Engine a statué sur l'étape suivante).
@@ -330,6 +332,149 @@ export type PrerequisiteReturnEntry = {
   resolved_at: string | null;
 };
 
+// Classe (section) de l'enseignant : GET /api/auth/classrooms/
+export type TeacherClassroom = {
+  id: number;
+  name: string;
+  level: number;
+  level_name: string;
+  school: string;
+  wilaya: number | null;
+  wilaya_name: string | null;
+  teachers: number[];
+  students: number[];
+  students_count: number;
+  // Alertes ouvertes de l'enseignant connecté pour les élèves de la classe (spéc. 3.1).
+  open_alerts?: number;
+  // Pas encore fournis par le Backend (spéc. 2.3 / 6.1) : affichés vides tant qu'absents.
+  subject?: number | null;
+  subject_name?: string | null;
+  current_week?: number | null;
+  is_active: boolean;
+  created_at: string;
+};
+
+// Tableau de bord d'une classe (spéc. 3.2) : GET /api/auth/classrooms/{id}/dashboard/
+export type ClassStudentRow = StudentRow & { open_alerts: number };
+
+export type StrugglingSkill = {
+  skill: Ref;
+  students_tried: number;
+  students_not_mastered: number;
+  dominant_error_type: ErrorCategory | null;
+  errors: Partial<Record<ErrorCategory, number>>;
+};
+
+export type ClassDashboard = {
+  classroom: { id: number; name: string; level: number; level_name: string; school: string };
+  students: ClassStudentRow[];
+  overview: {
+    period_days: number;
+    class_size: number;
+    struggling_skills: StrugglingSkill[];
+    error_distribution: Record<ErrorCategory, number>;
+    open_alerts: number | null;
+  };
+};
+
+// Fiche élève, vue enseignant (spéc. 3.3) : GET /api/analytics/students/{id}/skills/
+export type CertificationValue = "none" | "confirmed" | "rejected";
+
+export type TeacherCertification = {
+  value: CertificationValue;
+  can_confirm: boolean;
+  can_reject: boolean;
+  by: { id: number; username: string; name: string } | null;
+  at: string | null;
+  reason: string;
+  /** La skill a changé de statut depuis l'attestation (spéc. 2.2). */
+  stale: boolean;
+  history_count: number;
+};
+
+export type StudentFileSkill = {
+  id: number;
+  code: string;
+  name: string;
+  status: "mastered" | "in_progress" | "available" | "locked";
+  mastery: number;
+  mastery_level: "low" | "medium" | "high" | null;
+  attempts: number;
+  consecutive_correct: number;
+  last_error_type: ErrorCategory | null;
+  last_activity: string | null;
+  last_evaluation: {
+    date: string;
+    total_attempts: number;
+    correct_answers: number;
+    mastery: number | null;
+    dominant_error_type: ErrorCategory | null;
+  } | null;
+  missing_prerequisites: Ref[];
+  intervention: { error_type: ErrorCategory; step_index: number; steps_total: number } | null;
+  teacher_confirmation: TeacherCertification;
+};
+
+export type StudentFileLesson = { id: number; code: string; title: string; status: string; skills: StudentFileSkill[] };
+export type StudentFileUnit = { id: number; code: string; title: string; status: string; lessons: StudentFileLesson[] };
+
+export type StudentFile = {
+  student: { id: number; username: string; first_name: string; last_name: string; classrooms: { id: number; name: string }[] };
+  subjects: { id: number; name: string; current_week: number | null; units: StudentFileUnit[] }[];
+};
+
+// GET /api/analytics/students/{id}/skills/{skill_id}/certification/ : historique, le plus récent d'abord.
+export type CertificationHistoryEntry = {
+  value: Exclude<CertificationValue, "none">;
+  reason: string;
+  by: { id: number; username: string; name: string } | null;
+  at: string;
+  skill_status_at: string | null;
+};
+
+// Alertes de l'enseignant (spéc. 3.4 / 5.2) : GET/PATCH /api/alerts/
+export type AlertCode = "NO_PREREQ" | "PREREQ_CHAIN" | "BEHIND_CLASS" | "LESSON_BLOCKED" | "PLACEMENT_DONE";
+
+export type TeacherAlert = {
+  id: number;
+  student: number;
+  student_name: string;
+  student_username: string;
+  skill: number | null;
+  skill_code: string | null;
+  skill_name: string | null;
+  code: AlertCode;
+  code_label: string;
+  /** Le texte se construit côté interface à partir de code + data (spéc. 6.1). */
+  data: {
+    skill?: Ref;
+    mastery?: number;
+    dominant_error_type?: ErrorCategory | null;
+    chain?: Ref[];
+    stopped_at?: Ref;
+    [key: string]: unknown;
+  };
+  status: "open" | "closed";
+  note: string;
+  created_at: string;
+  closed_at: string | null;
+};
+
+// GET /api/analytics/students/{id}/skills/{skill_id}/answers/
+export type SkillAnswer = {
+  id: number;
+  timestamp: string;
+  chunk: { id: number; code: string; content: string; title: string };
+  options: string[];
+  answer: string;
+  selected_option: string | null;
+  correct_answer: string;
+  is_correct: boolean;
+  error_type: ErrorCategory | null;
+  feedback: string | null;
+  context: "group" | "intervention" | "free";
+};
+
 export type StudentLearningTrace = {
   evaluations: LearningTraceEntry[];
   prerequisite_returns: PrerequisiteReturnEntry[];
@@ -365,7 +510,8 @@ export type CLesson = {
   programme_ref?: string;
   week?: number | null;
   programme_weeks?: number[];
-  book_exercises?: string[];
+  // Texte libre ou objet d'origine du livre importé ({page, label, items, questions, skipped_reason}).
+  book_exercises?: (string | Record<string, unknown>)[];
 };
 
 export type CGoal = {

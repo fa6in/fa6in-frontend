@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import { useContentLesson, useContentLessons, useContentSave, useContentUnit } from "../../../Services/Fatin/useTeacherContent";
 import { Field, StepFooter, nextCode } from "./contentUi";
+import { bookExerciseLabel } from "./importDraft";
 
 type Props = {
   unitId: number;
@@ -48,7 +49,7 @@ export default function StepLesson({ unitId, lessonId, onPick, onSelect, onBack 
         programme_ref: current.programme_ref ?? "",
         week: current.week != null ? String(current.week) : "",
         programme_weeks: current.programme_weeks ?? [],
-        book_exercises: (current.book_exercises ?? []).join("، "),
+        book_exercises: (current.book_exercises ?? []).map(bookExerciseLabel).join("، "),
       });
     } else if (unit) {
       setForm({
@@ -71,7 +72,13 @@ export default function StepLesson({ unitId, lessonId, onPick, onSelect, onBack 
       programme_ref: form.programme_ref,
       week: form.week.trim() ? Number(form.week) : null,
       programme_weeks: form.programme_weeks,
-      book_exercises: form.book_exercises.split(/[،,]/).map((item) => item.trim()).filter(Boolean),
+      // Une entrée dont le libellé n'a pas changé garde son objet d'origine
+      // (page, nombre de questions, raison d'omission…) au lieu de devenir un simple texte.
+      book_exercises: form.book_exercises
+        .split(/[،,]/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .map((label) => (current?.book_exercises ?? []).find((item) => bookExerciseLabel(item) === label) ?? label),
       unit: unitId,
       ...(current ? {} : { order_index: lessons.length + 1 }),
     };

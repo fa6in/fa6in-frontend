@@ -9,10 +9,14 @@ import { attentionText, personName } from "../../ui/fatinDashboardUi";
 
 type Item = { key: string; to: string; title: string; detail: string };
 
-function List({ items, empty, close, more }: { items: Item[]; empty: string; close: () => void; more?: ReactNode }) {
+const DEFAULT_TITLE = "التنبيهات";
+/** Chez l'enseignant, la cloche liste des élèves à suivre, pas les alertes de la page « التنبيهات ». */
+const TEACHER_TITLE = "تلاميذ يحتاجون إلى متابعة";
+
+function List({ title = DEFAULT_TITLE, items, empty, close, more }: { title?: string; items: Item[]; empty: string; close: () => void; more?: ReactNode }) {
   return (
     <div dir="rtl" className="w-[290px] max-w-[80vw]">
-      <div className="mb-2 font-extrabold text-[#12302B]">التنبيهات</div>
+      <div className="mb-2 font-extrabold text-[#12302B]">{title}</div>
       {items.length === 0 && <p className="py-3 text-sm text-[#4C6A63]">{empty}</p>}
       <ul className="max-h-[320px] overflow-auto">
         {items.map((item) => (
@@ -29,13 +33,13 @@ function List({ items, empty, close, more }: { items: Item[]; empty: string; clo
   );
 }
 
-function Bell({ count, content, open, onOpenChange }: { count: number; content: ReactNode; open: boolean; onOpenChange: (open: boolean) => void }) {
+function Bell({ title = DEFAULT_TITLE, count, content, open, onOpenChange }: { title?: string; count: number; content: ReactNode; open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Popover content={content} trigger="click" placement="bottomLeft" open={open} onOpenChange={onOpenChange} arrow={false}>
       <button
         type="button"
         className="relative grid h-11 w-11 place-items-center rounded-full border-0 bg-white text-[#0F5C47] shadow-[0_1px_6px_rgba(0,0,0,0.06)]"
-        aria-label={count ? `${count} تنبيهات` : "التنبيهات"}
+        aria-label={count ? `${title}: ${count}` : title}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
           <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5" />
@@ -57,16 +61,16 @@ function TeacherBell() {
   const rows = data.filter((row) => row.needs_attention);
   const items = rows.slice(0, 8).map((row) => ({
     key: String(row.student_id),
-    to: `/students?student=${row.student_id}`,
+    to: `/students/${row.student_id}`,
     title: personName(row),
     detail: attentionText(row),
   }));
   const more = rows.length > items.length && (
     <Link to="/students?tab=follow" onClick={() => setOpen(false)} className="mt-1 block text-center text-xs font-bold text-[#0F5C47]">
-      كل الطلاب الذين يحتاجون متابعة ({rows.length})
+      عرض الكل ({rows.length})
     </Link>
   );
-  return <Bell count={rows.length} open={open} onOpenChange={setOpen} content={<List items={items} empty="لا يوجد طلاب بحاجة متابعة." close={() => setOpen(false)} more={more} />} />;
+  return <Bell title={TEACHER_TITLE} count={rows.length} open={open} onOpenChange={setOpen} content={<List title={TEACHER_TITLE} items={items} empty="لا أحد يحتاج إلى متابعة الآن." close={() => setOpen(false)} more={more} />} />;
 }
 
 function AdminBell() {

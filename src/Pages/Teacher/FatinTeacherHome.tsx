@@ -89,7 +89,7 @@ export default function FatinTeacherHome() {
             return (
               <Link
                 key={row.student_id}
-                to={`/students?student=${row.student_id}`}
+                to={`/students/${row.student_id}`}
                 className="mb-2 flex items-center justify-between gap-3 rounded-2xl bg-[#FDF3F1] px-3 py-3 transition hover:bg-[#FBE7E3]"
               >
                 <div className="min-w-0">

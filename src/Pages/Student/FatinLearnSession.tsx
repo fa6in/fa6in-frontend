@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { message } from "antd";
 import { AnimatePresence, motion } from "framer-motion";
@@ -14,7 +14,7 @@ import {
 import api from "../../Auth-service/axios";
 import { API_ENDPOINTS } from "../../api/endpoints";
 import { unwrapList } from "../../api/unwrapList";
-import { useNextAction, useSubmitAnswer } from "../../Services/Fatin/useStudentLearning";
+import { useNextAction, useSkillMap, useSubmitAnswer } from "../../Services/Fatin/useStudentLearning";
 import { apiErrorText } from "../../Services/Fatin/apiErrorText";
 import type { InterventionStep, NextAction, SessionChunk, SessionContext, SubmitResult } from "../../Services/Fatin/types";
 import { useFatinChrome } from "../../ui/FatinChrome";
@@ -34,8 +34,13 @@ type Preload = { skillId: number; chunk: SessionChunk | null; session: SessionCo
 type Reminder = { title: string; content: string; image: string | null };
 
 type Sheet =
-  | { kind: "redirect"; skillName: string; attempts: number; mastery: number }
+  // targetSkillId : renvoi décidé côté Front (skill verrouillée par un prérequis
+  // non maîtrisé) ; absent quand c'est le Decision Engine qui redirige.
+  | { kind: "redirect"; skillName: string; attempts?: number; mastery?: number; reason?: string; targetSkillId?: number }
   | { kind: "mastered"; result: SubmitResult };
+
+// Délai avant le passage automatique au prérequis (le temps de lire l'annonce).
+const REDIRECT_DELAY_MS = 4000;
 
 const STEPS = ["قاعدة", "مثال", "تمارين", "تطبيق"];
 
@@ -77,7 +82,8 @@ export default function FatinLearnSession() {
   const skillId = Number(rawSkillId);
   const navigate = useNavigate();
   const location = useLocation();
-  const preload = (location.state as { preload?: Preload } | null)?.preload;
+  const navState = location.state as { preload?: Preload; unitId?: number } | null;
+  const preload = navState?.preload;
 
   const nextAction = useNextAction();
   const submit = useSubmitAnswer();
@@ -105,6 +111,20 @@ export default function FatinLearnSession() {
   const [elapsed, setElapsed] = useState(0);
   const startedAt = useRef(Date.now());
   const pendingRedirect = useRef<Extract<NextAction, { action: "redirect_to_prerequisite" }> | null>(null);
+
+  // Verrou par prérequis : la carte de l'unité indique les skills préalables
+  // non maîtrisées. Si l'unité est connue dès l'arrivée (depuis la carte),
+  // on vérifie AVANT de demander du contenu au Decision Engine ; sinon on
+  // vérifie dès que la séance révèle l'unité (accueil, notification, URL…).
+  const entryUnitId = preload ? undefined : navState?.unitId;
+  const checkUnitId = session?.breadcrumb.unit_id ?? entryUnitId;
+  const skillMap = useSkillMap(checkUnitId);
+  const blockingPrerequisites = useMemo(() => {
+    const entry = skillMap.data?.lessons.flatMap((lesson) => lesson.skills).find((item) => item.id === skillId);
+    return entry && entry.status === "locked" ? entry.locked_by : [];
+  }, [skillMap.data, skillId]);
+  const gateReady = !entryUnitId || skillMap.isFetched;
+  const started = useRef(false);
 
   useFatinChrome({ subtitle: session ? session.skill.name : "" });
 
@@ -134,7 +154,7 @@ export default function FatinLearnSession() {
   // l'onboarding de cette skill est déjà passé (rule_seen/example_seen) et
   // qu'on ne l'a donc jamais reçu pendant cette session.
   const showReminder = useCallback(
-    (type: "rule" | "example") => {
+    (type: "rule" | "example", silent = false) => {
       const cache = type === "rule" ? ruleChunk : exampleChunk;
       const setCache = type === "rule" ? setRuleChunk : setExampleChunk;
       if (cache) {
@@ -150,11 +170,11 @@ export default function FatinLearnSession() {
             const entry = { title: type === "rule" ? "القاعدة" : "مثال", content: found.content, image: found.image };
             setCache(entry);
             setReminder(entry);
-          } else {
+          } else if (!silent) {
             message.warning(type === "rule" ? "لا توجد قاعدة مسجّلة لهذه المهارة." : "لا يوجد مثال مسجّل لهذه المهارة.");
           }
         })
-        .catch((error) => message.error(apiErrorText(error)))
+        .catch((error) => !silent && message.error(apiErrorText(error)))
         .finally(() => setLoadingReminder(null));
     },
     [ruleChunk, exampleChunk, skillId],
@@ -167,7 +187,7 @@ export default function FatinLearnSession() {
         if (data.action === "redirect_to_prerequisite") {
           pendingRedirect.current = data;
           setLoaded(true);
-          setSheet({ kind: "redirect", skillName: data.new_skill.name, attempts: data.previous_skill.attempts, mastery: data.previous_skill.mastery });
+          setSheet({ kind: "redirect", skillName: data.new_skill.name, attempts: data.previous_skill.attempts, mastery: data.previous_skill.mastery, reason: data.new_skill.reason });
           return;
         }
         setSheet(null);
@@ -189,10 +209,39 @@ export default function FatinLearnSession() {
     setExampleChunk(null);
     setLoadingReminder(null);
     pendingRedirect.current = null;
+    started.current = false;
+    ruleOnEntry.current = true;
+  }, [skillId]);
+
+  // À chaque entrée dans une skill, l'élève voit d'abord la règle (même si le
+  // Decision Engine l'a déjà servie lors d'une séance précédente et passe
+  // directement aux exercices), puis revient au contenu servi.
+  const ruleOnEntry = useRef(true);
+  useEffect(() => {
+    if (!loaded || !chunk || sheet || !ruleOnEntry.current) return;
+    ruleOnEntry.current = false;
+    if (chunk.chunk_type !== "rule") showReminder("rule", true);
+  }, [loaded, chunk, sheet, showReminder]);
+
+  // L'élève n'a pas le choix : skill verrouillée -> renvoi vers le premier
+  // prérequis manquant ; sinon chargement normal du contenu.
+  useEffect(() => {
+    if (blockingPrerequisites.length) {
+      const target = blockingPrerequisites[0];
+      setLoaded(true);
+      setSheet((prev) =>
+        prev?.kind === "redirect" && prev.targetSkillId === target.id
+          ? prev
+          : { kind: "redirect", skillName: target.name, targetSkillId: target.id, reason: "هذه المهارة مرتبطة بمهارة سابقة لم تتقنها بعد، يجب إتقانها أولًا." },
+      );
+      return;
+    }
+    if (started.current || !gateReady) return;
+    started.current = true;
     if (preload && preload.skillId === skillId) showChunk(preload.chunk, preload.session);
     else loadNext();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skillId]);
+  }, [skillId, gateReady, blockingPrerequisites]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setElapsed(Math.round((Date.now() - startedAt.current) / 1000)), 1000);
@@ -214,7 +263,7 @@ export default function FatinLearnSession() {
             return;
           }
           if (result.redirect) {
-            setSheet({ kind: "redirect", skillName: result.redirect.skill.name, attempts: result.redirect.attempts, mastery: result.redirect.mastery });
+            setSheet({ kind: "redirect", skillName: result.redirect.skill.name, attempts: result.redirect.attempts, mastery: result.redirect.mastery, reason: result.redirect.reason });
             return;
           }
           if (result.is_correct) {
@@ -240,9 +289,18 @@ export default function FatinLearnSession() {
     );
   };
 
-  // "انتقل إلى المهارة" : next-action renvoie la règle du prérequis, qu'on
-  // transmet à la page suivante pour qu'elle l'affiche en premier.
+  // Retour au prérequis décidé par le Decision Engine : l'élève n'a pas le
+  // choix. next-action renvoie la règle du prérequis, qu'on transmet à la
+  // page suivante pour qu'elle l'affiche en premier. Garde-fou contre le
+  // double déclenchement (minuterie + clic sur "انتقل الآن").
+  const redirecting = useRef(false);
   const goToPrerequisite = () => {
+    if (redirecting.current) return;
+    redirecting.current = true;
+    if (sheet?.kind === "redirect" && sheet.targetSkillId) {
+      navigate(`/learn/${sheet.targetSkillId}`);
+      return;
+    }
     const open = (data: Extract<NextAction, { action: "redirect_to_prerequisite" }>) =>
       navigate(`/learn/${data.new_skill.id}`, {
         state: { preload: { skillId: data.new_skill.id, chunk: data.chunk, session: data.session } },
@@ -253,9 +311,22 @@ export default function FatinLearnSession() {
     }
     fetchNext(skillId, {
       onSuccess: (data) => (data.action === "redirect_to_prerequisite" ? open(data) : (setSheet(null), showChunk(data.chunk, data.session))),
-      onError: (error) => message.error(apiErrorText(error)),
+      onError: (error) => {
+        redirecting.current = false;
+        message.error(apiErrorText(error));
+      },
     });
   };
+
+  // Passage automatique au prérequis quelques secondes après l'annonce.
+  const isRedirectSheet = sheet?.kind === "redirect";
+  useEffect(() => {
+    if (!isRedirectSheet) return;
+    redirecting.current = false;
+    const timer = window.setTimeout(goToPrerequisite, REDIRECT_DELAY_MS);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRedirectSheet, skillId]);
 
   if (!loaded) return <Loading />;
 
@@ -274,7 +345,7 @@ export default function FatinLearnSession() {
     </SecondaryButton>
   ) : reminder ? (
     <PrimaryButton className="w-full" onClick={() => setReminder(null)}>
-      عودة إلى التمرين
+      {isPractice ? "عودة إلى التمرين" : "متابعة"}
     </PrimaryButton>
   ) : isPractice ? (
     <motion.button
@@ -596,23 +667,21 @@ export default function FatinLearnSession() {
             </div>
           </div>
           <p className="text-[15px] leading-relaxed text-muted">
-            {sheet.attempts} محاولات بإتقان {pct(sheet.mastery)}٪ — سنراجع الأساس أولًا ثم نعود إلى هنا.
+            {sheet.attempts !== undefined && sheet.mastery !== undefined
+              ? `${sheet.attempts} محاولات بإتقان ${pct(sheet.mastery)}٪ — سنراجع الأساس أولًا ثم نعود إلى هنا.`
+              : "سنتقن الأساس أولًا ثم نعود إلى هنا."}
           </p>
-          <div className="flex gap-2.5">
-            <PrimaryButton className="flex-1" onClick={goToPrerequisite} disabled={nextAction.isPending}>
-              انتقل إلى المهارة
-            </PrimaryButton>
-            <SecondaryButton className="flex-1" onClick={() => navigate(mapPath)}>
-              ليس الآن
-            </SecondaryButton>
-          </div>
+          {sheet.reason && <p className="text-sm leading-relaxed text-muted" dir="auto">{sheet.reason}</p>}
+          <PrimaryButton className="w-full" onClick={goToPrerequisite} disabled={nextAction.isPending}>
+            انتقل الآن
+          </PrimaryButton>
         </BottomSheet>
       )}
 
       {sheet?.kind === "mastered" && (
         <MasteryCelebration
           result={sheet.result}
-          onNextSkill={(nextSkillId) => navigate(`/learn/${nextSkillId}`)}
+          onNextSkill={(nextSkillId) => navigate(`/learn/${nextSkillId}`, { state: { unitId: sheet.result.next_skill?.unit_id } })}
           onBackToMap={() => navigate(mapPath)}
         />
       )}

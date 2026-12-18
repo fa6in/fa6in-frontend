@@ -67,6 +67,10 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     return collapsed ? SIDEBAR_WIDTH.collapsed : SIDEBAR_WIDTH.expanded;
   }, [collapsed, isMobile]);
 
+  // Les pages d'une même fiche élève partagent leur en-tête : on ne rejoue pas
+  // l'animation (et on ne remonte rien) en passant de l'une à l'autre.
+  const contentKey = location.pathname.match(/^\/students\/[^/]+/)?.[0] ?? location.pathname;
+
   const toggleSidebar = () => {
     if (isMobile) setMobileOpen(true);
     else setCollapsed(prev => !prev);
@@ -139,7 +143,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         {/* ===== Content ===== */}
         <Content className="flex-1 overflow-auto px-0 py-0">
           <motion.div
-            key={location.pathname}
+            key={contentKey}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
