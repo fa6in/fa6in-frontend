@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Spin } from "antd";
 import {
@@ -22,7 +22,7 @@ import type {
 } from "../../Services/Fatin/types";
 import { usePendingConfirmations } from "../../Services/Fatin/useTeacherContent";
 import { useFatinQuery } from "../../ui/FatinChrome";
-import FatinModal from "../../ui/FatinModal";
+import CertifyAllDialog from "./CertifyAllDialog";
 import {
   ERROR_TEXT,
   ERROR_TINT,
@@ -328,7 +328,10 @@ function CertifyAllButton({
     open,
   );
   const names = new Map(students.map((s) => [s.id, s.name]));
-  const concerned = pending.perStudent.filter((s) => s.count > 0);
+  const concerned = pending.perStudent
+    .filter((s) => s.count > 0)
+    .map((s) => ({ ...s, name: names.get(s.studentId) ?? `#${s.studentId}` }));
+  const close = useCallback(() => setOpen(false), []);
 
   return (
     <>
@@ -344,81 +347,21 @@ function CertifyAllButton({
         تأكيد المهارات المتقنة
       </button>
 
-      <FatinModal
+      <CertifyAllDialog
         open={open}
-        title="تأكيد الإتقان دفعة واحدة"
-        subtitle="تشهد بأن التلاميذ أتقنوا فعلاً المهارات التي أتقنوها حسب النظام. يرى الولي: «أكّد المعلم الإتقان»."
-        okText="تأكيد الآن"
-        loading={certify.isPending}
-        disableOk={pending.isLoading || pending.total === 0}
-        onOk={() =>
+        onClose={close}
+        onConfirm={() =>
           certify.mutate({ unitId }, { onSuccess: () => setOpen(false) })
         }
-        onClose={() => setOpen(false)}
-      >
-        <label
-          htmlFor="certify-all-scope"
-          className="mb-1.5 block text-sm font-bold text-[#12302B]"
-        >
-          ماذا تريد أن تؤكد؟
-        </label>
-        <select
-          id="certify-all-scope"
-          className="fatin-field"
-          value={unitId ?? ""}
-          disabled={units.isLoading}
-          onChange={(event) =>
-            setUnitId(event.target.value ? Number(event.target.value) : null)
-          }
-        >
-          <option value="">كل وحدات القسم</option>
-          {(units.data ?? []).map((unit) => (
-            <option key={unit.id} value={unit.id}>
-              الوحدة {unit.code} · {unit.title}
-            </option>
-          ))}
-        </select>
-
-        <div className="mt-4" aria-live="polite">
-          {pending.isLoading ? (
-            <p className="flex items-center gap-2 rounded-xl bg-[#F3F7F5] px-3 py-3 text-sm text-[#4C6A63]">
-              <Spin size="small" /> جارٍ البحث عن المهارات التي تنتظر تأكيدك…
-            </p>
-          ) : pending.total === 0 ? (
-            <p className="rounded-xl bg-[#F3F7F5] px-3 py-3 text-sm text-[#4C6A63]">
-              لا توجد مهارات متقنة تنتظر تأكيدك في هذا النطاق.
-            </p>
-          ) : (
-            <div className="rounded-xl bg-[#E3F4EC] px-3 py-3">
-              <p className="text-sm text-[#12302B]">
-                سيُضاف تأكيدك على:{" "}
-                <b className="tabular-nums">{pending.total}</b> من المهارات
-                المتقنة، عند <b className="tabular-nums">{concerned.length}</b>{" "}
-                من التلاميذ.
-              </p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {concerned.map((s) => (
-                  <li
-                    key={s.studentId}
-                    className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#0F5C47]"
-                  >
-                    {names.get(s.studentId) ?? `#${s.studentId}`} ·{" "}
-                    <span className="tabular-nums">{s.count}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-
-        <ul className="mt-3 space-y-1 text-xs leading-relaxed text-[#4C6A63]">
-          <li>ما أكدته أو رفضته من قبل لا يتغير.</li>
-          <li>
-            التأكيد لا يغيّر حالة المهارات ولا مسار التلاميذ، ويمكنك رفض أي مهارة
-            لاحقاً من ملف التلميذ.
-          </li>
-        </ul>
-      </FatinModal>
+        confirming={certify.isPending}
+        units={units.data}
+        unitsLoading={units.isLoading}
+        unitId={unitId}
+        onUnitChange={setUnitId}
+        pendingLoading={pending.isLoading}
+        total={pending.total}
+        concerned={concerned}
+      />
     </>
   );
 }
