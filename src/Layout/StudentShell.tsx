@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { NavLink, useLocation } from "react-router-dom";
 import { useGetProfile } from "../Services/Profile/useGetProfile";
 
@@ -31,15 +32,25 @@ export default function StudentShell({ children }: { children: ReactNode }) {
           </header>
         )}
         <div className={`min-h-0 flex-1 ${framed ? "-mt-4" : ""}`}>{children}</div>
-        <nav className="student-tabbar">
-          {TABS.map((tab) => (
-            <NavLink key={tab.to} to={tab.to} end={tab.to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
-              <span className="text-base">{tab.icon}</span>
-              {tab.label}
-            </NavLink>
-          ))}
-        </nav>
+        {/* Réserve l'espace occupé par la tabbar, rendue hors de ce flux via portal
+            (voir plus bas) pour échapper au scroll interne de .student-frame et au
+            `motion.main` à transform de AdminLayout, qui cassent `position: sticky`
+            en la recalant sur leurs propres bords au lieu de la fenêtre réelle. */}
+        <div className="student-tabbar-spacer" aria-hidden />
       </div>
+      {createPortal(
+        <div className="student-tabbar-portal">
+          <nav className="student-tabbar">
+            {TABS.map((tab) => (
+              <NavLink key={tab.to} to={tab.to} end={tab.to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
+                <span className="text-base">{tab.icon}</span>
+                {tab.label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }

@@ -6,10 +6,12 @@ import {
     DownOutlined,
     AppstoreOutlined,
     TeamOutlined,
-    AlertOutlined,
     BookOutlined,
     BarChartOutlined,
     UserOutlined,
+    AuditOutlined,
+    ApartmentOutlined,
+    BellOutlined,
 } from "@ant-design/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -44,8 +46,10 @@ const SidebarAdmin: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
             return [
                 { key: "board", label: "لوحتي", icon: <AppstoreOutlined />, path: "/" },
                 { key: "content", label: "محتواي", icon: <BookOutlined />, path: "/content" },
-                { key: "students", label: "طلابي", icon: <TeamOutlined />, path: "/students" },
-                { key: "alerts", label: "التنبيهات", icon: <AlertOutlined />, path: "/alerts" },
+                // « طلابي » n'est plus dans le menu : on y accède depuis une classe (/students?classroom=…).
+                { key: "classes", label: "أقسامي", icon: <ApartmentOutlined />, path: "/classes", match: ["/students"] },
+                { key: "alerts", label: "التنبيهات", icon: <BellOutlined />, path: "/alerts" },
+                { key: "assessment", label: "التقييم", icon: <AuditOutlined />, path: "/assessment" },
                 { key: "account", label: "حسابي", icon: <UserOutlined />, path: "/account" },
             ];
         }
@@ -61,6 +65,7 @@ const SidebarAdmin: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
             return [
                 { key: "overview", label: "نظرة عامة", icon: <AppstoreOutlined />, path: "/" },
                 { key: "users", label: "المستخدمون", icon: <TeamOutlined />, path: "/students" },
+                { key: "classes", label: "الأقسام", icon: <ApartmentOutlined />, path: "/classes" },
                 { key: "reports", label: "التقارير", icon: <BarChartOutlined />, path: "/analytics" },
                 { key: "account", label: "حسابي", icon: <UserOutlined />, path: "/account" },
             ];
@@ -68,7 +73,9 @@ const SidebarAdmin: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
         return [
             { key: "overview", label: "نظرة عامة", icon: <AppstoreOutlined />, path: "/" },
             { key: "users", label: "المستخدمون", icon: <TeamOutlined />, path: "/students", match: ["/wilayas"] },
+            { key: "classes", label: "الأقسام", icon: <ApartmentOutlined />, path: "/classes" },
             { key: "curriculum", label: "المنهج", icon: <BookOutlined />, path: "/curriculum", match: ["/content"] },
+            { key: "assessment", label: "التقييم", icon: <AuditOutlined />, path: "/assessment" },
             { key: "reports", label: "التقارير", icon: <BarChartOutlined />, path: "/analytics" },
             { key: "account", label: "حسابي", icon: <UserOutlined />, path: "/account" },
         ];

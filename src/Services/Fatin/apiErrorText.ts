@@ -8,14 +8,6 @@ const KNOWN: [RegExp, string][] = [
   [/already exists|existe déjà|must be unique/i, "هذا الرمز أو الاسم مستخدم من قبل."],
   [/cycle/i, "هذا المتطلب يُنشئ دورة في المتطلبات."],
   [/Goal de type/i, "هذا الدرس يحتوي بالفعل على هدف من هذا النوع."],
-  [/n'appartient à aucune de vos classes/i, "هذا التلميذ ليس في أحد أقسامك."],
-  [/déjà confirmée/i, "سبق تأكيد إتقان هذه المهارة."],
-  [/pas encore maîtrisée/i, "هذه المهارة ليست متقنة بعد، فلا يمكن تأكيدها."],
-  [/pas encore travaillé/i, "لم يعمل التلميذ على هذه المهارة بعد."],
-  [/raison|motif/i, "اكتب سببًا واضحًا (10 أحرف على الأقل)."],
-  [/déjà enregistrée/i, "هذه الشهادة مسجلة من قبل."],
-  [/Seuls les administrateurs/i, "هذه العملية لمدير النظام فقط."],
-  [/Aucun retour au prérequis/i, "لا يوجد رجوع إلى مكتسب قبلي لهذه المهارة."],
 ];
 
 function collect(data: unknown): string[] {

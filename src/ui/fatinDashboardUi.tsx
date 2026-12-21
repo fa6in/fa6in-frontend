@@ -33,7 +33,7 @@ export function attentionText(row: Pick<StudentRow, "attention_reason" | "inacti
     case "concept_errors":
       return `${row.concept_errors_14d} أخطاء مفاهيمية خلال 14 يومًا`;
     case "redirects":
-      return `متعثر في ${row.blocked_skills} مهارة — يُعاد توجيهه للمتطلبات`;
+      return `متعثر في ${row.blocked_skills === 1 ? "مهارة واحدة" : row.blocked_skills === 2 ? "مهارتين" : `${row.blocked_skills} ${row.blocked_skills <= 10 ? "مهارات" : "مهارة"}`}، ويُعاد توجيهه إلى المتطلبات`;
     case "inactive":
       return `غير نشط منذ ${row.inactive_days ?? "؟"} يومًا`;
     case "low_mastery":

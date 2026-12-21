@@ -175,6 +175,7 @@
     "no_data": "No data"
   },
   "sidebar": {
+    "myClasses": "My classes",
     "dashboard": "Dashboard",
     "students": "Students",
     "teachers": "Teachers",

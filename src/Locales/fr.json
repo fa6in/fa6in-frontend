@@ -137,6 +137,7 @@
     "back_to_login": "Retour à la connexion"
   },
   "sidebar": {
+    "myClasses": "Mes classes",
     "dashboard": "Tableau de Bord",
     "students": "Étudiants",
     "teachers": "Enseignants",

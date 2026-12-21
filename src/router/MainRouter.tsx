@@ -19,6 +19,7 @@ import {
   BarChartOutlined,
   SafetyCertificateOutlined,
   EnvironmentOutlined,
+  TeamOutlined,
 } from "@ant-design/icons";
 import AuthService from "../Auth-service/AuthService";
 // Admin Components
@@ -46,6 +47,10 @@ const FatinUsersPage = lazy(() => import("../Pages/Admin/Users/FatinUsersPage"))
 const FatinCurriculumPage = lazy(() => import("../Pages/Admin/Curriculum/FatinCurriculumPage"));
 const FatinContentPage = lazy(() => import("../Pages/Teacher/FatinContentPage"));
 const FatinTeacherStudents = lazy(() => import("../Pages/Teacher/FatinTeacherStudents"));
+const StudentFilePages = lazy(() => import("../Pages/Teacher/StudentFile"));
+const FatinTeacherClasses = lazy(() => import("../Pages/Teacher/FatinTeacherClasses"));
+const FatinAdminClasses = lazy(() => import("../Pages/Admin/Classes/FatinAdminClasses"));
+const FatinClassDashboard = lazy(() => import("../Pages/Teacher/FatinClassDashboard"));
 const FatinTeacherAlerts = lazy(() => import("../Pages/Teacher/FatinTeacherAlerts"));
 const FatinReportsPage = lazy(() => import("../Pages/Admin/Analytics/FatinReportsPage"));
 const FatinStudentPath = lazy(() => import("../Pages/Student/FatinStudentPath"));
@@ -81,6 +86,41 @@ const MainRouter: RouteType[] = [
     }
   },
   {
+    path: "/classes",
+    element: (
+      <Suspense fallback={<SpinnerLoader />}>
+        <ByRole teacher={<FatinTeacherClasses />} fallback={<FatinAdminClasses />} />
+      </Suspense>
+    ),
+    layout: "private",
+    allowedRoles: ["teacher", "admin", "regional_admin"],
+    sidebar: {
+      key: "classes",
+      label: "sidebar.myClasses",
+      icon: <TeamOutlined />,
+    }
+  },
+  {
+    path: "/classes/:classroomId",
+    element: (
+      <Suspense fallback={<SpinnerLoader />}>
+        <FatinClassDashboard />
+      </Suspense>
+    ),
+    layout: "private",
+    allowedRoles: ["teacher"],
+  },
+  {
+    path: "/alerts",
+    element: (
+      <Suspense fallback={<SpinnerLoader />}>
+        <FatinTeacherAlerts />
+      </Suspense>
+    ),
+    layout: "private",
+    allowedRoles: ["teacher"],
+  },
+  {
     path: "/students",
     element: (
       <Suspense fallback={<SpinnerLoader />}>
@@ -94,6 +134,16 @@ const MainRouter: RouteType[] = [
       label: "sidebar.students",
       icon: <PiStudent />,
     }
+  },
+  {
+    path: "/students/:studentId/*",
+    element: (
+      <Suspense fallback={<SpinnerLoader />}>
+        <StudentFilePages />
+      </Suspense>
+    ),
+    layout: "private",
+    allowedRoles: ["teacher"],
   },
   {
     path: "/teachers",
@@ -323,16 +373,6 @@ const MainRouter: RouteType[] = [
   // },
 
 
-  {
-    path: "/alerts",
-    element: (
-      <Suspense fallback={<SpinnerLoader />}>
-        <FatinTeacherAlerts />
-      </Suspense>
-    ),
-    layout: "private",
-    allowedRoles: ["teacher"],
-  },
   {
     path: "/account",
     element: (

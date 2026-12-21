@@ -89,6 +89,18 @@ interface SubmitAnswerResult {
     };
 }
 
+const ERROR_TYPE_LABELS: Record<string, string> = {
+    concept: 'خطأ مفاهيمي',
+    procedure: 'خطأ إجرائي',
+    careless: 'خطأ إهمالي',
+};
+
+const ERROR_TYPE_COLORS: Record<string, string> = {
+    concept: 'red',
+    procedure: 'gold',
+    careless: 'blue',
+};
+
 const CHUNK_TYPE_COLORS: Record<ChunkType, string> = {
     rule: 'blue',
     example: 'green',
@@ -281,6 +293,11 @@ const AssignmentViewStudent: React.FC = () => {
             }
             description={
                 <div>
+                    {!result.is_correct && result.error_type && (
+                        <Tag color={ERROR_TYPE_COLORS[result.error_type] ?? 'default'} className="!mb-2">
+                            {ERROR_TYPE_LABELS[result.error_type] ?? result.error_type}
+                        </Tag>
+                    )}
                     {!result.is_correct && result.error_detail && (
                         <Paragraph className="!mb-2">{result.error_detail}</Paragraph>
                     )}

@@ -28,7 +28,9 @@ const NavbarAdmin: React.FC<NavbarProps> = () => {
   const getPageTitle = () => {
     const path = location.pathname;
     if (path.includes("wilayas")) return t("navbar.titles.wilaya");
-    if (path.includes("students")) return dataProfile?.role === "teacher" ? "طلابي" : "المستخدمون";
+    if (path.startsWith("/alerts")) return "التنبيهات";
+    if (path.startsWith("/classes")) return dataProfile?.role === "teacher" ? t("sidebar.myClasses") : "الأقسام";
+    if (path.includes("students")) return dataProfile?.role === "teacher" ? "التلاميذ" : "المستخدمون";
     if (path.includes("teachers")) return t("navbar.titles.teachers");
     if (path.includes("curriculum")) return "المنهج";
     if (path.includes("skills")) return t("navbar.titles.skills");
