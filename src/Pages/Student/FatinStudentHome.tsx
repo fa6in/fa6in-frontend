@@ -31,7 +31,7 @@ export default function FatinStudentHome() {
           <p className="mt-1 text-xs text-[#4C6A63]">
             الإتقان {pct(resume.mastery)}٪ / الهدف {pct(resume.mastery_threshold)}٪
           </p>
-          <Link to={`/learn/${resume.skill.id}`} className="fatin-btn mt-4 flex items-center justify-center">
+          <Link to={`/learn/${resume.skill.id}`} state={{ unitId: resume.unit.id }} className="fatin-btn mt-4 flex items-center justify-center">
             متابعة التعلّم
           </Link>
         </div>

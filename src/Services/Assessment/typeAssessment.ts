@@ -22,3 +22,14 @@ export type LogAnswerParams = {
 export type ProgressParams = {
   skill?: number;
 };
+
+// Section 11 du guide MVP : seuils et paramètres du moteur de décision,
+// modifiables au lieu d'être codés en dur.
+export type EngineSettings = {
+  low_threshold: string;
+  high_threshold: string;
+  required_correct_streak: number;
+  min_attempts: number;
+  group_size: number;
+  updated_at: string;
+};

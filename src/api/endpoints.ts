@@ -43,6 +43,18 @@ export const API_ENDPOINTS = {
     errors: "api/assessment/errors/",
     logAnswers: "api/assessment/log-answers/",
     progress: "api/assessment/progress/",
+    engineSettings: "api/assessment/engine-settings/",
+    reviewCases: "api/assessment/review-cases/",
+  },
+  alerts: {
+    list: "api/alerts/",
+    detail: (id: number | string) => `api/alerts/${id}/`,
+  },
+  classrooms: {
+    list: "api/auth/classrooms/",
+    detail: (id: number | string) => `api/auth/classrooms/${id}/`,
+    dashboard: (id: number | string) => `api/auth/classrooms/${id}/dashboard/`,
+    certifyAll: (id: number | string) => `api/auth/classrooms/${id}/certify-all/`,
   },
   analytics: {
     classDashboard: "api/analytics/class-dashboard/",
@@ -62,6 +74,7 @@ export const API_ENDPOINTS = {
     progressSummary: (id: number | string) => `api/students/${id}/progress-summary/`,
     nextAction: (id: number | string) => `api/students/${id}/next-action/`,
     answer: (id: number | string) => `api/students/${id}/answer/`,
+    learningTrace: (id: number | string) => `api/students/${id}/learning-trace/`,
   },
   // Éditeur de contenu enseignant (T2 → T9)
   content: {
@@ -82,6 +95,11 @@ export const API_ENDPOINTS = {
     teacherUnits: "api/analytics/teacher-dashboard/units-performance/",
     studentSummary: (id: number | string) => `api/analytics/students/${id}/summary/`,
     studentErrors: (id: number | string) => `api/analytics/students/${id}/error-analysis/`,
+    studentSkills: (id: number | string) => `api/analytics/students/${id}/skills/`,
+    skillCertification: (id: number | string, skillId: number | string) =>
+      `api/analytics/students/${id}/skills/${skillId}/certification/`,
+    skillAnswers: (id: number | string, skillId: number | string) =>
+      `api/analytics/students/${id}/skills/${skillId}/answers/`,
     reports: "api/analytics/reports/",
     reportsUsage: "api/analytics/reports/usage/",
     reportsAttention: "api/analytics/reports/attention/",
