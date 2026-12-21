@@ -24,7 +24,7 @@ const LESSON_MARK: Record<LessonStatus, { mark: string; cls: string }> = {
   locked: { mark: "○", cls: "bg-[#EEF3F1] text-[#9DB1AA]" },
 };
 
-// Écran S2 du design : unités d'une matière, leçons ouvertes semaine par semaine.
+// Écran S2 du design : unités d'une matière, leçons et verrouillage par maîtrise.
 export default function FatinStudentPath() {
   const [params, setParams] = useSearchParams();
   const subjectId = Number(params.get("subject")) || undefined;
@@ -48,11 +48,6 @@ export default function FatinStudentPath() {
         <h1 className="mt-1 text-[26px] font-extrabold sm:text-[28px]">{data.subject?.name || "موادي"}</h1>
       </header>
       <div className="-mt-4 space-y-3 px-4 pb-6 lg:mt-0 lg:px-7">
-        {data.current_week != null && (
-          <p className="rounded-2xl bg-white px-4 py-3 text-sm text-[#12302B]">
-            الأسبوع الحالي: <span className="font-extrabold text-[#0F5C47]">{data.current_week}</span> — أكمل دروس هذا الأسبوع لفتح الأسبوع التالي.
-          </p>
-        )}
         {data.subjects.length > 1 && (
           <div className="flex gap-2 overflow-x-auto rounded-2xl bg-white p-2">
             {data.subjects.map((subject) => (
@@ -105,7 +100,7 @@ function UnitCard({ unit }: { unit: PathUnit }) {
 
       {locked ? (
         <p className="mt-3 rounded-xl bg-[#F3F7F5] px-3 py-2 text-sm text-[#4C6A63]">
-          🔒 {unit.week ? `تُفتح في الأسبوع ${unit.week} بعد إتمام دروس الأسبوع السابق` : "تُفتح بعد إتمام دروس الأسبوع السابق"}
+          🔒 تُفتح بعد إتمام {unit.locked_by_unit?.code ?? "الوحدة السابقة"}
         </p>
       ) : (
         <>
@@ -118,11 +113,6 @@ function UnitCard({ unit }: { unit: PathUnit }) {
                   <span className={lesson.status === "current" ? "font-extrabold" : ""}>
                     {lesson.code.split("-").pop()} · {lesson.title}
                   </span>
-                  {lesson.week != null && (
-                    <span className="ms-auto shrink-0 text-xs text-[#9DB1AA]">
-                      {lesson.status === "locked" ? "🔒 " : ""}الأسبوع {lesson.week}
-                    </span>
-                  )}
                 </li>
               );
             })}

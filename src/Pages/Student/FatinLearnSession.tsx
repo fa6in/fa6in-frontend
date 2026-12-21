@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { message } from "antd";
-import { useNextAction, useSkipPrerequisite, useSubmitAnswer } from "../../Services/Fatin/useStudentLearning";
+import { useNextAction, useSubmitAnswer } from "../../Services/Fatin/useStudentLearning";
 import { apiErrorText } from "../../Services/Fatin/apiErrorText";
-import type { AlternativeSkill, NextAction, SessionChunk, SessionContext, SubmitResult } from "../../Services/Fatin/types";
+import type { NextAction, SessionChunk, SessionContext, SubmitResult } from "../../Services/Fatin/types";
 import { useFatinChrome } from "../../ui/FatinChrome";
 import {
   BottomSheet,
@@ -22,7 +22,7 @@ type Preload = { skillId: number; chunk: SessionChunk | null; session: SessionCo
 type Sheet =
   | { kind: "correct" }
   | { kind: "wrong"; result: SubmitResult }
-  | { kind: "redirect"; skillName: string; attempts: number; reason?: string; canSkip: boolean; alternative: AlternativeSkill | null }
+  | { kind: "redirect"; skillName: string; attempts: number }
   | { kind: "mastered"; result: SubmitResult };
 
 const STEPS = ["قاعدة", "مثال", "تمرين", "تمرين", "تطبيق"];
@@ -67,15 +67,12 @@ export default function FatinLearnSession() {
 
   const nextAction = useNextAction();
   const submit = useSubmitAnswer();
-  const skip = useSkipPrerequisite();
   const [chunk, setChunk] = useState<SessionChunk | null>(null);
   const [session, setSession] = useState<SessionContext | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [answer, setAnswer] = useState("");
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [ruleReminder, setRuleReminder] = useState<string | null>(null);
-  // Après la règle : exercice suivant (groupe / intervention) ou nouvel essai (hors groupe).
-  const [nextAfterRule, setNextAfterRule] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const startedAt = useRef(Date.now());
@@ -101,14 +98,7 @@ export default function FatinLearnSession() {
         if (data.action === "redirect_to_prerequisite") {
           pendingRedirect.current = data;
           setLoaded(true);
-          setSheet({
-            kind: "redirect",
-            skillName: data.new_skill.name,
-            attempts: data.previous_skill.attempts,
-            reason: data.new_skill.reason,
-            canSkip: !!data.can_skip,
-            alternative: data.alternative_skill ?? null,
-          });
+          setSheet({ kind: "redirect", skillName: data.new_skill.name, attempts: data.previous_skill.attempts });
           return;
         }
         setSheet(null);
@@ -147,15 +137,7 @@ export default function FatinLearnSession() {
         onSuccess: (result) => {
           setSession(result.session);
           if (result.mastered_now) setSheet({ kind: "mastered", result });
-          else if (result.redirect)
-            setSheet({
-              kind: "redirect",
-              skillName: result.redirect.skill.name,
-              attempts: result.redirect.attempts,
-              reason: result.redirect.reason,
-              canSkip: !!result.redirect.can_skip,
-              alternative: result.redirect.alternative_skill ?? null,
-            });
+          else if (result.redirect) setSheet({ kind: "redirect", skillName: result.redirect.skill.name, attempts: result.redirect.attempts });
           else if (!result.is_correct) setSheet({ kind: "wrong", result });
           else setSheet({ kind: "correct" });
         },
@@ -180,20 +162,6 @@ export default function FatinLearnSession() {
       onError: (error) => message.error(apiErrorText(error)),
     });
   };
-
-  // L'élève ne veut pas réviser le prérequis : il passe à une autre compétence.
-  const skipToOtherSkill = () =>
-    skip.mutate(skillId, {
-      onSuccess: (data) => {
-        setSheet(null);
-        if (data.next_skill) navigate(`/learn/${data.next_skill.id}`);
-        else {
-          message.info("لا توجد مهارة أخرى مفتوحة حاليًا.");
-          navigate(mapPath);
-        }
-      },
-      onError: (error) => message.error(apiErrorText(error)),
-    });
 
   if (!loaded) return <Loading />;
 
@@ -342,12 +310,8 @@ export default function FatinLearnSession() {
               العودة إلى الخريطة
             </SecondaryButton>
           ) : ruleReminder ? (
-            <PrimaryButton
-              className="w-full"
-              onClick={() => (nextAfterRule ? loadNext() : setRuleReminder(null))}
-              disabled={nextAction.isPending}
-            >
-              {nextAfterRule ? "التمرين التالي ←" : "عودة إلى التمرين"}
+            <PrimaryButton className="w-full" onClick={() => setRuleReminder(null)}>
+              عودة إلى التمرين
             </PrimaryButton>
           ) : isPractice ? (
             <PrimaryButton className="w-full" onClick={check} disabled={!answer.trim() || submit.isPending}>
@@ -392,33 +356,22 @@ export default function FatinLearnSession() {
               مثال: {sheet.result.feedback.example}
             </div>
           )}
-          {sheet.result.feedback?.short_message && (
-            <p className="text-sm text-[#4C6A63]">{sheet.result.feedback.short_message}</p>
-          )}
           <div className="flex gap-2.5">
-            {sheet.result.answer_context === "free" ? (
-              <PrimaryButton
-                className="flex-1"
-                onClick={() => {
-                  setSheet(null);
-                  setAnswer("");
-                  startedAt.current = Date.now();
-                }}
-              >
-                حاول مرة أخرى
-              </PrimaryButton>
-            ) : (
-              // Groupe ou intervention : le moteur décide de la suite, on ne refait pas l'exercice.
-              <PrimaryButton className="flex-1" onClick={loadNext} disabled={nextAction.isPending}>
-                {nextAction.isPending ? "..." : "التمرين التالي ←"}
-              </PrimaryButton>
-            )}
+            <PrimaryButton
+              className="flex-1"
+              onClick={() => {
+                setSheet(null);
+                setAnswer("");
+                startedAt.current = Date.now();
+              }}
+            >
+              حاول مرة أخرى
+            </PrimaryButton>
             {sheet.result.feedback?.rule && (
               <SecondaryButton
                 className="flex-1"
                 onClick={() => {
                   setRuleReminder(sheet.result.feedback?.rule ?? null);
-                  setNextAfterRule(sheet.result.answer_context !== "free");
                   setSheet(null);
                   setAnswer("");
                 }}
@@ -440,24 +393,15 @@ export default function FatinLearnSession() {
             </div>
           </div>
           <p className="text-[15px] leading-relaxed text-[#4C6A63]">
-            كانت كل إجاباتك في هذه المجموعة ({sheet.attempts} محاولات) خاطئة — نقترح مراجعة الأساس أولًا ثم العودة إلى هنا.
+            {sheet.attempts} محاولات بإتقان أقل من 50٪ — سنراجع الأساس أولًا ثم نعود إلى هنا.
           </p>
-          <div className="flex flex-col gap-2.5">
-            <PrimaryButton onClick={goToPrerequisite} disabled={nextAction.isPending || skip.isPending}>
-              راجع المهارة السابقة
+          <div className="flex gap-2.5">
+            <PrimaryButton className="flex-1" onClick={goToPrerequisite} disabled={nextAction.isPending}>
+              انتقل إلى المهارة
             </PrimaryButton>
-            {sheet.canSkip && (
-              <SecondaryButton onClick={skipToOtherSkill}>
-                {skip.isPending
-                  ? "..."
-                  : sheet.alternative
-                    ? `انتقل إلى مهارة أخرى: ${sheet.alternative.name}`
-                    : "انتقل إلى مهارة أخرى"}
-              </SecondaryButton>
-            )}
-            <button type="button" onClick={() => navigate(mapPath)} className="text-sm font-bold text-[#4C6A63]">
+            <SecondaryButton className="flex-1" onClick={() => navigate(mapPath)}>
               ليس الآن
-            </button>
+            </SecondaryButton>
           </div>
         </BottomSheet>
       )}

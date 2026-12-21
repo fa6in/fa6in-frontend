@@ -6,7 +6,6 @@ import {
     DownOutlined,
     AppstoreOutlined,
     TeamOutlined,
-    AlertOutlined,
     BookOutlined,
     BarChartOutlined,
     UserOutlined,
@@ -45,7 +44,6 @@ const SidebarAdmin: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
                 { key: "board", label: "لوحتي", icon: <AppstoreOutlined />, path: "/" },
                 { key: "content", label: "محتواي", icon: <BookOutlined />, path: "/content" },
                 { key: "students", label: "طلابي", icon: <TeamOutlined />, path: "/students" },
-                { key: "alerts", label: "التنبيهات", icon: <AlertOutlined />, path: "/alerts" },
                 { key: "account", label: "حسابي", icon: <UserOutlined />, path: "/account" },
             ];
         }

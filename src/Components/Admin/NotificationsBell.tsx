@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Popover } from "antd";
-import { useTeacherAlerts, useTeacherStudents } from "../../Services/Fatin/useTeacherContent";
+import { useTeacherStudents } from "../../Services/Fatin/useTeacherContent";
 import { useReportsAttention } from "../../Services/Fatin/useAdminReports";
 import { useStudentHome } from "../../Services/Fatin/useStudentLearning";
 import { attentionLabel, attentionLink } from "../../ui/attention";
@@ -54,31 +54,19 @@ function Bell({ count, content, open, onOpenChange }: { count: number; content: 
 function TeacherBell() {
   const [open, setOpen] = useState(false);
   const { data = [] } = useTeacherStudents();
-  const { data: alerts = [] } = useTeacherAlerts("open");
   const rows = data.filter((row) => row.needs_attention);
-  const items = [
-    ...alerts.map((alert) => ({
-      key: `alert-${alert.id}`,
-      to: "/alerts",
-      title: alert.student_name,
-      detail: `${alert.code_label}${alert.skill_name ? ` · ${alert.skill_name}` : ""}`,
-    })),
-    ...rows.map((row) => ({
-      key: String(row.student_id),
-      to: `/students?student=${row.student_id}`,
-      title: personName(row),
-      detail: attentionText(row),
-    })),
-  ].slice(0, 8);
-  const more = (
-    <div className="mt-1 flex justify-between text-xs font-bold">
-      <Link to="/alerts" onClick={() => setOpen(false)} className="text-[#0F5C47]">كل التنبيهات ({alerts.length})</Link>
-      {rows.length > 0 && (
-        <Link to="/students?tab=follow" onClick={() => setOpen(false)} className="text-[#0F5C47]">يحتاجون متابعة ({rows.length})</Link>
-      )}
-    </div>
+  const items = rows.slice(0, 8).map((row) => ({
+    key: String(row.student_id),
+    to: `/students?student=${row.student_id}`,
+    title: personName(row),
+    detail: attentionText(row),
+  }));
+  const more = rows.length > items.length && (
+    <Link to="/students?tab=follow" onClick={() => setOpen(false)} className="mt-1 block text-center text-xs font-bold text-[#0F5C47]">
+      كل الطلاب الذين يحتاجون متابعة ({rows.length})
+    </Link>
   );
-  return <Bell count={alerts.length + rows.length} open={open} onOpenChange={setOpen} content={<List items={items} empty="لا يوجد طلاب بحاجة متابعة." close={() => setOpen(false)} more={more} />} />;
+  return <Bell count={rows.length} open={open} onOpenChange={setOpen} content={<List items={items} empty="لا يوجد طلاب بحاجة متابعة." close={() => setOpen(false)} more={more} />} />;
 }
 
 function AdminBell() {

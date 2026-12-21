@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { Select } from "antd";
 import { Link } from "react-router-dom";
 import { useUserSave, useUsers, type UsersFilters } from "../../../Services/Fatin/useAdminReports";
 import type { AppUser, UserRole } from "../../../Services/Fatin/types";
 import { useGetWilaya } from "../../../Services/Admin/Student/useGetWilaya";
-import { useGetLevels } from "../../../Services/Curriculum/Levels/useGetLevels";
 import { apiErrorText } from "../../../Services/Fatin/apiErrorText";
 import FatinModal from "../../../ui/FatinModal";
 import { useFatinChrome, useFatinQuery } from "../../../ui/FatinChrome";
@@ -79,8 +77,6 @@ export default function FatinUsersPage() {
   };
   const { data, isLoading, isError, isFetching } = useUsers(filters);
   const { data: wilayas = [] } = useGetWilaya();
-  const { data: levelOptions = [] } = useGetLevels();
-  const [levels, setLevels] = useState<number[]>([]);
   const save = useUserSave();
 
   const [editor, setEditor] = useState<AppUser | "new" | null>(null);
@@ -92,7 +88,6 @@ export default function FatinUsersPage() {
 
   const openNew = useCallback(() => {
     setForm({ ...EMPTY_FORM, role: role === "all" ? "student" : role });
-    setLevels([]);
     setErrors({});
     setEditor("new");
   }, [role]);
@@ -110,7 +105,6 @@ export default function FatinUsersPage() {
       phone_number: user.phone_number ?? "",
       school: user.school ?? "",
     });
-    setLevels(user.teacher_profile?.levels ?? []);
     setErrors({});
     setEditor(user);
   };
@@ -140,8 +134,6 @@ export default function FatinUsersPage() {
       wilaya: wilayaId,
       wilaya_id: wilayaId,
     };
-    // Un enseignant peut enseigner un ou plusieurs niveaux (TeacherProfile.levels).
-    if (form.role === "teacher") body.levels = levels;
     if (editor === "new") {
       body.username = form.username.trim();
       body.password = form.password;
@@ -239,12 +231,7 @@ export default function FatinUsersPage() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      {ROLE_LABEL[user.role] ?? user.role}
-                      {!!user.teacher_profile?.levels_detail?.length && (
-                        <span className="block text-xs text-[#8CA39C]">{user.teacher_profile.levels_detail.map((level) => level.name).join("، ")}</span>
-                      )}
-                    </td>
+                    <td className="px-4 py-3">{ROLE_LABEL[user.role] ?? user.role}</td>
                     <td className="px-4 py-3">{user.wilaya_name || "—"}</td>
                     <td className="px-4 py-3">{user.school || "—"}</td>
                     <td className="px-4 py-3">
@@ -338,21 +325,6 @@ export default function FatinUsersPage() {
           <Field label="المدرسة" className={form.role === "student" && editor === "new" ? "" : "sm:col-span-2"}>
             <input className="fatin-field" value={form.school} onChange={(event) => set("school", event.target.value)} />
           </Field>
-          {form.role === "teacher" && (
-            <Field label="المستويات التي يدرّسها" className="sm:col-span-2">
-              <Select
-                mode="multiple"
-                allowClear
-                className="w-full"
-                placeholder="اختر مستوى أو أكثر"
-                value={levels}
-                onChange={(value: number[]) => setLevels(value)}
-                options={levelOptions.filter((level) => level.id != null).map((level) => ({ value: level.id as number, label: level.name }))}
-                optionFilterProp="label"
-              />
-              <span className="mt-1 block text-xs text-[#8CA39C]">يمكن للمعلم أن يدرّس مستوى واحدًا أو عدة مستويات.</span>
-            </Field>
-          )}
           {form.role === "student" && editor === "new" && (
             <Field label="السنة الدراسية">
               <select className="fatin-field" value={form.grade} onChange={(event) => set("grade", event.target.value)}>
