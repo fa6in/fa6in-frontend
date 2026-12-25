@@ -50,6 +50,8 @@ export type DraftChunk = {
   difficulty: number;
   points: number;
   time_limit: number;
+  is_guided: boolean;
+  default_error_category: ErrorCategory | null;
   needs_image: boolean;
   image_note: string;
   image_path: string | null;
@@ -181,6 +183,8 @@ function parseChunk(raw: unknown): DraftChunk | null {
     difficulty: typeof chunk.difficulty === "number" ? chunk.difficulty : 2,
     points: typeof chunk.points === "number" ? chunk.points : 1,
     time_limit: typeof chunk.time_limit === "number" ? chunk.time_limit : 60,
+    is_guided: chunk.is_guided === true,
+    default_error_category: asErrorCategory(chunk.default_error_category),
     needs_image: Boolean(chunk.needs_image),
     image_note: asText(chunk.image_note),
     image_path: typeof chunk.image === "string" ? chunk.image : null,

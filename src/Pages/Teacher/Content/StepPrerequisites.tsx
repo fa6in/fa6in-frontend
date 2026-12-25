@@ -3,12 +3,13 @@ import { message } from "antd";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import {
   useContentLessons,
+  usePublishedLessons,
   useContentPrerequisites,
   useContentSave,
   useContentSkills,
   usePrerequisiteCandidates,
 } from "../../../Services/Fatin/useTeacherContent";
-import type { CSkill, PrereqCandidate } from "../../../Services/Fatin/types";
+import type { CLesson, CPrerequisite, CSkill, PrereqCandidate } from "../../../Services/Fatin/types";
 import FatinModal from "../../../ui/FatinModal";
 import { Instruction, StepFooter } from "./contentUi";
 
@@ -21,12 +22,30 @@ const STATE_LABEL: Record<PrereqCandidate["state"] | "unpublished", { label: str
   unpublished: { label: "غير متاحة", cls: "bg-[#F3F7F5] text-[#8CA39C]" },
 };
 
+type RelatedError = "concept" | "procedure";
+const RELATED_ERRORS: { id: RelatedError; label: string }[] = [
+  { id: "concept", label: "خطأ مفاهيمي" },
+  { id: "procedure", label: "خطأ إجرائي" },
+];
+
+const unitOf = (lesson?: CLesson) => (typeof lesson?.unit === "object" ? lesson.unit : null);
+
 // Étape 5 (écran T7) : prérequis de chaque skill, sans cycle.
 export default function StepPrerequisites({ unitId, lessonId, onNext, onBack }: Props) {
   const { data: skills = [] } = useContentSkills(lessonId);
   const { data: links = [] } = useContentPrerequisites(lessonId);
   const { data: unitLessons = [] } = useContentLessons(unitId);
-  const publishedLessonCodes = new Set(unitLessons.filter((item) => item.is_published).map((item) => item.code));
+  const { data: publishedLessons = [] } = usePublishedLessons();
+  const lessonCode = unitLessons.find((item) => item.id === lessonId)?.code;
+  // Le moteur ne vérifie pas la publication avant d'envoyer l'élève au prérequis :
+  // on n'accepte que cette leçon, celles publiées de l'unité, et les autres unités publiées.
+  const usable = new Map<string, CLesson>();
+  publishedLessons.forEach((item) => {
+    const unit = unitOf(item);
+    if (unit && (unit.is_published || unit.id === unitId)) usable.set(item.code, item);
+  });
+  const own = unitLessons.find((item) => item.id === lessonId);
+  if (own) usable.set(own.code, own);
   const save = useContentSave();
   const [target, setTarget] = useState<CSkill | null>(null);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
@@ -43,7 +62,7 @@ export default function StepPrerequisites({ unitId, lessonId, onNext, onBack }: 
   return (
     <div className="space-y-3">
       <Instruction>
-        حدّد ما يجب أن يتقنه الطالب قبل كل مهارة (اختياري). عند التعثر، يوجّه النظام الطالب تلقائيًا إلى هذه المتطلبات.
+        حدّد ما يجب أن يتقنه الطالب قبل كل مهارة (اختياري). عند التعثر، يوجّه النظام الطالب تلقائيًا إلى هذه المتطلبات، ويبدأ بما له أولوية عند نوع خطئه.
       </Instruction>
       <div className="space-y-2.5">
         {skills.map((skill) => {
@@ -78,12 +97,12 @@ export default function StepPrerequisites({ unitId, lessonId, onNext, onBack }: 
                       {visible.map((link, index) => (
                         <li
                           key={link.id}
-                          className="flex items-center gap-2 rounded-lg bg-[#F8FAF9] px-2.5 py-1.5 text-sm text-[#12302B]"
+                          className="flex flex-wrap items-center gap-2 rounded-lg bg-[#F8FAF9] px-2.5 py-1.5 text-sm text-[#12302B]"
                         >
                           <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#E7F2ED] text-[10px] font-bold text-[#0F5C47]">
                             {index + 1}
                           </span>
-                          <span className="min-w-0 flex-1 truncate font-bold">{link.prerequisite.name}</span>
+                          <span className="min-w-[6rem] flex-1 font-bold">{link.prerequisite.name}</span>
                           <span className="shrink-0 text-[11px] text-[#8CA39C]" dir="ltr">{link.prerequisite.code}</span>
                           <button
                             type="button"
@@ -93,6 +112,9 @@ export default function StepPrerequisites({ unitId, lessonId, onNext, onBack }: 
                           >
                             ×
                           </button>
+                          <RelatedErrors link={link} busy={save.isPending} onChange={(related_error_types) =>
+                            save.mutate({ method: "patch", url: API_ENDPOINTS.content.prerequisiteDetail(link.id), data: { related_error_types } })
+                          } />
                         </li>
                       ))}
                     </ol>
@@ -114,19 +136,49 @@ export default function StepPrerequisites({ unitId, lessonId, onNext, onBack }: 
       </div>
       <StepFooter onBack={onBack} onNext={onNext} nextLabel="التالي ← القطع" />
       {target && (
-        <PrerequisitePicker skill={target} publishedLessonCodes={publishedLessonCodes} onClose={() => setTarget(null)} />
+        <PrerequisitePicker skill={target} unitId={unitId} lessonCode={lessonCode} usable={usable} onClose={() => setTarget(null)} />
       )}
+    </div>
+  );
+}
+
+/** Types d'erreur pour lesquels ce prérequis est proposé en priorité (aucun = tous). */
+function RelatedErrors({ link, busy, onChange }: { link: CPrerequisite; busy: boolean; onChange: (types: RelatedError[]) => void }) {
+  const types = link.related_error_types ?? [];
+  return (
+    <div className="flex basis-full flex-wrap items-center gap-1.5 ps-7 text-xs text-[#4C6A63]" role="group" aria-label={`أولوية ${link.prerequisite.name}`}>
+      أولوية عند:
+      {RELATED_ERRORS.map((item) => {
+        const active = types.includes(item.id);
+        return (
+          <button
+            key={item.id}
+            type="button"
+            disabled={busy}
+            aria-pressed={active}
+            onClick={() => onChange(active ? types.filter((type) => type !== item.id) : [...types, item.id])}
+            className={`rounded-full border px-2.5 py-0.5 font-bold ${active ? "border-[#0F5C47] bg-[#0F5C47] text-white" : "border-[#CFE0DA] bg-white text-[#4C6A63]"}`}
+          >
+            {item.label}
+          </button>
+        );
+      })}
+      {types.length === 0 && <span>أي خطأ</span>}
     </div>
   );
 }
 
 function PrerequisitePicker({
   skill,
-  publishedLessonCodes,
+  unitId,
+  lessonCode,
+  usable,
   onClose,
 }: {
   skill: CSkill;
-  publishedLessonCodes: Set<string>;
+  unitId: number;
+  lessonCode?: string;
+  usable: Map<string, CLesson>;
   onClose: () => void;
 }) {
   const [search, setSearch] = useState("");
@@ -136,8 +188,10 @@ function PrerequisitePicker({
 
   const rank: Record<string, number> = { available: 0, linked: 1, unpublished: 2, cycle: 3 };
   const candidates = [...rawCandidates].sort((a, b) => {
-    const stateOf = (c: PrereqCandidate) => (publishedLessonCodes.has(c.lesson_code) ? c.state : "unpublished");
-    return rank[stateOf(a)] - rank[stateOf(b)];
+    const stateOf = (c: PrereqCandidate) => (usable.has(c.lesson_code) ? c.state : "unpublished");
+    // Cette unité d'abord, puis les autres.
+    const far = (c: PrereqCandidate) => (unitOf(usable.get(c.lesson_code))?.id === unitId ? 0 : 1);
+    return rank[stateOf(a)] - rank[stateOf(b)] || far(a) - far(b);
   });
 
   const toggle = (id: number) =>
@@ -183,7 +237,8 @@ function PrerequisitePicker({
         {isFetching && candidates.length === 0 && <p className="py-4 text-center text-sm text-[#4C6A63]">جارٍ التحميل...</p>}
         {!isFetching && candidates.length === 0 && <p className="py-4 text-center text-sm text-[#8CA39C]">لا توجد نتائج</p>}
         {candidates.map((candidate) => {
-          const published = publishedLessonCodes.has(candidate.lesson_code);
+          const published = usable.has(candidate.lesson_code);
+          const unit = unitOf(usable.get(candidate.lesson_code));
           const state = STATE_LABEL[published ? candidate.state : "unpublished"];
           const disabled = !published || candidate.state !== "available";
           const checked = selected.includes(candidate.id);
@@ -212,6 +267,9 @@ function PrerequisitePicker({
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate font-bold text-[#12302B]">{candidate.name}</span>
+                  <span className="block truncate text-xs text-[#4C6A63]">
+                    {candidate.lesson_code === lessonCode ? "هذا الدرس" : unit?.id === unitId ? "هذه الوحدة" : unit ? `${unit.subject_name} · ${unit.title}` : "درس غير منشور"}
+                  </span>
                   <span className="text-xs text-[#8CA39C]" dir="ltr">{candidate.code} · {candidate.lesson_code}</span>
                 </span>
               </span>
@@ -220,6 +278,7 @@ function PrerequisitePicker({
           );
         })}
       </div>
+      {rawCandidates.length >= 50 && <p className="mt-2 text-xs text-[#4C6A63]">تظهر أول 50 مهارة. ابحث بالاسم أو الرمز لتجد غيرها.</p>}
     </FatinModal>
   );
 }

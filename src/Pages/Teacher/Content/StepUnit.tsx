@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
 import { API_ENDPOINTS } from "../../../api/endpoints";
-import { useGetMatiere } from "../../../Services/Admin/Matieres/useGetMatiere";
-import { useContentSave, useContentUnit } from "../../../Services/Fatin/useTeacherContent";
+import { nextOrder, useContentSave, useContentUnit } from "../../../Services/Fatin/useTeacherContent";
+import { getMatiereLevelId } from "../../../Services/Admin/Matieres/typeMatiere";
 import type { CUnit } from "../../../Services/Fatin/types";
+import AudiencePicker from "./AudiencePicker";
+import LevelSubjectFields from "./LevelSubjectFields";
+import { useLevelSubject } from "./useLevelSubject";
+import { audienceIds, useAudience } from "./useAudience";
 import { Field, StepFooter, nextCode } from "./contentUi";
+
+const subjectIdOf = (unit: CUnit) => (typeof unit.subject === "number" ? unit.subject : unit.subject.id);
 
 type Props = {
   unitId: number | null;
@@ -14,10 +20,11 @@ type Props = {
 
 // Étape 1 (écran T3) : informations de l'unité.
 export default function StepUnit({ unitId, units, onSaved, onCancel }: Props) {
-  const { data: subjects = [] } = useGetMatiere();
   const { data: unit } = useContentUnit(unitId);
   const save = useContentSave();
   const [thumbnail, setThumbnail] = useState<File | null>(null);
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
+  const [removeThumbnail, setRemoveThumbnail] = useState(false);
   const [form, setForm] = useState({
     subject: "",
     code: nextCode("U", units.map((item) => item.code)),
@@ -33,7 +40,7 @@ export default function StepUnit({ unitId, units, onSaved, onCancel }: Props) {
   useEffect(() => {
     if (!unit) return;
     setForm({
-      subject: String(typeof unit.subject === "number" ? unit.subject : unit.subject.id),
+      subject: String(subjectIdOf(unit)),
       code: unit.code,
       title: unit.title,
       description: unit.description ?? "",
@@ -45,46 +52,88 @@ export default function StepUnit({ unitId, units, onSaved, onCancel }: Props) {
     });
   }, [unit]);
 
-  const valid = form.subject && form.code.trim() && form.title.trim();
+  useEffect(() => {
+    if (!thumbnail) {
+      setThumbnailUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(thumbnail);
+    setThumbnailUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [thumbnail]);
 
-  const submit = () => {
+  const level = useLevelSubject(form.subject, {
+    editing: !!unitId,
+    savedLevel: unit && typeof unit.subject !== "number" ? getMatiereLevelId(unit.subject.level) : undefined,
+  });
+  const { levelId, levelName } = level;
+  const sameLevel = !!unit && levelId !== undefined && level.levelOf(subjectIdOf(unit)) === levelId;
+  const savedIds = unit?.classrooms ?? [];
+  const audience = useAudience(levelId, sameLevel ? { all: savedIds.length === 0, ids: savedIds } : undefined);
+  const shownThumbnail = thumbnailUrl ?? (removeThumbnail ? null : unit?.thumbnail ?? null);
+
+  // En modification, attendre l'unité : sinon ses destinataires seraient écrasés par le choix par défaut.
+  const loaded = !unitId || !!unit;
+  const valid = loaded && form.subject && form.code.trim() && form.title.trim() && audience.ready;
+
+  const submit = async () => {
     const fields: Record<string, string | number> = {
       ...form,
       subject: Number(form.subject),
-      ...(unitId ? {} : { order_index: units.filter((item) => String(typeof item.subject === "number" ? item.subject : item.subject.id) === form.subject).length + 1 }),
+      ...(unitId ? {} : { order_index: nextOrder(units.filter((item) => String(subjectIdOf(item)) === form.subject)) }),
     };
-    let data: FormData | Record<string, string | number> = fields;
-    if (thumbnail) {
-      const body = new FormData();
-      Object.entries(fields).forEach(([key, value]) => body.append(key, String(value)));
-      body.append("thumbnail", thumbnail);
-      data = body;
+    const classrooms = audienceIds(audience.audience);
+    try {
+      if (unitId) {
+        const url = API_ENDPOINTS.content.unitDetail(unitId);
+        // L'image part seule : un formulaire multipart ne sait pas vider `classrooms`.
+        if (thumbnail) {
+          const image = new FormData();
+          image.append("thumbnail", thumbnail);
+          await save.mutateAsync({ method: "patch", url, data: image });
+        }
+        await save.mutateAsync({
+          method: "patch",
+          url,
+          data: {
+            ...fields,
+            ...(audience.changed ? { classrooms } : {}),
+            ...(removeThumbnail && !thumbnail ? { thumbnail: null } : {}),
+          },
+          success: "تم حفظ الوحدة",
+        });
+        onSaved(unitId);
+        return;
+      }
+      let data: FormData | Record<string, unknown> = { ...fields, classrooms };
+      if (thumbnail) {
+        const body = new FormData();
+        Object.entries(fields).forEach(([key, value]) => body.append(key, String(value)));
+        classrooms.forEach((id) => body.append("classrooms", String(id)));
+        body.append("thumbnail", thumbnail);
+        data = body;
+      }
+      const saved: { id: number } = await save.mutateAsync({ method: "post", url: API_ENDPOINTS.curriculum.units, data, success: "تم إنشاء الوحدة" });
+      onSaved(saved.id);
+    } catch {
+      // Message déjà affiché par useContentSave.
     }
-    save.mutate(
-      unitId
-        ? { method: "patch", url: API_ENDPOINTS.content.unitDetail(unitId), data, success: "تم حفظ الوحدة" }
-        : { method: "post", url: API_ENDPOINTS.curriculum.units, data, success: "تم إنشاء الوحدة" },
-      { onSuccess: (saved: { id: number }) => onSaved(saved.id) },
-    );
   };
 
   return (
     <div>
+      {unit?.created_by_username && (
+        <p className="mb-3 text-sm text-[#4C6A63]">
+          أنشأ هذه الوحدة: <b className="text-[#12302B]"><bdi>{unit.created_by_username}</bdi></b>
+        </p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="المادة">
-          <select className="fatin-field" value={form.subject} onChange={(event) => setForm({ ...form, subject: event.target.value })}>
-            <option value="">اختر المادة</option>
-            {subjects.map((subject) => (
-              <option key={subject.id} value={subject.id}>
-                {subject.name} {subject.level_name ? `· ${subject.level_name}` : ""}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <LevelSubjectFields state={level} subject={form.subject} onSubject={(subject) => setForm({ ...form, subject })} />
+        <AudiencePicker state={audience} hasSubject={!!form.subject} levelName={levelName} assigned={sameLevel ? unit?.classrooms_detail : []} />
         <Field label="رمز الوحدة">
           <input className="fatin-field" dir="ltr" value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value.toUpperCase() })} />
         </Field>
-        <Field label="عنوان الوحدة" className="sm:col-span-2">
+        <Field label="عنوان الوحدة">
           <input className="fatin-field" value={form.title} placeholder="الأعداد العشرية" onChange={(event) => setForm({ ...form, title: event.target.value })} />
         </Field>
         <Field label="وصف الوحدة" className="sm:col-span-2">
@@ -105,9 +154,27 @@ export default function StepUnit({ unitId, units, onSaved, onCancel }: Props) {
         <Field label="مرجع الكفاءة" className="sm:col-span-2">
           <input className="fatin-field" dir="ltr" value={form.competency_ref} placeholder="مثال: d2-k1" onChange={(event) => setForm({ ...form, competency_ref: event.target.value })} />
         </Field>
+        {shownThumbnail && (
+          <div className="flex items-center gap-3 sm:col-span-2">
+            <img src={shownThumbnail} alt="الصورة المصغرة للوحدة" className="h-20 w-28 rounded-xl border border-[#E7F2ED] object-cover" />
+            <button
+              type="button"
+              className="text-sm font-bold text-[#B3392F]"
+              onClick={() => (thumbnail ? setThumbnail(null) : setRemoveThumbnail(true))}
+            >
+              {thumbnail ? "إلغاء الصورة الجديدة" : "حذف الصورة"}
+            </button>
+          </div>
+        )}
+        {removeThumbnail && !thumbnail && unit?.thumbnail && (
+          <p className="text-sm text-[#8A5A00] sm:col-span-2">
+            ستُحذف الصورة عند الحفظ.{" "}
+            <button type="button" className="font-bold underline" onClick={() => setRemoveThumbnail(false)}>تراجع</button>
+          </p>
+        )}
         <label className="grid min-h-24 cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-[#CFE0DA] bg-[#F3F7F5] p-4 text-center text-sm text-[#4C6A63] sm:col-span-2">
-          <input type="file" accept="image/*" className="hidden" onChange={(event) => setThumbnail(event.target.files?.[0] ?? null)} />
-          {thumbnail ? thumbnail.name : unit?.thumbnail ? "تم رفع صورة مصغرة — اضغط لتغييرها" : "اسحب الصورة المصغرة هنا أو اضغط للرفع"}
+          <input type="file" accept="image/*" className="hidden" onChange={(event) => { setThumbnail(event.target.files?.[0] ?? null); event.target.value = ""; }} />
+          {thumbnail ? thumbnail.name : shownThumbnail ? "اضغط لتغيير الصورة المصغرة" : "اضغط لرفع صورة مصغرة"}
         </label>
       </div>
       <StepFooter
@@ -115,7 +182,7 @@ export default function StepUnit({ unitId, units, onSaved, onCancel }: Props) {
         onNext={submit}
         loading={save.isPending}
         disabled={!valid}
-        blockedReason="اختر المادة وأدخل الرمز والعنوان."
+        blockedReason={!loaded ? "جارٍ تحميل الوحدة…" : !form.subject || !form.code.trim() || !form.title.trim() ? "اختر المستوى والمادة، وأدخل الرمز والعنوان." : "حدّد لمن تظهر الوحدة."}
         nextLabel="حفظ ← الخطوة التالية: الدرس"
       />
     </div>

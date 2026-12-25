@@ -5,13 +5,19 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { message } from "antd";
+import axios from "axios";
 import api from "../../Auth-service/axios";
 import { API_ENDPOINTS } from "../../api/endpoints";
 import { unwrapList } from "../../api/unwrapList";
-import { currentProgrammeWeek } from "../../utils/schoolCalendar";
-import { apiErrorText } from "./apiErrorText";
-import { TEACHER_STATS_KEY } from "./useTeacherContent";
-import type { ClassDashboard, StudentPath, TeacherClassroom } from "./types";
+import { apiErrorText, knownErrorText } from "./apiErrorText";
+import { getMatiereLevelId } from "../Admin/Matieres/typeMatiere";
+import { CONTENT_KEY, TEACHER_STATS_KEY, useContentUnits } from "./useTeacherContent";
+import type {
+  ClassDashboard,
+  CUnit,
+  StudentPath,
+  TeacherClassroom,
+} from "./types";
 
 export const TEACHER_CLASSES_KEY = ["fatin-teacher-classes"];
 
@@ -23,9 +29,10 @@ const ALL = { page_size: 500 };
  */
 export type ClassroomOverview = {
   classroom: TeacherClassroom;
-  subject: string | null;
+  /** Unités publiées que voient ses élèves ; undefined = chargement, null = échec. */
+  publishedUnits: number | null | undefined;
   week: number | null;
-  /** La semaine vient du calendrier local (VITE_SCHOOL_YEAR_START), pas du Backend. */
+  /** La semaine vient du calendrier scolaire, pas de l'enseignant. */
   weekFromCalendar: boolean;
   openAlerts: number | null;
 };
@@ -45,22 +52,154 @@ export function useTeacherClassrooms() {
   });
 }
 
+/** Classes arrêtées de l'enseignant (is_active = false). */
+export function useStoppedClassrooms() {
+  return useQuery({
+    queryKey: [...TEACHER_CLASSES_KEY, "stopped"],
+    queryFn: async (): Promise<TeacherClassroom[]> =>
+      unwrapList<TeacherClassroom>(
+        (
+          await api.get(API_ENDPOINTS.classrooms.list, {
+            params: { ...ALL, is_active: false },
+          })
+        ).data,
+      ),
+  });
+}
+
+/** Niveaux que l'enseignant connecté peut choisir (vide = tous). */
+export function useMyLevelIds() {
+  return useQuery({
+    queryKey: [...TEACHER_CLASSES_KEY, "my-levels"],
+    queryFn: async (): Promise<number[]> =>
+      (await api.get(API_ENDPOINTS.auth.me)).data.teacher_profile?.levels ?? [],
+  });
+}
+
+const classroomUnits = async (classroomId: number) =>
+  unwrapList<CUnit>(
+    (
+      await api.get(API_ENDPOINTS.curriculum.units, {
+        params: { ...ALL, classrooms: classroomId },
+      })
+    ).data,
+  );
+
+/** Unités affectées à la classe. */
+export function useClassroomUnits(classroomId: number, enabled = true) {
+  return useQuery({
+    queryKey: [...TEACHER_CLASSES_KEY, "assigned-units", classroomId],
+    enabled,
+    staleTime: 0,
+    queryFn: () => classroomUnits(classroomId),
+  });
+}
+
+/**
+ * Unités publiées dont c'est la seule classe : la supprimer les laisserait sans
+ * classe, donc visibles par tout le niveau (règle du Backend).
+ */
+export const exposedUnits = (units: CUnit[]) =>
+  units.filter((unit) => unit.is_published && unit.classrooms?.length === 1);
+
+export type ClassroomChange =
+  | { action: "create"; data: { name: string; level: number; school: string } }
+  | {
+      action: "update";
+      id: number;
+      data: { name?: string; level?: number; school?: string; is_active?: boolean };
+    }
+  | { action: "delete"; id: number };
+
+const EXPOSED = "EXPOSED_UNITS";
+
+/** Création, modification, arrêt / reprise et suppression d'une classe par son enseignant. */
+export function useClassroomChange() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (
+      change: ClassroomChange & { success: string },
+    ): Promise<TeacherClassroom | undefined> => {
+      if (change.action === "create")
+        return (await api.post(API_ENDPOINTS.classrooms.list, change.data)).data;
+      const url = API_ENDPOINTS.classrooms.detail(change.id);
+      if (change.action === "update")
+        return (await api.patch(url, change.data)).data;
+      // Revérifié juste avant : une unité a pu être publiée depuis l'ouverture.
+      if (exposedUnits(await classroomUnits(change.id)).length)
+        throw new Error(EXPOSED);
+      await api.delete(url);
+    },
+    onSuccess: (_data, variables) => message.success(variables.success),
+    onError: (error) =>
+      message.error(
+        error.message === EXPOSED
+          ? "لم يُحذف القسم: توجد وحدة منشورة مخصصة له وحده."
+          : apiErrorText(error),
+      ),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: TEACHER_CLASSES_KEY });
+      queryClient.invalidateQueries({ queryKey: CONTENT_KEY });
+      queryClient.invalidateQueries({ queryKey: TEACHER_STATS_KEY });
+    },
+  });
+}
+
+/** Semaine d'une classe, uniquement depuis le Backend : celle de l'enseignant, sinon le calendrier. */
+export function classroomWeek(classroom: TeacherClassroom) {
+  const own = classroom.current_week ?? null;
+  return {
+    week: own ?? classroom.calendar_week ?? null,
+    fromCalendar: own === null,
+  };
+}
+
+/** Une classe : même source que la carte de « أقسامي ». */
+export function useTeacherClassroom(classroomId: number | null) {
+  return useQuery({
+    queryKey: [...TEACHER_CLASSES_KEY, "detail", classroomId],
+    enabled: !!classroomId,
+    queryFn: async (): Promise<TeacherClassroom> =>
+      (await api.get(API_ENDPOINTS.classrooms.detail(classroomId!))).data,
+  });
+}
+
+/** Fixe la semaine de la classe (1 à 52) ; null = suivre le calendrier scolaire. */
+export function useSetClassroomWeek(classroomId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (week: number | null): Promise<TeacherClassroom> =>
+      (await api.patch(API_ENDPOINTS.classrooms.week(classroomId), { current_week: week })).data,
+    onSuccess: (classroom) => {
+      queryClient.setQueryData([...TEACHER_CLASSES_KEY, "detail", classroomId], classroom);
+      queryClient.invalidateQueries({ queryKey: [...TEACHER_CLASSES_KEY, "list"] });
+      message.success("تم حفظ أسبوع القسم");
+    },
+    onError: (error) => message.error(apiErrorText(error)),
+  });
+}
+
 export function useClassroomsOverview() {
   const classrooms = useTeacherClassrooms();
-  const calendarWeek = currentProgrammeWeek();
+  const units = useContentUnits();
+  const published = units.data?.filter((unit) => unit.is_published);
 
   const overviews: ClassroomOverview[] = (classrooms.data ?? []).map(
     (classroom) => {
-      const backendWeek =
-        typeof classroom.current_week === "number"
-          ? classroom.current_week
-          : null;
+      const { week, fromCalendar } = classroomWeek(classroom);
       return {
         classroom,
-        subject: classroom.subject_name || null,
-        // Semaine de la classe dès que le Backend la fournit ; sinon calendrier (temporaire).
-        week: backendWeek ?? calendarWeek,
-        weekFromCalendar: backendWeek === null,
+        // Même règle que le Backend : ses unités, et celles sans classe de son niveau.
+        publishedUnits: units.isError
+          ? null
+          : published?.filter((unit) =>
+              unit.classrooms?.length
+                ? unit.classrooms.includes(classroom.id)
+                : typeof unit.subject === "object" &&
+                  getMatiereLevelId(unit.subject.level) === classroom.level,
+            ).length,
+        week,
+        weekFromCalendar: fromCalendar,
         openAlerts:
           typeof classroom.open_alerts === "number"
             ? classroom.open_alerts
@@ -128,11 +267,16 @@ export type ClassUnit = {
   code: string;
   title: string;
   order_index: number;
+  classrooms?: number[];
 };
 
-export function useClassUnits(levelId: number | null | undefined) {
+/** Unités que voient les élèves de la classe : les siennes et celles de tout le niveau. */
+export function useClassUnits(
+  classroomId: number,
+  levelId: number | null | undefined,
+) {
   return useQuery({
-    queryKey: [...TEACHER_CLASSES_KEY, "level-units", levelId],
+    queryKey: [...TEACHER_CLASSES_KEY, "level-units", levelId, classroomId],
     enabled: !!levelId,
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<ClassUnit[]> => {
@@ -156,6 +300,10 @@ export function useClassUnits(levelId: number | null | undefined) {
       );
       return lists
         .flat()
+        .filter(
+          (unit) =>
+            !unit.classrooms?.length || unit.classrooms.includes(classroomId),
+        )
         .sort(
           (a, b) =>
             a.order_index - b.order_index || a.code.localeCompare(b.code),
@@ -196,6 +344,95 @@ export function useCertifyAll(classroomId: number) {
     },
     onError: (error) => message.error(apiErrorText(error)),
   });
+}
+
+/**
+ * Place un élève dans une classe (« add » : il quitte l'ancienne et prend le
+ * niveau de la nouvelle) ou l'en retire (« remove » : compte et progrès gardés).
+ */
+export function useStudentPlacement() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      action,
+      classroomId,
+      studentId,
+    }: {
+      action: "add" | "remove";
+      classroomId: number;
+      studentId: number;
+      success: string;
+    }) => {
+      const url =
+        action === "add"
+          ? API_ENDPOINTS.classrooms.addStudents(classroomId)
+          : API_ENDPOINTS.classrooms.removeStudents(classroomId);
+      await api.post(url, { students: [studentId] });
+    },
+    onSuccess: (_data, { success }) => {
+      // Classes, élèves, alertes et parcours dépendent tous de l'appartenance.
+      queryClient.invalidateQueries();
+      message.success(success);
+    },
+    onError: (error) => message.error(apiErrorText(error)),
+  });
+}
+
+/** Élève à créer par son enseignant (email et téléphone exigés ici, facultatifs côté Backend). */
+export type NewStudent = {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  username: string;
+  password: string;
+};
+
+/**
+ * Crée les comptes des élèves directement dans la classe (tout ou rien).
+ * L'étape et le niveau envoyés sont ceux de la classe, comme l'exige le Backend.
+ */
+export function useCreateStudents(classroom: ClassDashboard["classroom"]) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (students: NewStudent[]) =>
+      (
+        await api.post(API_ENDPOINTS.classrooms.createStudents(classroom.id), {
+          stage: classroom.stage,
+          level: classroom.level,
+          students,
+        })
+      ).data,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: TEACHER_CLASSES_KEY });
+      queryClient.invalidateQueries({ queryKey: TEACHER_STATS_KEY });
+    },
+  });
+}
+
+/**
+ * Erreurs par élève, dans l'ordre d'envoi : {"students": [{}, {"username": ["…"]}]}.
+ * null si l'erreur ne porte pas sur un élève précis.
+ */
+export function studentRowErrors(
+  error: unknown,
+): Partial<Record<keyof NewStudent, string>>[] | null {
+  if (!axios.isAxiosError(error)) return null;
+  const rows = error.response?.data?.students;
+  if (!Array.isArray(rows) || !rows.some((r) => r && typeof r === "object"))
+    return null;
+  return rows.map((row: Record<string, string[]>) =>
+    Object.fromEntries(
+      Object.entries(row ?? {}).map(([field, lines]) => [
+        field,
+        field === "username" && /existe déjà/i.test(String(lines))
+          ? "اسم المستخدم مستعمل من قبل"
+          : field === "email" && /déjà utilisé/i.test(String(lines))
+            ? "البريد مستعمل من قبل"
+            : [lines].flat().map(knownErrorText).join(" "),
+      ]),
+    ),
+  );
 }
 
 /** « تم تأكيد … » : مهارة واحدة، مهارتين، 3 مهارات، 11 مهارة. */

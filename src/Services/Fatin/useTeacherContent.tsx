@@ -15,6 +15,7 @@ import type {
   CLesson,
   CPrerequisite,
   CSkill,
+  CSkillError,
   CUnit,
   PrereqCandidate,
   PublicationCheck,
@@ -308,6 +309,24 @@ export function useContentLesson(lessonId?: number | null) {
   });
 }
 
+/** Leçons publiées de toutes les unités : seules celles-ci peuvent servir de prérequis ailleurs. */
+export function usePublishedLessons() {
+  return useQuery({
+    queryKey: [...CONTENT_KEY, "published-lessons"],
+    queryFn: () =>
+      list<CLesson>(API_ENDPOINTS.curriculum.lessons, { is_published: true }),
+  });
+}
+
+/** Catalogue d'erreurs d'une skill. */
+export function useSkillErrors(skillId: number) {
+  return useQuery({
+    queryKey: [...CONTENT_KEY, "skill-errors", skillId],
+    queryFn: () =>
+      list<CSkillError>(API_ENDPOINTS.assessment.errors, { skill: skillId }),
+  });
+}
+
 export function useContentGoals(lessonId?: number | null) {
   return useQuery({
     queryKey: [...CONTENT_KEY, "goals", lessonId],
@@ -397,3 +416,13 @@ export function useContentSave() {
     onError: (error) => message.error(apiErrorText(error)),
   });
 }
+
+type Orderable = { id: number; order_index: number };
+
+/** Tri d'affichage : order_index, puis id pour départager les ex æquo. */
+export const byOrder = (a: Orderable, b: Orderable) =>
+  a.order_index - b.order_index || a.id - b.id;
+
+/** Rang d'un nouvel élément : après le dernier, même si la liste a des trous. */
+export const nextOrder = (items: Orderable[]) =>
+  items.reduce((max, item) => Math.max(max, item.order_index), 0) + 1;

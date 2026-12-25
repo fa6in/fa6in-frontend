@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { API_ENDPOINTS } from "../../../api/endpoints";
-import { useContentChunks, useContentSave, useContentSkills } from "../../../Services/Fatin/useTeacherContent";
+import { byOrder, nextOrder, useContentChunks, useContentSave, useContentSkills } from "../../../Services/Fatin/useTeacherContent";
 import type { CChunk, CChunkOption, CSkill, ChunkType, ErrorCategory } from "../../../Services/Fatin/types";
 import FatinModal from "../../../ui/FatinModal";
 import { ERROR_COLOR, ERROR_LABEL } from "../../Student/fatinStudentUi";
@@ -71,7 +71,7 @@ export default function StepChunks({ lessonId, onNext, onBack }: Props) {
   }, [skills, skillId]);
 
   const skill = skills.find((item) => item.id === skillId);
-  const own = chunks.filter((chunk) => skillIdOf(chunk) === skillId).sort((a, b) => a.order_index - b.order_index);
+  const own = chunks.filter((chunk) => skillIdOf(chunk) === skillId).sort(byOrder);
   const count = (type: ChunkType) => own.filter((chunk) => chunk.chunk_type === type).length;
   const missing = REQUIRED.find((rule) => count(rule.type) < rule.min);
   const incompleteSkills = skills.filter((item) => !item.chunks_ready);
@@ -100,8 +100,9 @@ export default function StepChunks({ lessonId, onNext, onBack }: Props) {
             <div className="space-y-2">
               {own.map((chunk) => (
                 <div key={chunk.id} className="flex items-start justify-between gap-2 rounded-xl bg-[#F3F7F5] px-3 py-2">
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <span className="me-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-[#0F5C47]">{chunkTypeLabel(chunk.chunk_type)}</span>
+                    {chunk.is_guided && <span className="me-2 rounded-full bg-[#FFF4D6] px-2 py-0.5 text-[11px] font-bold text-[#8A5A00]">موجّه</span>}
                     <span className="text-sm" dir="auto">{chunk.title || chunk.content}</span>
                     {chunk.chunk_type === "practice" && (
                       <div className="mt-1 text-xs text-[#4C6A63]" dir="auto">
@@ -163,7 +164,7 @@ export default function StepChunks({ lessonId, onNext, onBack }: Props) {
           skill={skill}
           chunk={editor.chunk}
           usedCodes={chunks.map((chunk) => chunk.code)}
-          order={own.length + 1}
+          order={nextOrder(own)}
           defaultType={missing?.type ?? "practice"}
           onClose={() => setEditor(null)}
         />
@@ -201,7 +202,9 @@ type EditorProps = {
 function ChunkEditor({ skill, chunk, usedCodes, order, defaultType, onClose }: EditorProps) {
   const save = useContentSave();
   const [image, setImage] = useState<File | null>(null);
+  const [removeImage, setRemoveImage] = useState(false);
   const imagePreviewUrl = useObjectUrl(image);
+  const shownImage = imagePreviewUrl ?? (removeImage ? null : chunk?.image ?? null);
   const [form, setForm] = useState({
     chunk_type: chunk?.chunk_type ?? defaultType,
     title: chunk?.title ?? "",
@@ -213,6 +216,8 @@ function ChunkEditor({ skill, chunk, usedCodes, order, defaultType, onClose }: E
     time_limit: chunk?.time_limit ?? 60,
     needs_image: chunk?.needs_image ?? false,
     image_note: chunk?.image_note ?? "",
+    is_guided: chunk?.is_guided ?? false,
+    default_error_category: chunk?.default_error_category ?? "",
   });
   const isPractice = form.chunk_type === "practice";
   const [answerMode, setAnswerMode] = useState<"free" | "mcq">(
@@ -222,6 +227,8 @@ function ChunkEditor({ skill, chunk, usedCodes, order, defaultType, onClose }: E
   const addOption = () => setForm({ ...form, options: [...form.options, { text: "", is_correct: form.options.length === 0 }] });
   const updateOption = (index: number, text: string) =>
     setForm({ ...form, options: form.options.map((item, i) => (i === index ? { ...item, text } : item)) });
+  const setOptionFeedback = (index: number, feedback: string) =>
+    setForm({ ...form, options: form.options.map((item, i) => (i === index ? { ...item, feedback } : item)) });
   const setCorrectOption = (index: number) =>
     setForm({ ...form, options: form.options.map((item, i) => ({ ...item, is_correct: i === index })) });
   const setOptionErrorCategory = (index: number, error_category: ErrorCategory | null) =>
@@ -243,6 +250,9 @@ function ChunkEditor({ skill, chunk, usedCodes, order, defaultType, onClose }: E
       time_limit: isPractice ? form.time_limit : null,
       needs_image: form.needs_image,
       image_note: form.image_note || null,
+      is_guided: isPractice && form.is_guided,
+      default_error_category: isPractice ? form.default_error_category : "",
+      ...(removeImage && !image ? { image: null } : {}),
       ...(chunk ? {} : { code: nextCode(`${skill.code.replace(/^SK-/, "CH-")}-`, usedCodes), order_index: order }),
     };
     let data: FormData | Record<string, unknown> = fields;
@@ -281,7 +291,7 @@ function ChunkEditor({ skill, chunk, usedCodes, order, defaultType, onClose }: E
         </Field>
         {isPractice && (
           <>
-            <Field label="نوع الإجابة" className="sm:col-span-2">
+            <Field group label="نوع الإجابة" className="sm:col-span-2">
               <div className="flex gap-2">
                 <Pill active={answerMode === "free"} onClick={() => setAnswerMode("free")}>إجابة نصية حرة</Pill>
                 <Pill active={answerMode === "mcq"} onClick={() => setAnswerMode("mcq")}>اختيار من متعدد</Pill>
@@ -293,7 +303,7 @@ function ChunkEditor({ skill, chunk, usedCodes, order, defaultType, onClose }: E
                 <p className="mt-1 text-xs text-[#8CA39C]">الطالب سيكتب إجابته بنفسه.</p>
               </Field>
             ) : (
-              <Field label="الخيارات — حدّد الدائرة بجانب الخيار الصحيح" className="sm:col-span-2">
+              <Field group label="الخيارات — حدّد الدائرة بجانب الخيار الصحيح" className="sm:col-span-2">
                 <div className="space-y-2">
                   {form.options.map((option, index) => (
                     <div key={index} className={`rounded-xl border p-2 ${option.is_correct ? "border-[#1B7F5C] bg-[#E3F4EC]" : "border-[#E7F2ED] bg-white"}`}>
@@ -338,6 +348,14 @@ function ChunkEditor({ skill, chunk, usedCodes, order, defaultType, onClose }: E
                                 </button>
                               );
                             })}
+                            <input
+                              className="fatin-field basis-full"
+                              dir="auto"
+                              value={option.feedback ?? ""}
+                              aria-label={`رسالة الخيار ${index + 1}`}
+                              placeholder="رسالة تظهر للتلميذ إذا اختاره (اختياري)"
+                              onChange={(event) => setOptionFeedback(index, event.target.value)}
+                            />
                           </div>
                           <span />
                         </div>
@@ -355,7 +373,7 @@ function ChunkEditor({ skill, chunk, usedCodes, order, defaultType, onClose }: E
             )}
           </>
         )}
-        <Field label="الصعوبة">
+        <Field group label="الصعوبة">
           <div className="fatin-field flex items-center gap-1.5" dir="ltr">
             {[1, 2, 3, 4, 5].map((value) => (
               <button
@@ -377,7 +395,7 @@ function ChunkEditor({ skill, chunk, usedCodes, order, defaultType, onClose }: E
             <Field label="النقاط">
               <input className="fatin-field" type="number" min={1} max={10} value={form.points} onChange={(event) => setForm({ ...form, points: Number(event.target.value) })} />
             </Field>
-            <Field label="الحد الزمني" className="sm:col-span-2">
+            <Field group label="الحد الزمني" className="sm:col-span-2">
               <div className="flex flex-wrap items-center gap-2">
                 {TIME_PRESETS.map((seconds) => (
                   <Pill key={seconds} active={form.time_limit === seconds} onClick={() => setForm({ ...form, time_limit: seconds })}>
@@ -394,21 +412,53 @@ function ChunkEditor({ skill, chunk, usedCodes, order, defaultType, onClose }: E
                 />
               </div>
             </Field>
+            <Field label="نوع الخطأ عند إجابة خاطئة" className="sm:col-span-2">
+              <select
+                className="fatin-field"
+                value={form.default_error_category}
+                onChange={(event) => setForm({ ...form, default_error_category: event.target.value as ErrorCategory | "" })}
+              >
+                <option value="">يقدّره النظام تلقائيًا</option>
+                {ERROR_CATEGORIES.map((category) => <option key={category} value={category}>{ERROR_LABEL[category]}</option>)}
+              </select>
+              <p className="mt-1 text-xs text-[#4C6A63]">
+                {answerMode === "mcq" ? "يُستعمل للخيارات التي لم تحدد نوع خطئها." : "يساعد النظام على اختيار المراجعة المناسبة للتلميذ."}
+              </p>
+            </Field>
+            <label className="flex cursor-pointer items-start gap-2 text-sm text-[#12302B] sm:col-span-2">
+              <input
+                type="checkbox"
+                className="mt-1 h-4 w-4 accent-[#0F5C47]"
+                checked={form.is_guided}
+                onChange={(event) => setForm({ ...form, is_guided: event.target.checked })}
+              />
+              <span>
+                تمرين موجّه
+                <span className="block text-xs text-[#4C6A63]">يكمل فيه التلميذ خطوات ناقصة. يفضّله النظام عند معالجة الأخطاء الإجرائية.</span>
+              </span>
+            </label>
           </>
         )}
       </div>
 
       <div className="mt-4 space-y-3 rounded-xl bg-[#F3F7F5] p-3">
-        {(imagePreviewUrl || chunk?.image) && (
-          <img
-            src={imagePreviewUrl ?? chunk!.image!}
-            alt="معاينة صورة القطعة"
-            className="mx-auto max-h-40 rounded-lg border border-[#E7F2ED] object-contain"
-          />
+        {shownImage && (
+          <div className="text-center">
+            <img src={shownImage} alt="معاينة صورة القطعة" className="mx-auto max-h-40 rounded-lg border border-[#E7F2ED] object-contain" />
+            <button type="button" className="mt-2 text-sm font-bold text-[#B3392F]" onClick={() => (image ? setImage(null) : setRemoveImage(true))}>
+              {image ? "إلغاء الصورة الجديدة" : "حذف الصورة"}
+            </button>
+          </div>
+        )}
+        {removeImage && !image && (
+          <p className="text-center text-sm text-[#8A5A00]">
+            ستُحذف الصورة عند الحفظ.{" "}
+            <button type="button" className="font-bold underline" onClick={() => setRemoveImage(false)}>تراجع</button>
+          </p>
         )}
         <label className="grid min-h-20 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-[#CFE0DA] bg-white p-3 text-center text-sm text-[#4C6A63]">
-          <input type="file" accept="image/*" className="hidden" onChange={(event) => setImage(event.target.files?.[0] ?? null)} />
-          {image ? image.name : chunk?.image ? "تم رفع صورة لهذه القطعة — اضغط لتغييرها" : "اضغط لرفع صورة توضيحية للقطعة (اختياري)"}
+          <input type="file" accept="image/*" className="hidden" onChange={(event) => { setImage(event.target.files?.[0] ?? null); event.target.value = ""; }} />
+          {image ? image.name : shownImage ? "تم رفع صورة لهذه القطعة — اضغط لتغييرها" : "اضغط لرفع صورة توضيحية للقطعة (اختياري)"}
         </label>
         <label className="flex items-center gap-2 text-sm text-[#4C6A63]">
           <input type="checkbox" checked={form.needs_image} onChange={(event) => setForm({ ...form, needs_image: event.target.checked })} />

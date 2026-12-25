@@ -35,12 +35,15 @@ export const API_ENDPOINTS = {
     levels: "api/curriculum/levels/",
     levelDetail: (id: number | string) => `api/curriculum/levels/${id}/`,
     lessons: "api/curriculum/lessons/",
+    import: "api/curriculum/import/",
+    importTemplate: "api/curriculum/import/template/",
     lessonDetail: (id: number | string) => `api/curriculum/lessons/${id}/`,
     lessonPublish: (id: number | string) =>
       `api/curriculum/lessons/${id}/publish/`,
   },
   assessment: {
     errors: "api/assessment/errors/",
+    errorDetail: (id: number | string) => `api/assessment/errors/${id}/`,
     logAnswers: "api/assessment/log-answers/",
     progress: "api/assessment/progress/",
     engineSettings: "api/assessment/engine-settings/",
@@ -55,6 +58,10 @@ export const API_ENDPOINTS = {
     detail: (id: number | string) => `api/auth/classrooms/${id}/`,
     dashboard: (id: number | string) => `api/auth/classrooms/${id}/dashboard/`,
     certifyAll: (id: number | string) => `api/auth/classrooms/${id}/certify-all/`,
+    createStudents: (id: number | string) => `api/auth/classrooms/${id}/create-students/`,
+    addStudents: (id: number | string) => `api/auth/classrooms/${id}/add-students/`,
+    removeStudents: (id: number | string) => `api/auth/classrooms/${id}/remove-students/`,
+    week: (id: number | string) => `api/auth/classrooms/${id}/week/`,
   },
   analytics: {
     classDashboard: "api/analytics/class-dashboard/",

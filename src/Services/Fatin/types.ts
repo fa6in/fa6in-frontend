@@ -346,10 +346,13 @@ export type TeacherClassroom = {
   students_count: number;
   // Alertes ouvertes de l'enseignant connecté pour les élèves de la classe (spéc. 3.1).
   open_alerts?: number;
-  // Pas encore fournis par le Backend (spéc. 2.3 / 6.1) : affichés vides tant qu'absents.
+  // Pas encore fournis par le Backend (spéc. 6.1) : affichés vides tant qu'absents.
   subject?: number | null;
   subject_name?: string | null;
+  // Spéc. 2.3 : semaine fixée par l'enseignant (null = suivre le calendrier scolaire).
   current_week?: number | null;
+  // Semaine du calendrier scolaire du Backend (null = aucune année configurée).
+  calendar_week?: number | null;
   is_active: boolean;
   created_at: string;
 };
@@ -366,7 +369,7 @@ export type StrugglingSkill = {
 };
 
 export type ClassDashboard = {
-  classroom: { id: number; name: string; level: number; level_name: string; school: string };
+  classroom: { id: number; name: string; stage: number; level: number; level_name: string; school: string };
   students: ClassStudentRow[];
   overview: {
     period_days: number;
@@ -485,12 +488,17 @@ export type CUnit = {
   id: number;
   code: string;
   title: string;
-  subject: { id: number; name: string } | number;
+  subject: { id: number; name: string; level?: number | { id: number } } | number;
   subject_name: string;
   order_index: number;
   is_published: boolean;
   thumbnail: string | null;
   lessons_count: number;
+  // Classes destinataires : vide = tous les élèves du niveau de la matière.
+  classrooms?: number[];
+  classrooms_detail?: { id: number; name: string }[];
+  // Fourni par le détail seulement, pas par la liste.
+  created_by_username?: string | null;
   central_question?: string | null;
   main_goal_description?: string | null;
   description?: string | null;
@@ -507,6 +515,7 @@ export type CLesson = {
   order_index: number;
   is_published: boolean;
   goals_complete: boolean;
+  unit?: CUnit | number;
   programme_ref?: string;
   week?: number | null;
   programme_weeks?: number[];
@@ -540,6 +549,8 @@ export type CChunkOption = {
   text: string;
   is_correct?: boolean;
   error_category?: ErrorCategory | null;
+  // Message montré à l'élève qui choisit cette option.
+  feedback?: string | null;
 };
 
 export type CChunk = {
@@ -560,12 +571,28 @@ export type CChunk = {
   image?: string | null;
   needs_image?: boolean;
   image_note?: string | null;
+  is_guided?: boolean;
+  default_error_category?: ErrorCategory | "";
+};
+
+// Catalogue d'erreurs d'une skill : GET /api/assessment/errors/?skill=
+export type CSkillError = {
+  id: number;
+  skill: number;
+  code: string;
+  category: ErrorCategory;
+  error_type: string;
+  root_cause: string;
+  severity_level: "low" | "medium" | "high";
+  feedback_message: string | null;
 };
 
 export type CPrerequisite = {
   id: number;
   skill: Ref;
   prerequisite: Ref;
+  // Vide = tous les types d'erreur.
+  related_error_types?: ("concept" | "procedure")[];
 };
 
 export type PrereqCandidate = Ref & { skill_type: string; lesson_code: string; state: "available" | "linked" | "cycle" };

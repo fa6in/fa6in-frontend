@@ -7,11 +7,14 @@ import {
   CheckCircleOutlined,
   LeftOutlined,
   ReadOutlined,
+  UserAddOutlined,
 } from "@ant-design/icons";
 import {
   useCertifyAll,
   useClassUnits,
   useClassroomDashboard,
+  classroomWeek,
+  useTeacherClassroom,
   useStudentsPathSummary,
   type StudentPathSummary,
 } from "../../Services/Fatin/useTeacherClasses";
@@ -19,10 +22,14 @@ import type {
   ClassStudentRow,
   ErrorCategory,
   StrugglingSkill,
+  TeacherClassroom,
 } from "../../Services/Fatin/types";
 import { usePendingConfirmations } from "../../Services/Fatin/useTeacherContent";
 import { useFatinQuery } from "../../ui/FatinChrome";
+import AddStudentsDialog from "./AddStudentsDialog";
+import ClassWeek from "./ClassWeek";
 import CertifyAllDialog from "./CertifyAllDialog";
+import { PlacementDialog, StudentMenu, type PlacementMode } from "./StudentPlacement";
 import {
   ERROR_TEXT,
   ERROR_TINT,
@@ -30,7 +37,6 @@ import {
   formatDate,
   personName,
 } from "../../ui/fatinDashboardUi";
-import { currentProgrammeWeek } from "../../utils/schoolCalendar";
 import { Loading } from "../Student/fatinStudentUi";
 import {
   AR_STUDENTS,
@@ -51,6 +57,7 @@ const ERROR_ORDER: ErrorCategory[] = ["concept", "procedure", "careless"];
 const FOCUS_ON_GREEN =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
+type OnPlace = (row: ClassStudentRow, mode: PlacementMode) => void;
 type Paths = Map<number, StudentPathSummary | null | undefined>;
 
 const needsTeacher = (row: ClassStudentRow) =>
@@ -64,7 +71,14 @@ export default function FatinClassDashboard() {
   const { data, isLoading, isError } = useClassroomDashboard(classroomId);
   const [params, setParams] = useSearchParams();
   const picture = params.get("view") === "picture";
-  const classWeek = currentProgrammeWeek();
+  const { data: details } = useTeacherClassroom(classroomId);
+  const classWeek = details ? classroomWeek(details).week : null;
+  const [adding, setAdding] = useState(false);
+  const [placing, setPlacing] = useState<{
+    row: ClassStudentRow;
+    mode: PlacementMode;
+  } | null>(null);
+  const closeAdding = useCallback(() => setAdding(false), []);
 
   const students = useMemo(() => data?.students ?? [], [data]);
   const paths = useStudentsPathSummary(students.map((s) => s.student_id));
@@ -120,19 +134,30 @@ export default function FatinClassDashboard() {
                 ))}
             </p>
           </div>
-          <CertifyAllButton
-            classroomId={classroom.id}
-            levelId={classroom.level}
-            students={students.map((s) => ({
-              id: s.student_id,
-              name: personName(s),
-            }))}
-          />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/40 px-5 text-sm font-extrabold text-white hover:bg-white/10 ${FOCUS_ON_GREEN}`}
+            >
+              <UserAddOutlined aria-hidden />
+              إضافة تلاميذ
+            </button>
+            <CertifyAllButton
+              classroomId={classroom.id}
+              levelId={classroom.level}
+              students={students.map((s) => ({
+                id: s.student_id,
+                name: personName(s),
+              }))}
+            />
+          </div>
         </div>
         <ProgrammePace
           rows={rows}
           paths={paths}
           classWeek={classWeek}
+          classroom={details}
           classroomId={classroom.id}
         />
       </header>
@@ -199,9 +224,22 @@ export default function FatinClassDashboard() {
             paths={paths}
             classWeek={classWeek}
             classroomId={classroom.id}
+            onPlace={(row, mode) => setPlacing({ row, mode })}
           />
         )}
       </div>
+
+      {placing && (
+        <PlacementDialog
+          mode={placing.mode}
+          student={{ id: placing.row.student_id, name: personName(placing.row) }}
+          classroom={classroom}
+          onClose={() => setPlacing(null)}
+        />
+      )}
+      {adding && (
+        <AddStudentsDialog classroom={classroom} onClose={closeAdding} />
+      )}
     </Page>
   );
 }
@@ -320,7 +358,7 @@ function CertifyAllButton({
 }) {
   const [open, setOpen] = useState(false);
   const [unitId, setUnitId] = useState<number | null>(null);
-  const units = useClassUnits(open ? levelId : null);
+  const units = useClassUnits(classroomId, open ? levelId : null);
   const certify = useCertifyAll(classroomId);
   const pending = usePendingConfirmations(
     students.map((s) => s.id),
@@ -386,14 +424,18 @@ function ProgrammePace({
   rows,
   paths,
   classWeek,
+  classroom,
   classroomId,
 }: {
   rows: ClassStudentRow[];
   paths: Paths;
   classWeek: number | null;
+  classroom: TeacherClassroom | undefined;
   classroomId: number;
 }) {
-  if (classWeek === null || rows.length === 0) return <div className="pb-7" />;
+  const weekLine = classroom && <ClassWeek classroom={classroom} />;
+  if (classWeek === null || rows.length === 0)
+    return <div className="px-5 pb-6 pt-6 sm:px-7 sm:pb-7">{weekLine}</div>;
 
   const loading = rows.some((row) => paths.get(row.student_id) === undefined);
   const late: ClassStudentRow[] = [];
@@ -410,9 +452,7 @@ function ProgrammePace({
 
   return (
     <div className="px-5 pb-6 pt-6 sm:px-7 sm:pb-7">
-      <p className="mb-3 text-lg font-bold">
-        القسم الآن في الأسبوع {classWeek} من البرنامج
-      </p>
+      <div className="mb-3">{weekLine}</div>
       <dl className="grid gap-3 md:grid-cols-3">
         <PaceGroup
           label="متأخرون عن القسم"
@@ -509,6 +549,7 @@ function Students({
   paths: Paths;
   classWeek: number | null;
   classroomId: number;
+  onPlace: OnPlace;
 }) {
   const query = useFatinQuery().trim().toLowerCase();
   const found = rows.filter((row) =>
@@ -567,11 +608,13 @@ function FollowCard({
   paths,
   classWeek,
   classroomId,
+  onPlace,
 }: {
   row: ClassStudentRow;
   paths: Paths;
   classWeek: number | null;
   classroomId: number;
+  onPlace: OnPlace;
 }) {
   const path = paths.get(row.student_id);
   const reason = row.needs_attention ? attentionText(row) : "";
@@ -589,6 +632,11 @@ function FollowCard({
           <span className="text-sm text-[#4C6A63]">{lastActivity(row)}</span>
         </div>
         <AlertsLink row={row} />
+        <StudentMenu
+          name={personName(row)}
+          onPick={(mode) => onPlace(row, mode)}
+          className="relative -me-2 -mt-1"
+        />
       </div>
       {reason && (
         <p className="font-bold leading-relaxed text-[#B3392F]">{reason}</p>
@@ -620,11 +668,13 @@ function StudentList({
   paths,
   classWeek,
   classroomId,
+  onPlace,
 }: {
   rows: ClassStudentRow[];
   paths: Paths;
   classWeek: number | null;
   classroomId: number;
+  onPlace: OnPlace;
 }) {
   return (
     <ul className="divide-y divide-[#E7F2ED] overflow-hidden rounded-2xl bg-white ring-1 ring-[#E1ECE7]">
@@ -634,9 +684,9 @@ function StudentList({
           // Toute la ligne ouvre la fiche (lien étiré).
           <li
             key={row.student_id}
-            className="relative grid grid-cols-2 items-center gap-x-6 gap-y-3 px-5 py-3.5 hover:bg-[#F3F9F6] md:grid-cols-[minmax(0,1fr)_9rem_14rem_1rem]"
+            className="relative grid grid-cols-2 items-center gap-x-6 gap-y-3 px-5 py-3.5 hover:bg-[#F3F9F6] md:grid-cols-[minmax(0,1fr)_9rem_14rem_2.5rem]"
           >
-            <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
+            <div className="col-span-2 flex min-w-0 items-center gap-3 pe-10 md:col-span-1 md:pe-0">
               <Avatar row={row} />
               <div className="min-w-0">
                 <Link
@@ -652,9 +702,10 @@ function StudentList({
             </div>
             <WeekCell path={path} classWeek={classWeek} />
             <MasteredCell path={path} />
-            <LeftOutlined
-              aria-hidden
-              className="hidden text-xs text-[#4C6A63] md:block"
+            <StudentMenu
+              name={personName(row)}
+              onPick={(mode) => onPlace(row, mode)}
+              className="absolute end-3 top-3.5 md:relative md:end-auto md:top-auto"
             />
           </li>
         );

@@ -3,11 +3,14 @@ import { message } from "antd";
 import api from "../../../Auth-service/axios";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import { apiErrorText } from "../../../Services/Fatin/apiErrorText";
-import { useGetMatiere } from "../../../Services/Admin/Matieres/useGetMatiere";
 import { useContentUnits } from "../../../Services/Fatin/useTeacherContent";
 import type { CUnit } from "../../../Services/Fatin/types";
 import { useFatinChrome } from "../../../ui/FatinChrome";
 import { Loading } from "../../Student/fatinStudentUi";
+import AudiencePicker from "./AudiencePicker";
+import LevelSubjectFields from "./LevelSubjectFields";
+import { useLevelSubject } from "./useLevelSubject";
+import { audienceIds, useAudience } from "./useAudience";
 import { CHUNK_TYPES, GOAL_LABEL, Pill, nextCode } from "./contentUi";
 import {
   bookExerciseLabel,
@@ -71,94 +74,6 @@ function Checkbox({
   );
 }
 
-// Liste déroulante entièrement personnalisée (bouton + panneau positionné),
-// utilisée pour le choix de la matière : un <select> natif ne permet pas de
-// styler sa liste d'options (coins arrondis, survol, élément sélectionné).
-type DropdownOption = { value: string; label: string };
-
-function CustomSelect({
-  value,
-  onChange,
-  options,
-  placeholder,
-  invalid,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  options: DropdownOption[];
-  placeholder: string;
-  invalid?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const selected = options.find((item) => item.value === value) ?? null;
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  return (
-    <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        className={`fatin-field flex w-full items-center justify-between gap-2 text-start transition-colors ${
-          selected ? "text-[#12302B]" : "text-[#8CA39C]"
-        } ${open ? "ring-2 ring-[#0F5C47]" : invalid ? "border-[#FFE3A3]" : ""}`}
-      >
-        <span className="truncate">{selected ? selected.label : placeholder}</span>
-        <span className={`shrink-0 text-xs text-[#8CA39C] transition-transform ${open ? "rotate-180" : ""}`} aria-hidden>
-          ▾
-        </span>
-      </button>
-      {open && (
-        <ul
-          role="listbox"
-          className="absolute z-30 mt-1.5 max-h-60 w-full overflow-auto rounded-xl border border-[#E7F2ED] bg-white p-1.5 shadow-lg"
-        >
-          {options.length === 0 && <li className="px-3 py-2 text-sm text-[#8CA39C]">لا توجد خيارات</li>}
-          {options.map((item) => {
-            const active = item.value === value;
-            return (
-              <li key={item.value}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  onClick={() => {
-                    onChange(item.value);
-                    setOpen(false);
-                  }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-colors ${
-                    active ? "bg-[#E7F2ED] font-bold text-[#0F5C47]" : "text-[#12302B] hover:bg-[#F3F7F5]"
-                  }`}
-                >
-                  <span className="truncate">{item.label}</span>
-                  {active && <span aria-hidden>✓</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
-
 const TIME_PRESETS = [30, 60, 90, 120, 180];
 const formatTime = (seconds: number) => {
   if (seconds % 60 === 0) return `${seconds / 60}د`;
@@ -193,10 +108,11 @@ const SkillNamesContext = createContext<Map<string, string>>(new Map());
  */
 export default function ImportUnitPage({ onClose, onDone }: Props) {
   const { data: existingUnits = [], isLoading: loadingUnits } = useContentUnits();
-  const { data: subjects = [] } = useGetMatiere();
   const fileInput = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<ImportDraft | null>(null);
   const [subject, setSubject] = useState("");
+  const level = useLevelSubject(subject);
+  const audience = useAudience(level.levelId);
   const [selected, setSelected] = useState<Selected | null>(null);
   const [checkedLessons, setCheckedLessons] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
@@ -405,7 +321,7 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
   const totalChecked = effectiveUnits.reduce((n, u) => n + u.lessons.filter((l) => checkedLessons.has(l.key)).length, 0);
 
   const saveSelected = async () => {
-    if (!draft || !subject) return;
+    if (!draft || !subject || !audience.ready) return;
     setSaving(true);
     setReport(null);
     setPrereqIssues([]);
@@ -426,7 +342,7 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
         const existingLessons = existing ? lessonsByUnit[existing.id] ?? [] : [];
 
         try {
-          const { unitId, code, startIndex } = await ensureUnit(unit, Number(subject), usedUnitCodes, existing);
+          const { unitId, code, startIndex } = await ensureUnit(unit, Number(subject), usedUnitCodes, existing, audienceIds(audience.audience));
           if (!existing) usedUnitCodes.push(code);
 
           let lessonOrder = startIndex;
@@ -510,32 +426,19 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
         </span>
       </div>
 
-      <div
-        className={`mb-3 flex flex-col gap-3 rounded-2xl border-2 bg-white p-3 shadow-[0_1px_6px_rgba(0,0,0,0.06)] transition-colors sm:flex-row sm:flex-wrap sm:items-center sm:justify-between ${
-          subject ? "border-transparent" : "border-[#FFE3A3]"
-        }`}
-      >
-        <div className="flex flex-col gap-1.5 text-sm sm:flex-row sm:items-center sm:gap-3">
-          <span className="flex shrink-0 items-center gap-1.5 font-bold text-[#12302B]">
-            المادة لكل الوحدات المستوردة
-            {!subject && <span className="text-[#C4564A]">*</span>}
-          </span>
-          <div className="sm:w-64">
-            <CustomSelect
-              value={subject}
-              onChange={onSubjectChange}
-              placeholder="اختر المادة…"
-              invalid={!subject}
-              options={subjects.map((item) => ({
-                value: String(item.id),
-                label: `${item.name}${item.level_name ? ` · ${item.level_name}` : ""}`,
-              }))}
-            />
+      <div className="mb-3 rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(0,0,0,0.06)] sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-extrabold text-[#12302B]">أين تُحفظ الوحدات المستوردة؟</h2>
+            <p className="text-sm text-[#4C6A63]">اختيار واحد لكل الوحدات في الملف.</p>
           </div>
+          {draft.stats.images_expected > 0 && <ImagesBadge expected={draft.stats.images_expected} matched={imagesByPath.size} />}
         </div>
-        {draft.stats.images_expected > 0 && (
-          <ImagesBadge expected={draft.stats.images_expected} matched={imagesByPath.size} />
-        )}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <LevelSubjectFields state={level} subject={subject} onSubject={onSubjectChange} disabled={saving} />
+          <AudiencePicker state={audience} hasSubject={!!subject} levelName={level.levelName} />
+        </div>
+        <p className="mt-2 text-xs text-[#4C6A63]">الأقسام تنطبق على الوحدات الجديدة فقط. الوحدات الموجودة تبقى لأقسامها الحالية.</p>
       </div>
 
       {error && <p className="mb-3 rounded-xl bg-[#FDECEA] px-3 py-2 text-sm text-[#C4564A]">{error}</p>}
@@ -596,11 +499,11 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E7F2ED] bg-white/95 px-3 py-3 backdrop-blur sm:px-4 md:px-7">
         <div className="mx-auto flex max-w-screen-xl flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
           <span className="text-center text-xs text-[#C4564A] sm:text-start sm:text-sm">
-            {!subject ? "اختر المادة أولًا." : totalChecked === 0 ? "لم تُحدَّد أي دروس للحفظ." : ""}
+            {!subject ? "اختر المستوى والمادة أولًا." : totalChecked === 0 ? "لم تُحدَّد أي دروس للحفظ." : !audience.ready ? "حدّد لمن تظهر الوحدات." : ""}
           </span>
           <button
             type="button"
-            disabled={!subject || totalChecked === 0 || saving}
+            disabled={!subject || !audience.ready || totalChecked === 0 || saving}
             onClick={saveSelected}
             className="w-full rounded-full bg-[#0F5C47] px-5 py-3 text-sm font-extrabold text-white disabled:opacity-50 sm:w-auto sm:py-2.5"
           >
@@ -1493,6 +1396,7 @@ async function ensureUnit(
   subject: number,
   usedCodes: string[],
   existingUnit: CUnit | null,
+  classrooms: number[],
 ): Promise<{ unitId: number; code: string; startIndex: number }> {
   if (existingUnit) {
     return { unitId: existingUnit.id, code: existingUnit.code, startIndex: existingUnit.lessons_count };
@@ -1509,6 +1413,7 @@ async function ensureUnit(
     term: unit.term || "",
     competency_ref: unit.competency_ref || "",
     order_index: usedCodes.length + 1,
+    classrooms,
   });
   return { unitId: savedUnit.id, code, startIndex: 0 };
 }
@@ -1609,6 +1514,8 @@ async function saveLesson(
           correct_answer: isPractice ? correctAnswer : null,
           options: optionObjects,
           time_limit: isPractice ? chunk.time_limit : null,
+          is_guided: isPractice && chunk.is_guided,
+          default_error_category: (isPractice && chunk.default_error_category) || "",
           needs_image: chunk.needs_image && !imageFile,
           image_note: chunk.image_note || null,
           order_index: chunkOrder,

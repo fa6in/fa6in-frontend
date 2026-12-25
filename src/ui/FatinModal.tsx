@@ -33,6 +33,9 @@ export default function FatinModal({
     <div className="fixed inset-0 z-[80] grid place-items-center bg-[#12302B]/50 p-4" onClick={onClose}>
       <div
         dir="rtl"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         onClick={(event) => event.stopPropagation()}
         className={`max-h-[92vh] w-full overflow-auto rounded-2xl bg-white p-4 shadow-2xl sm:rounded-[28px] sm:p-5 ${wide ? "max-w-[760px]" : "max-w-[640px]"}`}
       >

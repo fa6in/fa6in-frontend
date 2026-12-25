@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { API_ENDPOINTS } from "../../../api/endpoints";
-import { useContentGoals, useContentSave, useContentSkills } from "../../../Services/Fatin/useTeacherContent";
+import { byOrder, nextOrder, useContentGoals, useContentSave, useContentSkills } from "../../../Services/Fatin/useTeacherContent";
 import type { CGoal, CLesson, CSkill } from "../../../Services/Fatin/types";
 import FatinModal from "../../../ui/FatinModal";
 import { Field, GOAL_LABEL, Instruction, StepFooter, nextCode } from "./contentUi";
+import SkillErrorsDialog from "./SkillErrorsDialog";
 
 type Props = { lesson: CLesson; onNext: () => void; onBack: () => void };
 
@@ -15,6 +16,8 @@ export default function StepSkills({ lesson, onNext, onBack }: Props) {
   const { data: skills = [] } = useContentSkills(lesson.id);
   const save = useContentSave();
   const [editor, setEditor] = useState<{ goal: CGoal; skill?: CSkill } | null>(null);
+  const [errorsTarget, setErrorsTarget] = useState<CSkill | null>(null);
+  const skillsOf = (goalId: number) => skills.filter((skill) => goalIdOf(skill) === goalId).sort(byOrder);
   const [removeTarget, setRemoveTarget] = useState<CSkill | null>(null);
   const goalsWithoutSkill = goals.filter((goal) => !skills.some((skill) => goalIdOf(skill) === goal.id));
 
@@ -32,16 +35,17 @@ export default function StepSkills({ lesson, onNext, onBack }: Props) {
             </div>
             <p className="mb-2 text-xs text-[#4C6A63]">{goal.title}</p>
             <div className="space-y-2">
-              {skills.filter((skill) => goalIdOf(skill) === goal.id).map((skill) => (
-                <div key={skill.id} className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2">
-                  <div className="min-w-0">
-                    <div className="text-xs text-[#8CA39C]" dir="ltr">{skill.code}</div>
-                    <div className="truncate font-bold">{skill.name}</div>
+              {skillsOf(goal.id).map((skill) => (
+                <div key={skill.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-3 py-2">
+                  <div className="min-w-[8rem] flex-1">
+                    <div className="text-xs text-[#8CA39C]"><bdi>{skill.code}</bdi></div>
+                    <div className="font-bold">{skill.name}</div>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${skill.chunks_ready ? "bg-[#E3F4EC] text-[#1B7F5C]" : "bg-[#FFF4D6] text-[#8A5A00]"}`}>
                       {skill.chunks_ready ? "قطع كافية" : "قطع ناقصة"}
                     </span>
+                    <button type="button" onClick={() => setErrorsTarget(skill)} className="text-xs font-bold text-[#0F5C47] hover:underline">الأخطاء الشائعة</button>
                     <button type="button" onClick={() => setEditor({ goal, skill })} aria-label="تعديل">✎</button>
                     <button type="button" className="text-[#C4564A]" onClick={() => setRemoveTarget(skill)} aria-label="حذف">⌫</button>
                   </div>
@@ -67,10 +71,12 @@ export default function StepSkills({ lesson, onNext, onBack }: Props) {
           goal={editor.goal}
           skill={editor.skill}
           usedCodes={skills.map((skill) => skill.code)}
-          order={skills.filter((skill) => goalIdOf(skill) === editor.goal.id).length + 1}
+          order={nextOrder(skillsOf(editor.goal.id))}
           onClose={() => setEditor(null)}
         />
       )}
+
+      {errorsTarget && <SkillErrorsDialog skill={errorsTarget} onClose={() => setErrorsTarget(null)} />}
 
       <FatinModal
         open={removeTarget !== null}
@@ -156,7 +162,7 @@ function SkillEditor({ lesson, goal, skill, usedCodes, order, onClose }: EditorP
         <Field label="الوصف" className="sm:col-span-2">
           <textarea className="fatin-field h-16" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
         </Field>
-        <Field label="الصعوبة" className="sm:col-span-2">
+        <Field group label="الصعوبة" className="sm:col-span-2">
           <div className="flex gap-2">
             {[1, 2, 3, 4, 5].map((value) => (
               <button

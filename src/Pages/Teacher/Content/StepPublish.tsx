@@ -8,7 +8,8 @@ import {
 } from "../../../Services/Fatin/useTeacherContent";
 import type { CLesson, PublicationCheck } from "../../../Services/Fatin/types";
 import FatinModal from "../../../ui/FatinModal";
-import { Instruction, StepFooter } from "./contentUi";
+import { usePublishGuard } from "./useAudience";
+import { Instruction, StepFooter, UNPUBLISH_LESSON_TEXT, UNPUBLISH_UNIT_TEXT } from "./contentUi";
 
 type Props = {
   unitId: number;
@@ -53,10 +54,11 @@ export default function StepPublish({ unitId, lesson, onBack, onGoTo, onDone }: 
   const { data: unit } = useContentUnit(unitId);
   const { data: lessons = [] } = useContentLessons(unitId);
   const save = useContentSave();
-  const [confirm, setConfirm] = useState<"lesson" | "unit" | null>(null);
+  const [confirm, setConfirm] = useState<"lesson" | "unit" | "unpublish-lesson" | "unpublish-unit" | null>(null);
 
   const publishedLessons = lessons.filter((item) => item.is_published).length;
   const ready = !!check?.ready;
+  const unitBlocked = usePublishGuard()(unit);
 
   const publish = () => {
     if (confirm === "lesson") {
@@ -69,8 +71,21 @@ export default function StepPublish({ unitId, lesson, onBack, onGoTo, onDone }: 
         { method: "post", url: API_ENDPOINTS.content.unitPublish(unitId), success: "تم نشر الوحدة" },
         { onSuccess: () => { setConfirm(null); onDone(); } },
       );
+    } else if (confirm) {
+      const ofUnit = confirm === "unpublish-unit";
+      save.mutate(
+        {
+          method: "patch",
+          url: ofUnit ? API_ENDPOINTS.content.unitDetail(unitId) : API_ENDPOINTS.content.lessonDetail(lesson.id),
+          data: { is_published: false },
+          success: ofUnit ? "أُلغي نشر الوحدة" : "أُلغي نشر الدرس",
+        },
+        { onSuccess: () => setConfirm(null) },
+      );
     }
   };
+  const ofUnit = confirm === "unit" || confirm === "unpublish-unit";
+  const unpublishing = confirm === "unpublish-unit" || confirm === "unpublish-lesson";
 
   return (
     <div className="space-y-3">
@@ -128,6 +143,11 @@ export default function StepPublish({ unitId, lesson, onBack, onGoTo, onDone }: 
           <span className={`mt-2 inline-block rounded-full px-3 py-0.5 text-xs font-bold ${lesson.is_published ? "bg-[#E3F4EC] text-[#1B7F5C]" : "bg-[#FBF6E8] text-[#8A5A00]"}`}>
             {lesson.is_published ? "منشور" : "مسودة"}
           </span>
+          {lesson.is_published && (
+            <button type="button" onClick={() => setConfirm("unpublish-lesson")} className="ms-2 text-xs font-bold text-[#8A5A00] hover:underline">
+              إلغاء نشر الدرس
+            </button>
+          )}
         </div>
         <div className="rounded-2xl bg-[#F3F7F5] p-4">
           <div className="text-xs text-[#4C6A63]">الوحدة</div>
@@ -137,17 +157,23 @@ export default function StepPublish({ unitId, lesson, onBack, onGoTo, onDone }: 
               {unit?.is_published ? "منشورة" : "مسودة"}
             </span>
             <span className="text-xs text-[#4C6A63]">{publishedLessons} / {lessons.length} دروس منشورة</span>
+            {unit?.is_published && (
+              <button type="button" onClick={() => setConfirm("unpublish-unit")} className="text-xs font-bold text-[#8A5A00] hover:underline">
+                إلغاء نشر الوحدة
+              </button>
+            )}
           </div>
         </div>
       </section>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+        {unitBlocked && <p className="text-sm text-[#8A5A00]">{unitBlocked}</p>}
         {!unit?.is_published && (
           <button
             type="button"
-            disabled={publishedLessons === 0}
+            disabled={publishedLessons === 0 || !!unitBlocked}
             onClick={() => setConfirm("unit")}
-            title={publishedLessons === 0 ? "انشر درسًا واحدًا على الأقل أولًا" : ""}
+            title={unitBlocked ?? (publishedLessons === 0 ? "انشر درسًا واحدًا على الأقل أولًا" : "")}
             className="rounded-full border border-[#0F5C47] px-5 py-2.5 text-sm font-extrabold text-[#0F5C47] disabled:opacity-40"
           >
             نشر الوحدة
@@ -165,15 +191,18 @@ export default function StepPublish({ unitId, lesson, onBack, onGoTo, onDone }: 
 
       <FatinModal
         open={confirm !== null}
-        title={confirm === "unit" ? "نشر الوحدة؟" : "جاهز للنشر؟"}
-        subtitle={confirm === "unit" ? unit?.title : lesson.title}
+        title={unpublishing ? (ofUnit ? "إلغاء نشر الوحدة؟" : "إلغاء نشر الدرس؟") : ofUnit ? "نشر الوحدة؟" : "جاهز للنشر؟"}
+        subtitle={ofUnit ? unit?.title : lesson.title}
         onClose={() => setConfirm(null)}
-        okText={confirm === "unit" ? "نشر الوحدة" : "نشر الدرس"}
+        okText={unpublishing ? "إلغاء النشر" : ofUnit ? "نشر الوحدة" : "نشر الدرس"}
+        cancelText={unpublishing ? "رجوع" : undefined}
         loading={save.isPending}
         onOk={publish}
       >
         <p className="text-sm leading-relaxed text-[#4C6A63]">
-          {confirm === "unit"
+          {unpublishing
+            ? ofUnit ? UNPUBLISH_UNIT_TEXT : UNPUBLISH_LESSON_TEXT
+            : ofUnit
             ? "ستظهر الوحدة في مسار الطلاب مع دروسها المنشورة."
             : "سيصبح الدرس ومهاراته متاحة للطلاب، ويبدأ محرك القرار باستخدام قطعه."}
         </p>
