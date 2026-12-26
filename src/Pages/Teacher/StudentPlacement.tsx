@@ -83,10 +83,9 @@ export function PlacementDialog({
           )
         }
       >
-        <ul className="list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-[#4C6A63]">
-          <li>لن يظهر في القسم <bdi>{classroom.name}</bdi> ولن تتابعه بعد الآن.</li>
-          <li>يبقى حسابه وتقدمه، ويمكنه مواصلة الدروس.</li>
-        </ul>
+        <p className="text-sm leading-relaxed text-[#4C6A63]">
+          لن يظهر في القسم <bdi>{classroom.name}</bdi> ولن تتابعه بعد الآن.
+        </p>
       </FatinModal>
     );
   }

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "../../Auth-service/axios";
 import AuthService from "../../Auth-service/AuthService";
 import { API_ENDPOINTS } from "../../api/endpoints";
@@ -17,11 +17,12 @@ export function useStudentHome() {
   });
 }
 
-export function useStudentPath(subjectId?: number) {
+/** Parcours de plusieurs matières (une requête chacune) ; `data` n'est fourni que complet. */
+export function useStudentPath(subjectId: number) {
   return useQuery({
-    queryKey: [...STUDENT_LEARNING_KEY, "path", subjectId ?? null],
+    queryKey: [...STUDENT_LEARNING_KEY, "path", subjectId],
     queryFn: async (): Promise<StudentPath> =>
-      (await api.get(API_ENDPOINTS.student.path(me()), { params: subjectId ? { subject: subjectId } : {} })).data,
+      (await api.get(API_ENDPOINTS.student.path(me()), { params: { subject: subjectId } })).data,
   });
 }
 
@@ -35,17 +36,29 @@ export function lockByPrerequisites(skill: MapSkill): MapSkill {
   return { ...skill, status: "locked", locked_by: missing };
 }
 
+const skillMapQuery = (unitId?: number) => ({
+  queryKey: [...STUDENT_LEARNING_KEY, "skill-map", unitId],
+  queryFn: async (): Promise<SkillMap> =>
+    (await api.get(API_ENDPOINTS.student.skillMap(me()), { params: { unit: unitId } })).data,
+  select: (map: SkillMap): SkillMap => ({
+    ...map,
+    lessons: map.lessons.map((lesson) => ({ ...lesson, skills: lesson.skills.map(lockByPrerequisites) })),
+  }),
+  enabled: !!unitId,
+});
+
 export function useSkillMap(unitId?: number) {
-  return useQuery({
-    queryKey: [...STUDENT_LEARNING_KEY, "skill-map", unitId],
-    queryFn: async (): Promise<SkillMap> =>
-      (await api.get(API_ENDPOINTS.student.skillMap(me()), { params: { unit: unitId } })).data,
-    select: (map) => ({
-      ...map,
-      lessons: map.lessons.map((lesson) => ({ ...lesson, skills: lesson.skills.map(lockByPrerequisites) })),
-    }),
-    enabled: !!unitId,
-  });
+  return useQuery(skillMapQuery(unitId));
+}
+
+/** Skills de chaque leçon des unités données (une requête par unité) ; leçon absente = unité en échec. */
+export function useLessonSkills(unitIds: number[]) {
+  const queries = useQueries({ queries: unitIds.map((id) => skillMapQuery(id)) });
+  return {
+    byLesson: new Map(queries.flatMap((q) => q.data?.lessons.map((lesson) => [lesson.id, lesson.skills] as const) ?? [])),
+    isLoading: queries.some((q) => q.isLoading),
+    refetch: () => queries.filter((q) => q.isError).forEach((q) => q.refetch()),
+  };
 }
 
 export function useProgressSummary() {

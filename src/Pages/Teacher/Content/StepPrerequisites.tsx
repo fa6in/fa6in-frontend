@@ -9,7 +9,7 @@ import {
   useContentSkills,
   usePrerequisiteCandidates,
 } from "../../../Services/Fatin/useTeacherContent";
-import type { CLesson, CPrerequisite, CSkill, PrereqCandidate } from "../../../Services/Fatin/types";
+import type { CLesson, CSkill, PrereqCandidate } from "../../../Services/Fatin/types";
 import FatinModal from "../../../ui/FatinModal";
 import { Instruction, StepFooter } from "./contentUi";
 
@@ -21,12 +21,6 @@ const STATE_LABEL: Record<PrereqCandidate["state"] | "unpublished", { label: str
   cycle: { label: "تُنشئ دورة — محظورة", cls: "bg-[#FDECEA] text-[#B3392F]" },
   unpublished: { label: "غير متاحة", cls: "bg-[#F3F7F5] text-[#8CA39C]" },
 };
-
-type RelatedError = "concept" | "procedure";
-const RELATED_ERRORS: { id: RelatedError; label: string }[] = [
-  { id: "concept", label: "خطأ مفاهيمي" },
-  { id: "procedure", label: "خطأ إجرائي" },
-];
 
 const unitOf = (lesson?: CLesson) => (typeof lesson?.unit === "object" ? lesson.unit : null);
 
@@ -62,7 +56,7 @@ export default function StepPrerequisites({ unitId, lessonId, onNext, onBack }: 
   return (
     <div className="space-y-3">
       <Instruction>
-        حدّد ما يجب أن يتقنه الطالب قبل كل مهارة (اختياري). عند التعثر، يوجّه النظام الطالب تلقائيًا إلى هذه المتطلبات، ويبدأ بما له أولوية عند نوع خطئه.
+        حدّد ما يجب أن يتقنه الطالب قبل كل مهارة (اختياري). عند التعثر، يوجّه النظام الطالب تلقائيًا إلى هذه المتطلبات.
       </Instruction>
       <div className="space-y-2.5">
         {skills.map((skill) => {
@@ -112,9 +106,6 @@ export default function StepPrerequisites({ unitId, lessonId, onNext, onBack }: 
                           >
                             ×
                           </button>
-                          <RelatedErrors link={link} busy={save.isPending} onChange={(related_error_types) =>
-                            save.mutate({ method: "patch", url: API_ENDPOINTS.content.prerequisiteDetail(link.id), data: { related_error_types } })
-                          } />
                         </li>
                       ))}
                     </ol>
@@ -138,32 +129,6 @@ export default function StepPrerequisites({ unitId, lessonId, onNext, onBack }: 
       {target && (
         <PrerequisitePicker skill={target} unitId={unitId} lessonCode={lessonCode} usable={usable} onClose={() => setTarget(null)} />
       )}
-    </div>
-  );
-}
-
-/** Types d'erreur pour lesquels ce prérequis est proposé en priorité (aucun = tous). */
-function RelatedErrors({ link, busy, onChange }: { link: CPrerequisite; busy: boolean; onChange: (types: RelatedError[]) => void }) {
-  const types = link.related_error_types ?? [];
-  return (
-    <div className="flex basis-full flex-wrap items-center gap-1.5 ps-7 text-xs text-[#4C6A63]" role="group" aria-label={`أولوية ${link.prerequisite.name}`}>
-      أولوية عند:
-      {RELATED_ERRORS.map((item) => {
-        const active = types.includes(item.id);
-        return (
-          <button
-            key={item.id}
-            type="button"
-            disabled={busy}
-            aria-pressed={active}
-            onClick={() => onChange(active ? types.filter((type) => type !== item.id) : [...types, item.id])}
-            className={`rounded-full border px-2.5 py-0.5 font-bold ${active ? "border-[#0F5C47] bg-[#0F5C47] text-white" : "border-[#CFE0DA] bg-white text-[#4C6A63]"}`}
-          >
-            {item.label}
-          </button>
-        );
-      })}
-      {types.length === 0 && <span>أي خطأ</span>}
     </div>
   );
 }

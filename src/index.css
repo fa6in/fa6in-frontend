@@ -1426,8 +1426,27 @@ html[dir="rtl"] body {
 
 .student-frame {
   height: 100dvh;
-  overflow: auto;
-  scrollbar-gutter: stable;
+  overflow: hidden auto;
+}
+
+/* Défilement au doigt : la barre ne doit ni s'afficher ni prendre de largeur. */
+.student-frame,
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.student-frame::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Téléphone : l'écran entier, sans cadre centré. */
+@media (max-width: 767px) {
+  .student-frame,
+  .student-tabbar-portal .student-tabbar {
+    width: 100%;
+    max-width: none;
+  }
 }
 
 @media (min-width: 768px) {
@@ -1596,7 +1615,8 @@ textarea.fatin-field {
 }
 
 .student-tabbar-spacer {
-  height: 64px;
+  flex-shrink: 0;
+  height: calc(64px + env(safe-area-inset-bottom));
 }
 
 .student-tabbar-portal {
@@ -1610,7 +1630,7 @@ textarea.fatin-field {
 
 .student-tabbar {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   width: 100%;
   max-width: 430px;
   background: #fff;

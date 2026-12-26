@@ -55,8 +55,7 @@ const SidebarAdmin: React.FC<SidebarProps> = ({ collapsed, onToggle }) => {
         }
         if (role === "student") {
             return [
-                { key: "home", label: "الرئيسية", icon: <AppstoreOutlined />, path: "/" },
-                { key: "path", label: "مساري", icon: <BookOutlined />, path: "/matieres", match: ["/units", "/learn"] },
+                { key: "path", label: "مساري", icon: <BookOutlined />, path: "/", match: ["/learn"] },
                 { key: "progress", label: "تقدمي", icon: <BarChartOutlined />, path: "/progress" },
                 { key: "account", label: "حسابي", icon: <UserOutlined />, path: "/account" },
             ];

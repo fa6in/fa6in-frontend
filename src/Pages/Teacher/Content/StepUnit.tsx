@@ -129,7 +129,9 @@ export default function StepUnit({ unitId, units, onSaved, onCancel }: Props) {
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         <LevelSubjectFields state={level} subject={form.subject} onSubject={(subject) => setForm({ ...form, subject })} />
-        <AudiencePicker state={audience} hasSubject={!!form.subject} levelName={levelName} assigned={sameLevel ? unit?.classrooms_detail : []} />
+        {!level.needsClass && (
+          <AudiencePicker state={audience} hasSubject={!!form.subject} levelName={levelName} assigned={sameLevel ? unit?.classrooms_detail : []} />
+        )}
         <Field label="رمز الوحدة">
           <input className="fatin-field" dir="ltr" value={form.code} onChange={(event) => setForm({ ...form, code: event.target.value.toUpperCase() })} />
         </Field>

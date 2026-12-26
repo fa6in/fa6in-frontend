@@ -488,7 +488,7 @@ export type CUnit = {
   id: number;
   code: string;
   title: string;
-  subject: { id: number; name: string; level?: number | { id: number } } | number;
+  subject: { id: number; name: string; level?: number | { id: number }; level_name?: string } | number;
   subject_name: string;
   order_index: number;
   is_published: boolean;
@@ -498,6 +498,7 @@ export type CUnit = {
   classrooms?: number[];
   classrooms_detail?: { id: number; name: string }[];
   // Fourni par le détail seulement, pas par la liste.
+  created_by?: { id: number } | null;
   created_by_username?: string | null;
   central_question?: string | null;
   main_goal_description?: string | null;

@@ -1,6 +1,6 @@
 // MainRouter.tsx
 import { lazy, Suspense } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import SpinnerLoader from "../ui/SpinnerLoader";
 import AuthRouter from "./AuthRouter";
 import ErrorPage from "../Pages/ErrorPage";
@@ -53,8 +53,6 @@ const FatinAdminClasses = lazy(() => import("../Pages/Admin/Classes/FatinAdminCl
 const FatinClassDashboard = lazy(() => import("../Pages/Teacher/FatinClassDashboard"));
 const FatinTeacherAlerts = lazy(() => import("../Pages/Teacher/FatinTeacherAlerts"));
 const FatinReportsPage = lazy(() => import("../Pages/Admin/Analytics/FatinReportsPage"));
-const FatinStudentPath = lazy(() => import("../Pages/Student/FatinStudentPath"));
-const FatinSkillMap = lazy(() => import("../Pages/Student/FatinSkillMap"));
 const FatinLearnSession = lazy(() => import("../Pages/Student/FatinLearnSession"));
 // Le rôle est lu au rendu (et non au chargement du module) pour qu'un
 // changement de compte sans rechargement affiche les bons écrans.
@@ -62,6 +60,12 @@ type RoleViews = Partial<Record<"admin" | "regional_admin" | "teacher" | "studen
 function ByRole(views: RoleViews) {
   const role = AuthService.getRole() as keyof Omit<RoleViews, "fallback"> | null;
   return <>{(role && views[role]) ?? views.fallback}</>;
+}
+
+/** Ancienne page « مساري » : le parcours est maintenant l'accueil de l'élève (garde ?subject=). */
+function StudentPathRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/${search}`} replace />;
 }
 
 const MainRouter: RouteType[] = [
@@ -166,7 +170,7 @@ const MainRouter: RouteType[] = [
     element: (
       <Suspense fallback={<SpinnerLoader />}>
         {/* <MartieresView /> */}
-        <ByRole student={<FatinStudentPath />} teacher={<Navigate to="/content" replace />} fallback={<MartieresView />} />
+        <ByRole student={<StudentPathRedirect />} teacher={<Navigate to="/content" replace />} fallback={<MartieresView />} />
       </Suspense>
     ),
 
@@ -384,12 +388,9 @@ const MainRouter: RouteType[] = [
     allowedRoles: ["admin", "teacher", "student", "regional_admin"],
   },
   {
+    // Ancienne carte d'une unité : remplacée par le parcours de l'accueil.
     path: "/units/:unitId",
-    element: (
-      <Suspense fallback={<SpinnerLoader />}>
-        <FatinSkillMap />
-      </Suspense>
-    ),
+    element: <Navigate to="/" replace />,
     layout: "private",
     allowedRoles: ["student"],
   },

@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { message } from "antd";
 import api from "../../Auth-service/axios";
+import AuthService from "../../Auth-service/AuthService";
 import { API_ENDPOINTS } from "../../api/endpoints";
 import { unwrapList } from "../../api/unwrapList";
 import { apiErrorText } from "./apiErrorText";
@@ -287,6 +288,39 @@ export function useContentUnit(unitId?: number | null) {
       (await api.get(API_ENDPOINTS.content.unitDetail(unitId!))).data,
     enabled: !!unitId,
   });
+}
+
+/** Un enseignant ne gère que les unités qu'il a créées ; l'administrateur, toutes. */
+export const isMyContent = (ownerId: number | null | undefined) =>
+  AuthService.getRole() !== "teacher" ||
+  (ownerId != null && String(ownerId) === AuthService.getUserId());
+
+/**
+ * Unités de l'utilisateur (voir isMyContent). La liste du Backend n'indique pas
+ * le créateur : il est lu dans le détail de chaque unité, une seule fois car il
+ * ne change jamais (clé hors de CONTENT_KEY, donc non rechargée à chaque sauvegarde).
+ */
+export function useMyContentUnits() {
+  const units = useContentUnits();
+  const isTeacher = AuthService.getRole() === "teacher";
+  const owners = useQueries({
+    queries: (isTeacher ? units.data ?? [] : []).map(({ id }) => ({
+      queryKey: ["fatin-unit-owner", id],
+      staleTime: Infinity,
+      gcTime: Infinity,
+      queryFn: async (): Promise<number | null> =>
+        ((await api.get(API_ENDPOINTS.content.unitDetail(id))).data as CUnit)
+          .created_by?.id ?? null,
+    })),
+  });
+  return {
+    data: isTeacher
+      ? units.data?.filter((_unit, i) => isMyContent(owners[i]?.data))
+      : units.data,
+    isLoading: units.isLoading || owners.some((owner) => owner.isLoading),
+    // Un créateur inconnu masquerait une unité sans le dire : c'est une erreur.
+    isError: units.isError || owners.some((owner) => owner.isError),
+  };
 }
 
 export function useContentLessons(unitId?: number | null) {

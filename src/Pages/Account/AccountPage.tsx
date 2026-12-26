@@ -24,19 +24,30 @@ export default function AccountPage() {
 
   return (
     <div className="mx-auto grid max-w-5xl gap-4 px-4 pb-8 pt-1 lg:grid-cols-[1fr_340px] lg:px-7" dir="rtl">
-      <section className="fatin-panel flex items-center gap-4 lg:col-span-2">
+      <section className="fatin-panel flex flex-wrap items-center gap-4 lg:col-span-2">
         <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-[#1B7F5C] text-2xl font-extrabold text-white">
           {image ? <img src={image} alt="" className="h-full w-full object-cover" /> : name.slice(0, 1)}
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h2 className="truncate text-xl font-extrabold text-[#12302B]">{name}</h2>
           <p className="truncate text-sm text-[#4C6A63]">
             {ROLE_LABEL[me?.role ?? ""] ?? me?.role}
             {me?.school ? ` · ${me.school}` : ""}
             {me?.role === "student" && me?.grade ? ` · السنة ${me.grade}` : ""}
           </p>
-          <p className="truncate text-xs text-[#8CA39C]" dir="ltr">{me?.email}</p>
+          <p className="truncate text-right text-xs text-[#4C6A63]" dir="ltr">{me?.email}</p>
         </div>
+        {/* En haut : sur téléphone, le bas de page est loin sous les formulaires. */}
+        <button
+          type="button"
+          onClick={() => {
+            logout();
+            window.location.href = "/login";
+          }}
+          className="min-h-11 w-full rounded-2xl border border-[#C4564A] bg-white px-6 font-extrabold text-[#B0463B] hover:bg-[#FCF1EF] sm:w-auto"
+        >
+          تسجيل الخروج
+        </button>
       </section>
 
       <div>
@@ -45,16 +56,6 @@ export default function AccountPage() {
 
       <div className="space-y-4">
         <PasswordCard />
-        <button
-          type="button"
-          onClick={() => {
-            logout();
-            window.location.href = "/login";
-          }}
-          className="w-full rounded-2xl border border-[#C4564A] bg-white py-3 font-extrabold text-[#C4564A]"
-        >
-          تسجيل الخروج
-        </button>
       </div>
     </div>
   );

@@ -3,10 +3,10 @@ import { message } from "antd";
 import api from "../../../Auth-service/axios";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import { apiErrorText } from "../../../Services/Fatin/apiErrorText";
-import { useContentUnits } from "../../../Services/Fatin/useTeacherContent";
+import { useContentUnits, useMyContentUnits } from "../../../Services/Fatin/useTeacherContent";
 import type { CUnit } from "../../../Services/Fatin/types";
 import { useFatinChrome } from "../../../ui/FatinChrome";
-import { Loading } from "../../Student/fatinStudentUi";
+import { EmptyNote, Loading } from "../../Student/fatinStudentUi";
 import AudiencePicker from "./AudiencePicker";
 import LevelSubjectFields from "./LevelSubjectFields";
 import { useLevelSubject } from "./useLevelSubject";
@@ -107,7 +107,9 @@ const SkillNamesContext = createContext<Map<string, string>>(new Map());
  * hiérarchique que la création manuelle.
  */
 export default function ImportUnitPage({ onClose, onDone }: Props) {
-  const { data: existingUnits = [], isLoading: loadingUnits } = useContentUnits();
+  // Toutes les unités pour les codes (uniques), les siennes seulement pour y ajouter des leçons.
+  const { data: existingUnits = [] } = useContentUnits();
+  const { data: myUnits = [], isLoading: loadingUnits, isError: unitsFailed } = useMyContentUnits();
   const fileInput = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<ImportDraft | null>(null);
   const [subject, setSubject] = useState("");
@@ -217,7 +219,7 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
   useFatinChrome({ subtitle: "استيراد وحدة من مجلد" });
 
   const matchUnit = (title: string, subjectId: number) =>
-    existingUnits.find((item) => subjectIdOf(item) === subjectId && item.title.trim() === title.trim()) ?? null;
+    myUnits.find((item) => subjectIdOf(item) === subjectId && item.title.trim() === title.trim()) ?? null;
 
   // Toutes les leçons existantes des unités candidates, chargées dès que
   // la matière est choisie — sert à détecter doublons unité/leçon.
@@ -384,6 +386,8 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
   };
 
   if (loadingUnits) return <Loading />;
+  // Sans la liste, une unité existante serait importée en double.
+  if (unitsFailed && !draft) return <EmptyNote>تعذر تحميل وحداتك. حدّث الصفحة ثم أعد المحاولة.</EmptyNote>;
 
   if (!draft) {
     return (
@@ -436,7 +440,7 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <LevelSubjectFields state={level} subject={subject} onSubject={onSubjectChange} disabled={saving} />
-          <AudiencePicker state={audience} hasSubject={!!subject} levelName={level.levelName} />
+          {!level.needsClass && <AudiencePicker state={audience} hasSubject={!!subject} levelName={level.levelName} />}
         </div>
         <p className="mt-2 text-xs text-[#4C6A63]">الأقسام تنطبق على الوحدات الجديدة فقط. الوحدات الموجودة تبقى لأقسامها الحالية.</p>
       </div>
@@ -499,7 +503,7 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E7F2ED] bg-white/95 px-3 py-3 backdrop-blur sm:px-4 md:px-7">
         <div className="mx-auto flex max-w-screen-xl flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
           <span className="text-center text-xs text-[#C4564A] sm:text-start sm:text-sm">
-            {!subject ? "اختر المستوى والمادة أولًا." : totalChecked === 0 ? "لم تُحدَّد أي دروس للحفظ." : !audience.ready ? "حدّد لمن تظهر الوحدات." : ""}
+            {level.needsClass ? "أنشئ قسمًا أولًا." : !subject ? "اختر المستوى والمادة أولًا." : totalChecked === 0 ? "لم تُحدَّد أي دروس للحفظ." : !audience.ready ? "حدّد لمن تظهر الوحدات." : ""}
           </span>
           <button
             type="button"

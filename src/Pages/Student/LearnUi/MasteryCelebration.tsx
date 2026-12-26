@@ -48,7 +48,7 @@ export function MasteryCelebration({
           ) : (
             <div className="text-sm text-muted">أكملت كل المهارات المتاحة حاليًا</div>
           )}
-          <SecondaryButton onClick={onBackToMap}>العودة إلى الخريطة</SecondaryButton>
+          <SecondaryButton onClick={onBackToMap}>العودة إلى مساري</SecondaryButton>
         </div>
       </motion.div>
     </div>

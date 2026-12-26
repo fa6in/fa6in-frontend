@@ -10,6 +10,7 @@ export const API_ENDPOINTS = {
     users: "api/auth/users/",
     profile: "api/auth/profile/",
     me: "api/auth/me/",
+    teacherProfileDetail: (id: number | string) => `api/auth/teacher-profiles/${id}/`,
     refreshToken: "api/token/refresh/",
     forgotPassword: "api/auth/forgot-password/",
     resetPassword: "api/auth/reset-password/",

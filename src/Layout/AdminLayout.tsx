@@ -141,7 +141,8 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         </header>
 
         {/* ===== Content ===== */}
-        <Content className="flex-1 overflow-auto px-0 py-0">
+        {/* Élève : pas de conteneur de défilement, sinon `sticky` ne marche pas dans ses pages. */}
+        <Content className={`flex-1 px-0 py-0 ${AuthService.getRole() === "student" ? "" : "overflow-auto"}`}>
           <motion.div
             key={contentKey}
             initial={{ opacity: 0, y: 20 }}

@@ -36,6 +36,8 @@ export function useLevelSubject(subject: string, { editing = false, savedLevel }
 
   return {
     levels,
+    /** Nouvelle unité d'un enseignant sans classe active : aucun niveau à proposer. */
+    needsClass: isTeacher && !editing && myClasses?.length === 0,
     levelId,
     levelName: levels.find((item) => item.id === levelId)?.name,
     subjects: subjects.filter((item) => levelId !== undefined && getMatiereLevelId(item.level) === levelId),

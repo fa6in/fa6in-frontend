@@ -76,6 +76,18 @@ export function useMyLevelIds() {
   });
 }
 
+/**
+ * Le Backend refuse une classe d'un niveau absent du profil de l'enseignant :
+ * on l'y ajoute d'abord (profil relu, pour ne perdre aucun niveau).
+ */
+async function ensureMyLevel(level: number) {
+  const profile = (await api.get(API_ENDPOINTS.auth.me)).data.teacher_profile;
+  const levels: number[] = profile?.levels ?? [];
+  // Profil sans niveau : tout est accepté, le Backend ajoute le niveau lui-même.
+  if (!levels.length || levels.includes(level)) return;
+  await api.patch(API_ENDPOINTS.auth.teacherProfileDetail(profile.id), { levels: [...levels, level] });
+}
+
 const classroomUnits = async (classroomId: number) =>
   unwrapList<CUnit>(
     (
@@ -120,8 +132,10 @@ export function useClassroomChange() {
     mutationFn: async (
       change: ClassroomChange & { success: string },
     ): Promise<TeacherClassroom | undefined> => {
-      if (change.action === "create")
+      if (change.action === "create") {
+        await ensureMyLevel(change.data.level);
         return (await api.post(API_ENDPOINTS.classrooms.list, change.data)).data;
+      }
       const url = API_ENDPOINTS.classrooms.detail(change.id);
       if (change.action === "update")
         return (await api.patch(url, change.data)).data;
@@ -130,13 +144,17 @@ export function useClassroomChange() {
         throw new Error(EXPOSED);
       await api.delete(url);
     },
-    onSuccess: (_data, variables) => message.success(variables.success),
-    onError: (error) =>
+    // Accolades voulues : renvoyer le message ferait attendre sa disparition (3 s).
+    onSuccess: (_data, variables) => {
+      message.success(variables.success);
+    },
+    onError: (error) => {
       message.error(
         error.message === EXPOSED
           ? "لم يُحذف القسم: توجد وحدة منشورة مخصصة له وحده."
           : apiErrorText(error),
-      ),
+      );
+    },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: TEACHER_CLASSES_KEY });
       queryClient.invalidateQueries({ queryKey: CONTENT_KEY });

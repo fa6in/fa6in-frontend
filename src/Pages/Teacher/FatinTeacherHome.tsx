@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useTeacherOverview, useTeacherStudents, useUnitsPerformance } from "../../Services/Fatin/useTeacherContent";
+import { useMyContentUnits, useTeacherOverview, useTeacherStudents, useUnitsPerformance } from "../../Services/Fatin/useTeacherContent";
 import { useFatinChrome } from "../../ui/FatinChrome";
 import { Initial, MasteryBar, Stat, asPercent, attentionText, masteryColor, personName } from "../../ui/fatinDashboardUi";
 import { Loading } from "../Student/fatinStudentUi";
@@ -14,15 +14,19 @@ export default function FatinTeacherHome() {
   const overview = useTeacherOverview();
   const students = useTeacherStudents();
   const units = useUnitsPerformance();
+  const myUnits = useMyContentUnits();
 
-  if (overview.isLoading || students.isLoading || units.isLoading) return <Loading />;
+  if (overview.isLoading || students.isLoading || units.isLoading || myUnits.isLoading) return <Loading />;
 
   const o = overview.data;
   const mastery = asPercent(o?.average_mastery);
   const followUp = (students.data ?? [])
     .filter((row) => row.needs_attention)
     .sort((a, b) => asPercent(a.average_mastery) - asPercent(b.average_mastery));
-  const unitRows = [...(units.data ?? [])].sort((a, b) => asPercent(a.average_mastery) - asPercent(b.average_mastery));
+  // Le Backend renvoie les unités de tous les enseignants.
+  const myIds = new Set(myUnits.data?.map((unit) => unit.id));
+  const unitsFailed = units.isError || myUnits.isError;
+  const unitRows = (units.data ?? []).filter((unit) => myIds.has(unit.unit_id)).sort((a, b) => asPercent(a.average_mastery) - asPercent(b.average_mastery));
 
   return (
     <div className="px-3 pb-8 sm:px-4 md:px-7">
@@ -64,10 +68,15 @@ export default function FatinTeacherHome() {
                     <td className="py-3">{unit.attempts_count}</td>
                   </tr>
                 ))}
-                {unitRows.length === 0 && (
+                {unitsFailed && (
+                  <tr>
+                    <td colSpan={4} className="py-6 text-center text-[#B3392F]">تعذر تحميل كل وحداتك.</td>
+                  </tr>
+                )}
+                {!unitsFailed && unitRows.length === 0 && (
                   <tr>
                     <td colSpan={4} className="py-6 text-center text-[#4C6A63]">
-                      لا توجد وحدات منشورة بعد.{" "}
+                      لا توجد وحدات بعد.{" "}
                       <button type="button" onClick={openUnit} className="font-bold text-[#0F5C47]">أنشئ وحدتك الأولى</button>
                     </td>
                   </tr>

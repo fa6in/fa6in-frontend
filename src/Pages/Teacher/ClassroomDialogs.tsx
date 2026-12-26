@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Select } from "antd";
 import { Link } from "react-router-dom";
 import AuthService from "../../Auth-service/AuthService";
 import { useGetLevels } from "../../Services/Curriculum/Levels/useGetLevels";
@@ -27,8 +28,9 @@ export function ClassroomFormDialog({ classroom, onClose }: { classroom?: Teache
     school: classroom ? classroom.school : AuthService.getSchool() ?? "",
   });
 
+  // Création : tous les niveaux (le niveau choisi rejoint le profil). Modification : les siens.
   const allowed = (levels.data ?? []).filter(
-    (item) => !myLevels.data?.length || myLevels.data.includes(item.id!) || item.id === classroom?.level,
+    (item) => !classroom || !myLevels.data?.length || myLevels.data.includes(item.id!) || item.id === classroom.level,
   );
   const level = form.level || (allowed.length === 1 ? String(allowed[0].id) : "");
   // Élèves : refusé par le Backend. Unités : elles passeraient à des élèves d'un autre niveau.
@@ -40,7 +42,7 @@ export function ClassroomFormDialog({ classroom, onClose }: { classroom?: Teache
         ? "لا يمكن تغيير المستوى لأن للقسم وحدات مخصصة له."
         : null;
   const levelDisabled = !!levelLock || (!!classroom && !units.data);
-  const failed = levels.isError || myLevels.isError;
+  const failed = levels.isError || (!!classroom && myLevels.isError);
 
   const submit = () => {
     const name = form.name.trim();
@@ -74,13 +76,20 @@ export function ClassroomFormDialog({ classroom, onClose }: { classroom?: Teache
         <Field label="اسم القسم">
           <input className="fatin-field" autoFocus maxLength={100} value={form.name} placeholder="مثال: 1أ" onChange={(event) => setForm({ ...form, name: event.target.value })} />
         </Field>
-        <Field label="المستوى">
-          <select className="fatin-field" value={level} disabled={levelDisabled} onChange={(event) => setForm({ ...form, level: event.target.value })}>
-            <option value="" disabled>اختر المستوى</option>
-            {allowed.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select>
+        <Field label="المستوى" group>
+          {/* Pas de <select> natif : sa liste, longue, sortait de l'écran. */}
+          <Select
+            aria-label="المستوى"
+            className="h-11 w-full"
+            placeholder="اختر المستوى"
+            virtual={false}
+            loading={levels.isLoading}
+            disabled={levelDisabled}
+            value={level || undefined}
+            onChange={(value: string) => setForm({ ...form, level: value })}
+            options={allowed.map((item) => ({ value: String(item.id), label: item.name }))}
+          />
           {levelLock && <p className="mt-1 text-xs text-[#4C6A63]">{levelLock}</p>}
-          {!classroom && !!myLevels.data?.length && <p className="mt-1 text-xs text-[#4C6A63]">تظهر المستويات التي تدرّسها فقط.</p>}
           {failed && <p role="alert" className="mt-1 text-xs text-[#B3392F]">تعذر تحميل المستويات.</p>}
         </Field>
         <Field label="المدرسة" className="sm:col-span-2">

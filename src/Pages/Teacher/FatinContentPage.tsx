@@ -4,13 +4,15 @@ import { FiRepeat, FiUploadCloud } from "react-icons/fi";
 import { API_ENDPOINTS } from "../../api/endpoints";
 import {
   byOrder,
+  isMyContent,
   useContentLessons,
   useContentSave,
   useContentUnit,
   useContentUnits,
+  useMyContentUnits,
 } from "../../Services/Fatin/useTeacherContent";
 import { useTeacherClassrooms } from "../../Services/Fatin/useTeacherClasses";
-import { getMatiereLevelId } from "../../Services/Admin/Matieres/typeMatiere";
+import { getMatiereLevelId, getMatiereLevelName } from "../../Services/Admin/Matieres/typeMatiere";
 import type { CUnit } from "../../Services/Fatin/types";
 import FatinModal from "../../ui/FatinModal";
 import { useFatinChrome, useFatinQuery } from "../../ui/FatinChrome";
@@ -37,6 +39,10 @@ const FILTERS: { id: Filter; label: string }[] = [
 ];
 
 const subjectIdOf = (unit: CUnit) => (typeof unit.subject === "number" ? unit.subject : unit.subject.id);
+
+/** « الرياضيات · السنة الأولى » : une même matière existe dans plusieurs niveaux. */
+const subjectLabel = ({ subject, subject_name }: CUnit) =>
+  typeof subject === "number" ? subject_name : `${subject_name} · ${getMatiereLevelName(subject.level, subject.level_name)}`;
 
 const levelOf = (unit: CUnit) => (typeof unit.subject === "number" ? undefined : getMatiereLevelId(unit.subject.level));
 
@@ -82,13 +88,14 @@ export default function FatinContentPage() {
 // ==================== T2 : mes unités ====================
 
 function UnitList({ onOpen, onImport }: { onOpen: (unit: CUnit | null, step: number) => void; onImport: () => void }) {
-  const { data: units = [], isLoading, isError } = useContentUnits();
+  const { data: myUnits, isLoading, isError } = useMyContentUnits();
+  const units = useMemo(() => myUnits ?? [], [myUnits]);
   const save = useContentSave();
   const query = useFatinQuery();
   const [filter, setFilter] = useState<Filter>("all");
   // ?subject= : lien « عرض محتوى المادة » de l'écran المنهج.
   const [params] = useSearchParams();
-  const [subject, setSubject] = useState<number | "all">(Number(params.get("subject")) || "all");
+  const [pickedSubject, setSubject] = useState<number | "all">(Number(params.get("subject")) || "all");
   const { data: classrooms = [] } = useTeacherClassrooms();
   const [classroomId, setClassroomId] = useState<number | "all">("all");
   const [publishTarget, setPublishTarget] = useState<CUnit | null>(null);
@@ -108,9 +115,11 @@ function UnitList({ onOpen, onImport }: { onOpen: (unit: CUnit | null, step: num
 
   const subjects = useMemo(() => {
     const map = new Map<number, string>();
-    units.forEach((unit) => map.set(subjectIdOf(unit), unit.subject_name));
-    return [...map.entries()];
+    units.forEach((unit) => map.set(subjectIdOf(unit), subjectLabel(unit)));
+    return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1], "ar"));
   }, [units]);
+  // Matière sans unité (lien, dernière unité supprimée) : absente de la liste, donc ignorée.
+  const subject = subjects.some(([id]) => id === pickedSubject) ? pickedSubject : "all";
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -130,7 +139,7 @@ function UnitList({ onOpen, onImport }: { onOpen: (unit: CUnit | null, step: num
     <div className="px-3 pb-8 sm:px-4 md:px-7" dir="rtl">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
-          {subjects.length > 1 && (
+          {subjects.length > 0 && (
             <select
               className="fatin-field !h-9 !w-auto !rounded-full !bg-white text-sm"
               value={subject}
@@ -328,10 +337,14 @@ function Editor({ unitId, lessonId, step, go }: EditorProps) {
   const reachable = (index: number) => index === 0 || (index === 1 ? !!unitId : !!unitId && !!lessonId);
 
   const toList = () => go(null);
+  // Lien direct vers l'unité d'un autre enseignant.
+  const foreign = !!unit && !isMyContent(unit.created_by?.id);
   const toStep = (index: number) => go({ unit: unitId, lesson: lessonId, step: index });
 
   let body;
-  if (current === 0) {
+  if (foreign) {
+    body = <EmptyNote>هذه الوحدة ليست من محتواك.</EmptyNote>;
+  } else if (current === 0) {
     body = <StepUnit unitId={unitId} units={units} onCancel={toList} onSaved={(id) => go({ unit: id, lesson: lessonId, step: 1 })} />;
   } else if (current === 1) {
     body = (
@@ -377,12 +390,12 @@ function Editor({ unitId, lessonId, step, go }: EditorProps) {
               الدرس: <b className="text-[#12302B]" dir="ltr">{lesson.code}</b> · {lesson.title}
             </span>
           )}
-          <PublishUnitBar unitId={unitId} />
+          {!foreign && <PublishUnitBar unitId={unitId} />}
         </div>
       </div>
 
       <div className="rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(0,0,0,0.06)] sm:p-5">
-        <StepBar current={current} reachable={reachable} onStep={toStep} />
+        {!foreign && <StepBar current={current} reachable={reachable} onStep={toStep} />}
         {body}
       </div>
     </div>

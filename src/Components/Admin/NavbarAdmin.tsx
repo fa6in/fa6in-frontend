@@ -40,7 +40,6 @@ const NavbarAdmin: React.FC<NavbarProps> = () => {
     if (path.startsWith("/content")) return dataProfile?.role === "teacher" ? "محتواي" : "المحتوى";
     if (path.includes("matieres")) {
       if (dataProfile?.role === "teacher") return "محتواي";
-      if (dataProfile?.role === "student") return "مساري";
       return t("navbar.titles.subjects");
     }
     if (path.includes("chapitres")) return t("navbar.titles.exams");
@@ -48,7 +47,6 @@ const NavbarAdmin: React.FC<NavbarProps> = () => {
     if (path.includes("assignments")) return t("navbar.titles.assignments");
     if (path.includes("account")) return "حسابي";
     if (path.includes("progress")) return "تقدمي";
-    if (path.startsWith("/units/")) return "خريطة المهارات";
     if (path.startsWith("/learn/")) return "جلسة تعلّم";
     if (path === "/") {
       if (dataProfile?.role === "teacher") return "لوحتي";
