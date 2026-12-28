@@ -37,7 +37,7 @@ const ForgetPassword = () => {
             { type: "email", message: t("forgotPassword.email_invalid") },
           ]}
         >
-          <Input placeholder="ahmed@example.com" autoComplete="email" />
+          <Input placeholder="" autoComplete="email" />
         </Form.Item>
         <Button htmlType="submit" loading={isPending} block className="fatin-btn">
           إرسال الرمز

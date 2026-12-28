@@ -11,12 +11,30 @@ export type LoginParams = {
     password: string;
 };
 
+// Demande au navigateur d'enregistrer le compte (Chrome/Edge, HTTPS ou localhost).
+// Ne doit jamais bloquer ni faire échouer la connexion.
+async function saveCredentials({ username, password }: LoginParams) {
+    const PasswordCredentialCtor = (window as any).PasswordCredential;
+    if (!PasswordCredentialCtor || !navigator.credentials) return;
+
+    try {
+        const credential = new PasswordCredentialCtor({ id: username, name: username, password });
+        await Promise.race([
+            navigator.credentials.store(credential),
+            new Promise((resolve) => setTimeout(resolve, 1000)),
+        ]);
+    } catch {
+        // Enregistrement refusé ou indisponible : on continue.
+    }
+}
+
 async function login(params: LoginParams) {
     const res = await axios.post(`${BaseUrl}api/auth/login/`, params, {
         headers: { "Content-Type": "application/json" },
     });
 
     AuthService.setLoginData(res.data);
+    await saveCredentials(params);
 
     return res.data;
 }

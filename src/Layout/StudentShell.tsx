@@ -4,8 +4,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { useGetProfile } from "../Services/Profile/useGetProfile";
 
 const TABS = [
-  { to: "/", label: "الرئيسية", icon: "⌂" },
-  { to: "/matieres", label: "مساري", icon: "▤" },
+  { to: "/", label: "مساري", icon: "⌂" },
   { to: "/progress", label: "تقدمي", icon: "◍" },
   { to: "/account", label: "حسابي", icon: "☺" },
 ];
@@ -31,7 +30,7 @@ export default function StudentShell({ children }: { children: ReactNode }) {
             <h1 className="mt-1 text-[26px] font-extrabold sm:text-[28px]">{head.title}</h1>
           </header>
         )}
-        <div className={`min-h-0 flex-1 ${framed ? "-mt-4" : ""}`}>{children}</div>
+        <div className={`flex-[1_0_auto] ${framed ? "-mt-4" : ""}`}>{children}</div>
         {/* Réserve l'espace occupé par la tabbar, rendue hors de ce flux via portal
             (voir plus bas) pour échapper au scroll interne de .student-frame et au
             `motion.main` à transform de AdminLayout, qui cassent `position: sticky`

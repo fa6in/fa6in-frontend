@@ -28,7 +28,7 @@ const LoginPage = () => {
             label="اسم المستخدم أو البريد"
             rules={[{ required: true, message: t("login.enter_username") }]}
           >
-            <Input placeholder="ahmed@example.com" autoComplete="username" />
+            <Input placeholder="" name="username" autoComplete="username" />
           </Form.Item>
 
           <Form.Item
@@ -36,7 +36,7 @@ const LoginPage = () => {
             label="كلمة المرور"
             rules={[{ required: true, message: t("login.enter_password") }]}
           >
-            <Input.Password placeholder="••••••••" autoComplete="current-password" />
+            <Input.Password placeholder="••••••••" name="password" autoComplete="current-password" />
           </Form.Item>
 
           <div className="mb-4 text-start">

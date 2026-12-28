@@ -6,6 +6,7 @@ import { API_ENDPOINTS } from "../../../api/endpoints";
 import { CONTENT_KEY, useContentLessons, useContentUnit } from "../../../Services/Fatin/useTeacherContent";
 import { apiErrorText } from "../../../Services/Fatin/apiErrorText";
 import type { PublicationCheck } from "../../../Services/Fatin/types";
+import { usePublishGuard } from "./useAudience";
 import FatinModal from "../../../ui/FatinModal";
 
 type Props = { unitId: number | null; onDone?: () => void };
@@ -20,6 +21,7 @@ export default function PublishUnitBar({ unitId, onDone }: Props) {
   const [confirm, setConfirm] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const queryClient = useQueryClient();
+  const blocked = usePublishGuard()(unit);
 
   const unpublishedLessons = lessons.filter((item) => !item.is_published);
   if (!unitId || unpublishedLessons.length === 0) return null;
@@ -80,9 +82,10 @@ export default function PublishUnitBar({ unitId, onDone }: Props) {
         okText="نشر الكل"
         loading={publishing}
         onOk={publishAll}
+        disableOk={!!blocked}
       >
         <p className="text-sm leading-relaxed text-[#4C6A63]">
-          {`سيُنشر كل درس جاهز من بين ${unpublishedLessons.length} درسًا غير منشور، ثم تُنشر الوحدة. الدروس غير الجاهزة (ناقصة البنود) لن تُنشر وستظهر لك بعد المحاولة.`}
+          {blocked ?? `سيُنشر كل درس جاهز من بين ${unpublishedLessons.length} درسًا غير منشور، ثم تُنشر الوحدة. الدروس غير الجاهزة (ناقصة البنود) لن تُنشر وستظهر لك بعد المحاولة.`}
         </p>
       </FatinModal>
     </>

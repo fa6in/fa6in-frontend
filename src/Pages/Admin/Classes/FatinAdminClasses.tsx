@@ -1,26 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
-import { Select } from "antd";
 import type { TeacherClassroom } from "../../../Services/Fatin/types";
-import { useAdminClassrooms, useClassroomSave, useUsersByRole, type ClassroomBody } from "../../../Services/Fatin/useClassroomAdmin";
-import { useGetLevels } from "../../../Services/Curriculum/Levels/useGetLevels";
-import { useGetWilaya } from "../../../Services/Admin/Student/useGetWilaya";
-import { apiErrorText } from "../../../Services/Fatin/apiErrorText";
+import { useAdminClassrooms, useClassroomSave, useUsersByRole } from "../../../Services/Fatin/useClassroomAdmin";
 import FatinModal from "../../../ui/FatinModal";
 import { useFatinChrome, useFatinQuery } from "../../../ui/FatinChrome";
 import { personName } from "../../../ui/fatinDashboardUi";
 import { Loading } from "../../Student/fatinStudentUi";
-import { Field, Pill } from "../../Teacher/Content/contentUi";
-
-type Form = {
-  name: string;
-  level: number | null;
-  school: string;
-  wilaya: number | null;
-  teachers: number[];
-  students: number[];
-};
-
-const EMPTY_FORM: Form = { name: "", level: null, school: "", wilaya: null, teachers: [], students: [] };
+import { Pill } from "../../Teacher/Content/contentUi";
+import ClassroomEditor from "./ClassroomEditor";
 
 type StatusTab = "active" | "inactive" | "all";
 
@@ -30,22 +16,13 @@ export default function FatinAdminClasses() {
   const query = useFatinQuery();
   const [tab, setTab] = useState<StatusTab>("active");
   const { data: classrooms = [], isLoading, isError } = useAdminClassrooms();
-  const { data: levels = [] } = useGetLevels();
-  const { data: wilayas = [] } = useGetWilaya();
   const teachers = useUsersByRole("teacher");
-  const students = useUsersByRole("student");
   const save = useClassroomSave();
 
   const [editor, setEditor] = useState<TeacherClassroom | "new" | null>(null);
-  const [form, setForm] = useState<Form>(EMPTY_FORM);
-  const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirm, setConfirm] = useState<{ classroom: TeacherClassroom; mode: "delete" | "toggle" } | null>(null);
 
-  const openNew = useCallback(() => {
-    setForm(EMPTY_FORM);
-    setErrors({});
-    setEditor("new");
-  }, []);
+  const openNew = useCallback(() => setEditor("new"), []);
   const activeCount = classrooms.filter((c) => c.is_active).length;
   useFatinChrome({ subtitle: `${activeCount} قسمًا نشطًا`, actionLabel: "+ قسم جديد", onAction: openNew });
 
@@ -62,47 +39,6 @@ export default function FatinAdminClasses() {
       .sort((a, b) => a.name.localeCompare(b.name, "ar"));
   }, [classrooms, tab, query]);
 
-  const openEdit = (classroom: TeacherClassroom) => {
-    setForm({
-      name: classroom.name,
-      level: classroom.level,
-      school: classroom.school ?? "",
-      wilaya: classroom.wilaya,
-      teachers: classroom.teachers,
-      students: classroom.students,
-    });
-    setErrors({});
-    setEditor(classroom);
-  };
-
-  const set = <K extends keyof Form>(key: K, value: Form[K]) => {
-    setErrors((current) => ({ ...current, [key]: "", form: "" }));
-    setForm((current) => ({ ...current, [key]: value }));
-  };
-
-  const submit = () => {
-    const next: Record<string, string> = {};
-    if (!form.name.trim()) next.name = "مطلوب";
-    if (!form.level) next.level = "اختر المستوى";
-    setErrors(next);
-    if (Object.keys(next).length || !form.level) return;
-
-    const body: ClassroomBody = {
-      name: form.name.trim(),
-      level: form.level,
-      school: form.school.trim(),
-      wilaya: form.wilaya,
-      teachers: form.teachers,
-      students: form.students,
-    };
-    const onError = (error: unknown) => setErrors({ form: apiErrorText(error) });
-    if (editor === "new") {
-      save.mutate({ method: "post", data: body, success: "تم إنشاء القسم" }, { onSuccess: () => setEditor(null), onError });
-    } else if (editor) {
-      save.mutate({ method: "patch", id: editor.id, data: body, success: "تم حفظ التعديل" }, { onSuccess: () => setEditor(null), onError });
-    }
-  };
-
   const runConfirm = () => {
     if (!confirm) return;
     const { classroom, mode } = confirm;
@@ -118,9 +54,6 @@ export default function FatinAdminClasses() {
       { onSuccess: () => setConfirm(null) },
     );
   };
-
-  const userOptions = (users: typeof teachers.data) =>
-    (users ?? []).map((u) => ({ value: u.id, label: `${personName(u)} · ${u.username}` }));
 
   if (isLoading) return <Loading />;
 
@@ -139,7 +72,7 @@ export default function FatinAdminClasses() {
               <th className="px-4 py-3 text-start">القسم</th>
               <th className="px-4 py-3 text-start">المستوى</th>
               <th className="px-4 py-3 text-start">الولاية</th>
-              <th className="px-4 py-3 text-start">المعلمون</th>
+              <th className="px-4 py-3 text-start">المعلم</th>
               <th className="px-4 py-3 text-start">التلاميذ</th>
               <th className="px-4 py-3 text-start">الحالة</th>
               <th className="px-4 py-3 text-start">إجراءات</th>
@@ -180,7 +113,7 @@ export default function FatinAdminClasses() {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-1 whitespace-nowrap">
-                    <button type="button" className="px-2" onClick={() => openEdit(classroom)} aria-label="تعديل" title="تعديل">✎</button>
+                    <button type="button" className="px-2" onClick={() => setEditor(classroom)} aria-label="تعديل" title="تعديل">✎</button>
                     <button
                       type="button"
                       className="rounded-full border border-[#DCE8E3] px-2 py-0.5 text-xs"
@@ -197,77 +130,13 @@ export default function FatinAdminClasses() {
         </table>
       </div>
 
-      <FatinModal
-        open={editor !== null}
-        wide
-        title={editor === "new" ? "قسم جديد" : "تعديل القسم"}
-        subtitle={editor && editor !== "new" ? editor.name : "المعلم المرتبط بالقسم يرى تلاميذه في «أقسامي»."}
-        onClose={() => setEditor(null)}
-        okText={editor === "new" ? "إنشاء القسم" : "حفظ التعديل"}
-        loading={save.isPending}
-        onOk={submit}
-      >
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="اسم القسم">
-            <input className="fatin-field" placeholder="مثال: 1أ" value={form.name} onChange={(event) => set("name", event.target.value)} />
-            <FieldError text={errors.name} />
-          </Field>
-          <Field label="المستوى">
-            <select
-              className="fatin-field"
-              value={form.level ?? ""}
-              onChange={(event) => set("level", event.target.value ? Number(event.target.value) : null)}
-            >
-              <option value="">اختر</option>
-              {[...levels]
-                .sort((a, b) => a.order_index - b.order_index)
-                .map((level) => <option key={level.id} value={level.id}>{level.name}</option>)}
-            </select>
-            <FieldError text={errors.level} />
-          </Field>
-          <Field label="المدرسة">
-            <input className="fatin-field" value={form.school} onChange={(event) => set("school", event.target.value)} />
-          </Field>
-          <Field label="الولاية">
-            <select
-              className="fatin-field"
-              value={form.wilaya ?? ""}
-              onChange={(event) => set("wilaya", event.target.value ? Number(event.target.value) : null)}
-            >
-              <option value="">—</option>
-              {wilayas.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-          </Field>
-          <Field label={`المعلمون (${form.teachers.length})`} className="sm:col-span-2">
-            <Select
-              mode="multiple"
-              size="large"
-              className="w-full"
-              placeholder="ابحث عن معلم واختره"
-              optionFilterProp="label"
-              loading={teachers.isLoading}
-              value={form.teachers}
-              onChange={(value: number[]) => set("teachers", value)}
-              options={userOptions(teachers.data)}
-            />
-          </Field>
-          <Field label={`التلاميذ (${form.students.length})`} className="sm:col-span-2">
-            <Select
-              mode="multiple"
-              size="large"
-              className="w-full"
-              placeholder="ابحث عن تلميذ واختره"
-              optionFilterProp="label"
-              loading={students.isLoading}
-              value={form.students}
-              onChange={(value: number[]) => set("students", value)}
-              options={userOptions(students.data)}
-              maxTagCount="responsive"
-            />
-          </Field>
-        </div>
-        {errors.form && <p className="mt-3 rounded-xl bg-[#FDECEA] px-3 py-2 text-sm text-[#B3392F]">{errors.form}</p>}
-      </FatinModal>
+      {editor !== null && (
+        <ClassroomEditor
+          classroom={editor === "new" ? null : editor}
+          classrooms={classrooms}
+          onClose={() => setEditor(null)}
+        />
+      )}
 
       <FatinModal
         open={confirm !== null}
@@ -288,8 +157,4 @@ export default function FatinAdminClasses() {
       </FatinModal>
     </div>
   );
-}
-
-function FieldError({ text }: { text?: string }) {
-  return text ? <span className="mt-1 block text-xs text-[#C4564A]">{text}</span> : null;
 }

@@ -29,7 +29,16 @@ export function nextCode(prefix: string, used: string[], width = 2) {
   return `${prefix}${String(next).padStart(width, "0")}`;
 }
 
-export function Field({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+/** `group` : plusieurs boutons ou champs sous le même titre (un <label> cliquerait le premier). */
+export function Field({ label, children, className, group }: { label: string; children: ReactNode; className?: string; group?: boolean }) {
+  if (group) {
+    return (
+      <div role="group" aria-label={label} className={`block text-sm text-[#4C6A63] ${className ?? ""}`}>
+        {label}
+        <div className="mt-1 text-[#12302B]">{children}</div>
+      </div>
+    );
+  }
   return (
     <label className={`block text-sm text-[#4C6A63] ${className ?? ""}`}>
       {label}
@@ -123,3 +132,8 @@ export function StepFooter({
     </div>
   );
 }
+
+export const UNPUBLISH_LESSON_TEXT =
+  "سيختفي الدرس من مسار التلاميذ ويعود مسودة. يبقى محتواه وتقدّم التلاميذ محفوظين، ويمكنك نشره من جديد.";
+export const UNPUBLISH_UNIT_TEXT =
+  "ستختفي الوحدة وكل دروسها من مسار التلاميذ وتعود مسودة. يبقى محتواها وتقدّم التلاميذ محفوظين، ويمكنك نشرها من جديد.";

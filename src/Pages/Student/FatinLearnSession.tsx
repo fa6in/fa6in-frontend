@@ -248,7 +248,9 @@ export default function FatinLearnSession() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const mapPath = session ? `/units/${session.breadcrumb.unit_id}` : "/matieres";
+  // Retour au parcours de la matière de cette skill.
+  const subjectId = session?.breadcrumb.subject_id ?? skillMap.data?.subject.id;
+  const mapPath = subjectId ? `/?subject=${subjectId}` : "/";
 
   const check = () => {
     if (!chunk || !answer.trim() || submit.isPending || answerFlash) return;
@@ -341,7 +343,7 @@ export default function FatinLearnSession() {
 
   const footerAction = !chunk ? (
     <SecondaryButton className="w-full" onClick={() => navigate(mapPath)}>
-      العودة إلى الخريطة
+      العودة إلى مساري
     </SecondaryButton>
   ) : reminder ? (
     <PrimaryButton className="w-full" onClick={() => setReminder(null)}>

@@ -31,14 +31,21 @@ export function Chip({ bg, fg, children }: { bg: string; fg: string; children: R
   );
 }
 
-/** Bandeau vert des écrans élève (fil d'Ariane + titre), comme dans le design. */
-export function StudentBanner({ kicker, title, children }: { kicker: string; title: string; children?: ReactNode }) {
+/** Étoile à huit branches (motif des semaines du parcours), avec coche si l'étape est acquise. */
+export function CheckStar({ checked, color, className }: { checked: boolean; color: string; className: string }) {
+  const squares = (
+    <>
+      <rect x="13" y="13" width="38" height="38" />
+      <rect x="13" y="13" width="38" height="38" transform="rotate(45 32 32)" />
+    </>
+  );
   return (
-    <header className="bg-[#0F5C47] px-5 pb-4 pt-6 text-white lg:mx-auto lg:max-w-2xl lg:rounded-2xl">
-      <p className="text-[13px] text-white/85">{kicker}</p>
-      <h1 className="mt-0.5 text-[22px] font-extrabold">{title}</h1>
-      {children}
-    </header>
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      {/* Contour puis remplissage : les deux carrés forment une seule étoile. */}
+      <g fill="none" stroke={color} strokeWidth="6" strokeLinejoin="round">{squares}</g>
+      <g fill={checked ? color : "#fff"}>{squares}</g>
+      {checked && <path d="M23 33l6.5 6.5L42 26" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />}
+    </svg>
   );
 }
 

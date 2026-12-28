@@ -1,13 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
 import { API_ENDPOINTS } from "../../../api/endpoints";
-import { useContentLesson, useContentLessons, useContentSave, useContentUnit } from "../../../Services/Fatin/useTeacherContent";
-import { Field, StepFooter, nextCode } from "./contentUi";
+import {
+  byOrder,
+  nextOrder,
+  useContentLesson,
+  useContentLessons,
+  useContentSave,
+  useContentUnit,
+} from "../../../Services/Fatin/useTeacherContent";
+import type { CLesson } from "../../../Services/Fatin/types";
+import FatinModal from "../../../ui/FatinModal";
+import { Field, StepFooter, UNPUBLISH_LESSON_TEXT, nextCode } from "./contentUi";
 import { bookExerciseLabel } from "./importDraft";
 
 type Props = {
   unitId: number;
   lessonId: number | null;
-  onPick: (lessonId: number) => void;
+  /** null = quitter la leçon choisie (nouvelle leçon, ou leçon supprimée). */
+  onPick: (lessonId: number | null) => void;
   onSelect: (lessonId: number) => void;
   onBack: () => void;
 };
@@ -16,8 +26,9 @@ type Props = {
 export default function StepLesson({ unitId, lessonId, onPick, onSelect, onBack }: Props) {
   const { data: unit } = useContentUnit(unitId);
   const { data: lessonsData } = useContentLessons(unitId);
-  const lessons = useMemo(() => lessonsData ?? [], [lessonsData]);
+  const lessons = useMemo(() => [...(lessonsData ?? [])].sort(byOrder), [lessonsData]);
   const save = useContentSave();
+  const [confirm, setConfirm] = useState<{ action: "delete" | "unpublish"; lesson: CLesson } | null>(null);
   const { data: currentDetail } = useContentLesson(lessonId);
   const current = currentDetail ?? lessons.find((lesson) => lesson.id === lessonId);
   const [form, setForm] = useState({
@@ -80,7 +91,7 @@ export default function StepLesson({ unitId, lessonId, onPick, onSelect, onBack 
         .filter(Boolean)
         .map((label) => (current?.book_exercises ?? []).find((item) => bookExerciseLabel(item) === label) ?? label),
       unit: unitId,
-      ...(current ? {} : { order_index: lessons.length + 1 }),
+      ...(current ? {} : { order_index: nextOrder(lessons) }),
     };
     save.mutate(
       current
@@ -90,30 +101,58 @@ export default function StepLesson({ unitId, lessonId, onPick, onSelect, onBack 
     );
   };
 
+  const runConfirm = () => {
+    if (!confirm) return;
+    const { action, lesson } = confirm;
+    const url = API_ENDPOINTS.content.lessonDetail(lesson.id);
+    save.mutate(
+      action === "delete"
+        ? { method: "delete", url, success: "تم حذف الدرس" }
+        : { method: "patch", url, data: { is_published: false }, success: "أُلغي نشر الدرس" },
+      {
+        onSuccess: () => {
+          setConfirm(null);
+          if (action === "delete" && lesson.id === lessonId) onPick(null);
+        },
+      },
+    );
+  };
+
   return (
     <div>
       {lessons.length > 0 && (
         <div className="mb-4">
           <p className="mb-2 text-sm font-bold text-[#4C6A63]">دروس الوحدة</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <ol className="space-y-2">
             {lessons.map((lesson) => (
-              <button
+              <li
                 key={lesson.id}
-                type="button"
-                onClick={() => onPick(lesson.id)}
-                className={`flex items-center justify-between rounded-xl border px-3 py-2 text-start text-sm ${lesson.id === lessonId ? "border-[#0F5C47] bg-[#E7F2ED]" : "border-[#E7F2ED] bg-white"}`}
+                className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-1.5 text-sm ${lesson.id === lessonId ? "border-[#0F5C47] bg-[#E7F2ED]" : "border-[#E7F2ED] bg-white"}`}
               >
-                <span>
-                  <b className="me-2 text-[#0F5C47]" dir="ltr">{lesson.code}</b>
+                <button type="button" onClick={() => onPick(lesson.id)} className="min-w-[40%] flex-1 py-1 text-start sm:min-w-0">
+                  <b className="me-2 text-[#0F5C47]"><bdi>{lesson.code}</bdi></b>
                   {lesson.title}
-                </span>
+                </button>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${lesson.is_published ? "bg-[#E7F6EE] text-[#1B7F5C]" : "bg-[#FBF6E8] text-[#8A5A00]"}`}>
                   {lesson.is_published ? "منشور" : "مسودة"}
                 </span>
-              </button>
+                {lesson.is_published && (
+                  <button type="button" onClick={() => setConfirm({ action: "unpublish", lesson })} className="px-1 text-xs font-bold text-[#8A5A00] hover:underline">
+                    إلغاء النشر
+                  </button>
+                )}
+                <button type="button" onClick={() => setConfirm({ action: "delete", lesson })} className="px-1 text-[#C4564A]" aria-label={`حذف ${lesson.title}`} title="حذف الدرس">⌫</button>
+              </li>
             ))}
+          </ol>
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <p className="text-sm font-bold text-[#4C6A63]">{lessonId ? "تعديل الدرس المختار" : "أو أنشئ درسًا جديدًا"}</p>
+            {lessonId && (
+              <button type="button" onClick={() => onPick(null)} className="rounded-full border border-[#0F5C47] px-3 py-1 text-xs font-extrabold text-[#0F5C47]">
+                + درس جديد
+              </button>
+            )}
           </div>
-          <p className="mt-3 text-sm font-bold text-[#4C6A63]">{current ? "تعديل الدرس المختار" : "أو أنشئ درسًا جديدًا"}</p>
         </div>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -132,7 +171,7 @@ export default function StepLesson({ unitId, lessonId, onPick, onSelect, onBack 
         <Field label="الأسبوع *">
           <input className="fatin-field" type="number" min={1} value={form.week} onChange={(event) => setForm({ ...form, week: event.target.value })} />
         </Field>
-        <Field label="أسابيع البرنامج" className="sm:col-span-2">
+        <Field group label="أسابيع البرنامج" className="sm:col-span-2">
           <div className="flex flex-wrap items-center gap-2">
             {form.programme_weeks.map((value) => (
               <span key={value} className="flex items-center gap-1 rounded-full bg-[#E7F2ED] px-3 py-1 text-sm font-bold text-[#0F5C47]">
@@ -170,6 +209,23 @@ export default function StepLesson({ unitId, lessonId, onPick, onSelect, onBack 
         blockedReason="أدخل رمز الدرس وعنوانه والأسبوع."
         nextLabel="حفظ ← الأهداف"
       />
+
+      <FatinModal
+        open={confirm !== null}
+        title={confirm?.action === "delete" ? "حذف الدرس؟" : "إلغاء نشر الدرس؟"}
+        subtitle={confirm ? `${confirm.lesson.code} · ${confirm.lesson.title}` : ""}
+        onClose={() => setConfirm(null)}
+        okText={confirm?.action === "delete" ? "حذف نهائيًا" : "إلغاء النشر"}
+        cancelText="رجوع"
+        loading={save.isPending}
+        onOk={runConfirm}
+      >
+        <p className="text-sm leading-relaxed text-[#4C6A63]">
+          {confirm?.action === "delete"
+            ? "ستُحذف أهدافه ومهاراته وقطعه، ومعها إجابات التلاميذ وتقدّمهم فيه. لا يمكن التراجع. إن أردت إخفاءه فقط، ألغِ نشره."
+            : UNPUBLISH_LESSON_TEXT}
+        </p>
+      </FatinModal>
     </div>
   );
 }

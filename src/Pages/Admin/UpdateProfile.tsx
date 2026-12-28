@@ -125,7 +125,7 @@ export function UpdateProfileAdmin({ handleCancel, embedded }: Props) {
                 { type: "email", message: t("navbar.profile.requiredFields") },
               ]}
             >
-              <Input size="large" type="email" placeholder="ahmed@example.com" />
+              <Input size="large" type="email" placeholder="" />
             </Form.Item>
 
             <Form.Item

@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { message } from "antd";
 import api from "../../Auth-service/axios";
+import AuthService from "../../Auth-service/AuthService";
 import { API_ENDPOINTS } from "../../api/endpoints";
 import { unwrapList } from "../../api/unwrapList";
 import { apiErrorText } from "./apiErrorText";
@@ -15,6 +16,7 @@ import type {
   CLesson,
   CPrerequisite,
   CSkill,
+  CSkillError,
   CUnit,
   PrereqCandidate,
   PublicationCheck,
@@ -288,6 +290,39 @@ export function useContentUnit(unitId?: number | null) {
   });
 }
 
+/** Un enseignant ne gère que les unités qu'il a créées ; l'administrateur, toutes. */
+export const isMyContent = (ownerId: number | null | undefined) =>
+  AuthService.getRole() !== "teacher" ||
+  (ownerId != null && String(ownerId) === AuthService.getUserId());
+
+/**
+ * Unités de l'utilisateur (voir isMyContent). La liste du Backend n'indique pas
+ * le créateur : il est lu dans le détail de chaque unité, une seule fois car il
+ * ne change jamais (clé hors de CONTENT_KEY, donc non rechargée à chaque sauvegarde).
+ */
+export function useMyContentUnits() {
+  const units = useContentUnits();
+  const isTeacher = AuthService.getRole() === "teacher";
+  const owners = useQueries({
+    queries: (isTeacher ? units.data ?? [] : []).map(({ id }) => ({
+      queryKey: ["fatin-unit-owner", id],
+      staleTime: Infinity,
+      gcTime: Infinity,
+      queryFn: async (): Promise<number | null> =>
+        ((await api.get(API_ENDPOINTS.content.unitDetail(id))).data as CUnit)
+          .created_by?.id ?? null,
+    })),
+  });
+  return {
+    data: isTeacher
+      ? units.data?.filter((_unit, i) => isMyContent(owners[i]?.data))
+      : units.data,
+    isLoading: units.isLoading || owners.some((owner) => owner.isLoading),
+    // Un créateur inconnu masquerait une unité sans le dire : c'est une erreur.
+    isError: units.isError || owners.some((owner) => owner.isError),
+  };
+}
+
 export function useContentLessons(unitId?: number | null) {
   return useQuery({
     queryKey: [...CONTENT_KEY, "lessons", unitId],
@@ -305,6 +340,24 @@ export function useContentLesson(lessonId?: number | null) {
     queryFn: async (): Promise<CLesson> =>
       (await api.get(API_ENDPOINTS.content.lessonDetail(lessonId!))).data,
     enabled: !!lessonId,
+  });
+}
+
+/** Leçons publiées de toutes les unités : seules celles-ci peuvent servir de prérequis ailleurs. */
+export function usePublishedLessons() {
+  return useQuery({
+    queryKey: [...CONTENT_KEY, "published-lessons"],
+    queryFn: () =>
+      list<CLesson>(API_ENDPOINTS.curriculum.lessons, { is_published: true }),
+  });
+}
+
+/** Catalogue d'erreurs d'une skill. */
+export function useSkillErrors(skillId: number) {
+  return useQuery({
+    queryKey: [...CONTENT_KEY, "skill-errors", skillId],
+    queryFn: () =>
+      list<CSkillError>(API_ENDPOINTS.assessment.errors, { skill: skillId }),
   });
 }
 
@@ -397,3 +450,13 @@ export function useContentSave() {
     onError: (error) => message.error(apiErrorText(error)),
   });
 }
+
+type Orderable = { id: number; order_index: number };
+
+/** Tri d'affichage : order_index, puis id pour départager les ex æquo. */
+export const byOrder = (a: Orderable, b: Orderable) =>
+  a.order_index - b.order_index || a.id - b.id;
+
+/** Rang d'un nouvel élément : après le dernier, même si la liste a des trous. */
+export const nextOrder = (items: Orderable[]) =>
+  items.reduce((max, item) => Math.max(max, item.order_index), 0) + 1;
