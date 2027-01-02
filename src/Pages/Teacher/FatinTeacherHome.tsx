@@ -40,53 +40,67 @@ export default function FatinTeacherHome() {
         <Stat label="محاولات 7 أيام" value={(o?.attempts_7d ?? 0).toLocaleString("ar")} hint={`${o?.mastered_skills_total ?? 0} مهارة متقنة`} />
       </div>
 
-      <div className="mt-4 grid gap-3 lg:grid-cols-[1.4fr_1fr]">
-        <section className="fatin-panel">
+      <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-[1.4fr_1fr]">
+        <section className="fatin-panel min-w-0">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-extrabold text-[#12302B]">أداء الوحدات</h2>
             <Link to="/content" className="text-xs font-bold text-[#0F5C47]">محتواي ←</Link>
           </div>
-          <div className="fatin-table-wrap">
-            <table className="w-full text-sm">
-              <thead className="text-[#4C6A63]">
-                <tr>
-                  <th className="py-2 text-start font-semibold">الوحدة</th>
-                  <th className="py-2 text-start font-semibold">الإتقان</th>
-                  <th className="py-2 text-start font-semibold">أتقنوا</th>
-                  <th className="py-2 text-start font-semibold">المحاولات</th>
-                </tr>
-              </thead>
-              <tbody>
-                {unitRows.map((unit) => (
-                  <tr key={unit.unit_id} className="border-t border-[#DCE8E3]">
-                    <td className="py-3">
-                      <span className="me-2 text-xs text-[#8CA39C]" dir="ltr">{unit.unit_code}</span>
-                      <b className="text-[#12302B]">{unit.unit_title}</b>
-                    </td>
-                    <td className="py-3"><MasteryBar value={asPercent(unit.average_mastery)} /></td>
-                    <td className="py-3">{unit.students_mastered}</td>
-                    <td className="py-3">{unit.attempts_count}</td>
-                  </tr>
-                ))}
-                {unitsFailed && (
+          {unitsFailed && <p className="py-4 text-center text-sm text-[#B3392F]">تعذر تحميل كل وحداتك.</p>}
+          {!unitsFailed && unitRows.length === 0 && (
+            <div className="py-4 text-center text-sm text-[#4C6A63]">
+              <p>لا توجد وحدات بعد.</p>
+              <button type="button" onClick={openUnit} className="mt-1 min-h-11 px-4 font-bold text-[#0F5C47]">أنشئ وحدتك الأولى</button>
+            </div>
+          )}
+          {/* Mobile : une liste, le tableau (640px min.) déborderait de l'écran. */}
+          {unitRows.length > 0 && (
+            <ul className="divide-y divide-[#DCE8E3] md:hidden">
+              {unitRows.map((unit) => (
+                <li key={unit.unit_id} className="py-3 text-sm">
+                  <div className="mb-2 break-words">
+                    <span className="ml-2 inline-block text-xs text-[#8CA39C]" dir="ltr">{unit.unit_code}</span>
+                    <b className="text-[#12302B]">{unit.unit_title}</b>
+                  </div>
+                  <MasteryBar value={asPercent(unit.average_mastery)} width="flex-1" />
+                  <div className="mt-2 flex flex-wrap gap-x-4 text-xs text-[#4C6A63]">
+                    <span>أتقنوا: <b className="text-[#12302B]">{unit.students_mastered}</b></span>
+                    <span>المحاولات: <b className="text-[#12302B]">{unit.attempts_count}</b></span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {unitRows.length > 0 && (
+            <div className="fatin-table-wrap hidden md:block">
+              <table className="w-full text-sm">
+                <thead className="text-[#4C6A63]">
                   <tr>
-                    <td colSpan={4} className="py-6 text-center text-[#B3392F]">تعذر تحميل كل وحداتك.</td>
+                    <th className="py-2 text-start font-semibold">الوحدة</th>
+                    <th className="py-2 text-start font-semibold">الإتقان</th>
+                    <th className="py-2 text-start font-semibold">أتقنوا</th>
+                    <th className="py-2 text-start font-semibold">المحاولات</th>
                   </tr>
-                )}
-                {!unitsFailed && unitRows.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="py-6 text-center text-[#4C6A63]">
-                      لا توجد وحدات بعد.{" "}
-                      <button type="button" onClick={openUnit} className="font-bold text-[#0F5C47]">أنشئ وحدتك الأولى</button>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {unitRows.map((unit) => (
+                    <tr key={unit.unit_id} className="border-t border-[#DCE8E3]">
+                      <td className="py-3">
+                        <span className="ml-2 inline-block text-xs text-[#8CA39C]" dir="ltr">{unit.unit_code}</span>
+                        <b className="text-[#12302B]">{unit.unit_title}</b>
+                      </td>
+                      <td className="py-3"><MasteryBar value={asPercent(unit.average_mastery)} /></td>
+                      <td className="py-3">{unit.students_mastered}</td>
+                      <td className="py-3">{unit.attempts_count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
 
-        <section className="fatin-panel">
+        <section className="fatin-panel min-w-0">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-extrabold text-[#12302B]">طلاب يحتاجون متابعة</h2>
             {followUp.length > 0 && (

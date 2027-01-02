@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, startTransition, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { message } from "antd";
 import api from "../../../Auth-service/axios";
 import { API_ENDPOINTS } from "../../../api/endpoints";
@@ -6,6 +7,7 @@ import { apiErrorText } from "../../../Services/Fatin/apiErrorText";
 import { useContentUnits, useMyContentUnits } from "../../../Services/Fatin/useTeacherContent";
 import type { CUnit } from "../../../Services/Fatin/types";
 import { useFatinChrome } from "../../../ui/FatinChrome";
+import { FiChevronLeft, FiChevronRight, FiFolder } from "react-icons/fi";
 import { EmptyNote, Loading } from "../../Student/fatinStudentUi";
 import AudiencePicker from "./AudiencePicker";
 import LevelSubjectFields from "./LevelSubjectFields";
@@ -43,7 +45,7 @@ function Checkbox({
   size?: "sm" | "md";
   ariaLabel?: string;
 }) {
-  const dimension = size === "sm" ? "h-[16px] w-[16px]" : "h-5 w-5";
+  const dimension = size === "sm" ? "h-[16px] w-[16px] max-lg:h-6 max-lg:w-6" : "h-5 w-5";
   const active = checked || indeterminate;
   return (
     <label className={`relative inline-grid shrink-0 cursor-pointer place-items-center rounded-md ${dimension}`}>
@@ -98,6 +100,16 @@ type PrereqIssue = { skill: string; prerequisite: string; error: string };
 // pour afficher les prérequis par leur nom dans la zone de lecture.
 const SkillNamesContext = createContext<Map<string, string>>(new Map());
 
+// Sous 1024px, la liste occupe l'écran et le contenu s'ouvre par-dessus.
+const isNarrow = () => window.matchMedia("(max-width: 1023.98px)").matches;
+
+/** Numéro d'étape, affiché seulement sur mobile. */
+function StepBadge({ children }: { children: string }) {
+  return (
+    <span aria-hidden className="me-2 inline-grid h-7 w-7 place-items-center rounded-full bg-[#0F5C47] text-sm text-white lg:hidden">{children}</span>
+  );
+}
+
 /**
  * Import "livre" : arborescence unité → leçon sur la droite, chacune avec
  * une case à cocher, et zone de lecture large à gauche affichant tout le
@@ -130,6 +142,49 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
   // sans toucher à la structure d'origine issue du JSON (clé leçon → clé unité cible).
   const [lessonUnitOverride, setLessonUnitOverride] = useState<Record<string, string>>({});
   const [draggedLesson, setDraggedLesson] = useState<string | null>(null);
+
+  // Mobile : le contenu ouvert est dans l'URL, pour que le bouton « retour »
+  // du téléphone ramène à la liste au lieu de quitter l'import (et perdre le brouillon).
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const detailInUrl = params.get("detail") === "1";
+  // État local en plus de l'URL : la navigation du routeur est différée, l'ouverture doit être immédiate.
+  const [detailOpen, setDetailOpen] = useState(detailInUrl);
+  useEffect(() => setDetailOpen(detailInUrl), [detailInUrl]);
+  // Une leçon est lourde à afficher : l'écran s'ouvre d'abord avec son titre,
+  // le contenu suit après ce premier affichage.
+  const selectedKey = selected?.level === "lesson" ? selected.lessonKey : selected?.unitKey;
+  const [renderedKey, setRenderedKey] = useState<string>();
+  const contentReady = renderedKey === selectedKey || !isNarrow();
+  useEffect(() => {
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => startTransition(() => setRenderedKey(selectedKey)));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [selectedKey]);
+  const detailRef = useRef<HTMLElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+
+  const select = (next: Selected) => {
+    setSelected(next);
+    if (!isNarrow()) return;
+    setDetailOpen(true);
+    detailRef.current?.scrollTo(0, 0);
+    if (!detailInUrl) setParams((prev) => { prev.set("detail", "1"); return prev; });
+  };
+
+  useEffect(() => {
+    if (!detailOpen || !isNarrow()) return;
+    detailRef.current?.scrollTo(0, 0);
+    backRef.current?.focus({ preventScroll: true });
+    // La page derrière ne doit pas défiler.
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, [detailOpen]);
 
   // Vue effective du brouillon : chaque leçon apparaît sous l'unité choisie
   // par l'enseignant (override) plutôt que sous l'unité d'origine du fichier.
@@ -290,6 +345,8 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
       setCheckedLessons(allLessonKeys);
       setSelected(parsed.units[0] ? { level: "unit", unitKey: parsed.units[0].key } : null);
       setReport(null);
+      // Page rechargée avec un contenu ouvert : on repart de la liste.
+      if (detailInUrl) setParams((prev) => { prev.delete("detail"); return prev; }, { replace: true });
     } catch {
       setError("تعذرت قراءة المجلد. تأكد أنه يحتوي ملف JSON صالحًا بنفس بنية الكتاب المرقمن.");
     }
@@ -321,6 +378,19 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
   };
 
   const totalChecked = effectiveUnits.reduce((n, u) => n + u.lessons.filter((l) => checkedLessons.has(l.key)).length, 0);
+
+  // Ordre de lecture sur mobile : tous les cours, unité après unité.
+  const lessonOrderList = effectiveUnits.flatMap((u) => u.lessons.map((l) => ({ unitKey: u.key, lessonKey: l.key })));
+  const lessonPosition = selected?.level === "lesson" ? lessonOrderList.findIndex((l) => l.lessonKey === selected.lessonKey) : -1;
+  const previousLesson = lessonPosition > 0 ? lessonOrderList[lessonPosition - 1] : undefined;
+  const nextLesson =
+    selected?.level === "unit"
+      ? lessonOrderList.find((l) => l.unitKey === selected.unitKey)
+      : lessonOrderList[lessonPosition + 1];
+
+  const selectedUnit = effectiveUnits.find((u) => u.key === selected?.unitKey);
+  const selectedTitle =
+    selected?.level === "lesson" ? selectedUnit?.lessons.find((l) => l.key === selected.lessonKey)?.title : selectedUnit?.title;
 
   const saveSelected = async () => {
     if (!draft || !subject || !audience.ready) return;
@@ -395,12 +465,12 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
         <div className="mb-3">
           <button type="button" onClick={onClose} className="text-sm font-bold text-[#0F5C47]">→ وحداتي</button>
         </div>
-        <div className="rounded-2xl bg-white p-8 text-center shadow-[0_1px_6px_rgba(0,0,0,0.06)]">
+        <div className="rounded-2xl bg-white p-8 text-center max-lg:p-5 shadow-[0_1px_6px_rgba(0,0,0,0.06)]">
           <p className="text-lg font-extrabold text-[#12302B]">استيراد وحدة من مجلد</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-[#4C6A63]">
             اختر مجلد الدرس أو الكتاب الذي رقمنته مسبقًا — يحتوي الوحدات ودروسها وصورها. سيُحفظ كل شيء كمسودة يمكنك مراجعتها وتعديلها بنفسك قبل نشرها للطلاب.
           </p>
-          <label className="mx-auto mt-5 grid min-h-28 max-w-sm cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-[#CFE0DA] bg-[#F3F7F5] p-4 text-center text-sm text-[#4C6A63]">
+          <label className="mx-auto mt-5 grid min-h-28 max-w-sm cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-[#CFE0DA] bg-[#F3F7F5] p-4 text-center text-sm text-[#4C6A63] max-lg:border-[#0F5C47] max-lg:text-base max-lg:font-extrabold max-lg:text-[#0F5C47]">
             <input
               ref={fileInput}
               type="file"
@@ -411,7 +481,10 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
               className="hidden"
               onChange={(event) => event.target.files?.length && handleFolder(event.target.files)}
             />
-            اضغط لاختيار مجلد الاستيراد
+            <span>
+              <FiFolder aria-hidden className="mx-auto mb-2 text-3xl lg:hidden" />
+              اضغط لاختيار مجلد الاستيراد
+            </span>
           </label>
           {error && <p className="mt-3 text-sm text-[#C4564A]">{error}</p>}
         </div>
@@ -433,7 +506,7 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
       <div className="mb-3 rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(0,0,0,0.06)] sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-extrabold text-[#12302B]">أين تُحفظ الوحدات المستوردة؟</h2>
+            <h2 className="text-base font-extrabold text-[#12302B]"><StepBadge>1</StepBadge>أين تُحفظ الوحدات المستوردة؟</h2>
             <p className="text-sm text-[#4C6A63]">اختيار واحد لكل الوحدات في الملف.</p>
           </div>
           {draft.stats.images_expected > 0 && <ImagesBadge expected={draft.stats.images_expected} matched={imagesByPath.size} />}
@@ -447,21 +520,27 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
 
       {error && <p className="mb-3 rounded-xl bg-[#FDECEA] px-3 py-2 text-sm text-[#C4564A]">{error}</p>}
 
-      <div className="grid gap-3 lg:grid-cols-[320px_1fr]">
-        <nav className="max-h-[50vh] overflow-auto rounded-2xl bg-[#F3F7F5] p-2 shadow-[0_1px_6px_rgba(0,0,0,0.06)] lg:max-h-[72vh]">
-          {effectiveUnits.map((unit) => {
+      <div className="mb-3 mt-5 lg:hidden">
+        <h2 className="text-base font-extrabold text-[#12302B]"><StepBadge>2</StepBadge>اختر الدروس وراجعها</h2>
+        <p className="mt-1 text-sm text-[#4C6A63]">ألغِ تحديد ما لا تريد حفظه، واضغط على اسم الدرس لقراءة محتواه وتعديله.</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[320px_1fr]">
+        <nav className={`lg:max-h-[72vh] lg:overflow-auto lg:rounded-2xl lg:bg-[#F3F7F5] lg:p-2 lg:shadow-[0_1px_6px_rgba(0,0,0,0.06)] ${detailOpen ? "max-lg:invisible" : ""}`}>
+          {effectiveUnits.map((unit, index) => {
             const existing = subject ? matchUnit(unit.title, Number(subject)) : null;
             const existingLessonTitles = existing ? (lessonsByUnit[existing.id] ?? []).map((l) => l.title.trim()) : [];
             return (
               <UnitTree
                 key={unit.key}
                 unit={unit}
+                defaultOpen={index === 0 || !isNarrow()}
                 unitExists={!!existing}
                 existingLessonTitles={existingLessonTitles}
                 checkState={unitCheckState(unit)}
                 checkedLessons={checkedLessons}
                 selected={selected}
-                onSelect={setSelected}
+                onSelect={select}
                 onToggleUnit={(checked) => toggleUnit(unit, checked)}
                 onToggleLesson={toggleLesson}
                 onMoveLesson={moveLessonToUnit}
@@ -472,7 +551,24 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
           })}
         </nav>
 
-        <section className="max-h-[65vh] overflow-auto rounded-2xl bg-white p-4 shadow-[0_1px_6px_rgba(0,0,0,0.06)] sm:p-5 lg:max-h-[72vh]">
+        <section
+          ref={detailRef}
+          className={`overflow-auto bg-white max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:flex-col max-lg:overscroll-contain lg:max-h-[72vh] lg:rounded-2xl lg:p-5 lg:shadow-[0_1px_6px_rgba(0,0,0,0.06)] ${detailOpen ? "max-lg:flex" : "max-lg:hidden"}`}
+        >
+          <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-2 border-b border-[#E7F2ED] bg-white px-3 py-2 lg:hidden">
+            <button ref={backRef} type="button" onClick={() => { setDetailOpen(false); navigate(-1); }} className="flex min-h-11 items-center gap-1 text-sm font-extrabold text-[#0F5C47]">
+              <FiChevronRight aria-hidden className="text-lg" /> قائمة الدروس
+            </button>
+            {lessonPosition >= 0 && <span className="text-sm text-[#4C6A63]">الدرس {lessonPosition + 1} من {lessonOrderList.length}</span>}
+          </div>
+          <div className="max-lg:flex-1 max-lg:px-3 max-lg:py-4">
+          {!contentReady && (
+            <div role="status">
+              <p className="text-xl font-extrabold text-[#12302B]" dir="auto">{selectedTitle}</p>
+              <p className="mt-3 text-sm text-[#4C6A63]">جارٍ عرض المحتوى…</p>
+            </div>
+          )}
+          {contentReady && (
           <SkillNamesContext.Provider value={skillNames}>
           <DetailView
             draft={{ ...draft, units: effectiveUnits }}
@@ -495,14 +591,36 @@ export default function ImportUnitPage({ onClose, onDone }: Props) {
             onChunkImage={setChunkImage}
           />
           </SkillNamesContext.Provider>
+          )}
+          </div>
+          <div className="sticky bottom-0 z-10 flex shrink-0 gap-2 border-t border-[#E7F2ED] bg-white px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden">
+            {selected?.level === "lesson" && (
+              <button
+                type="button"
+                disabled={!previousLesson}
+                onClick={() => previousLesson && select({ level: "lesson", ...previousLesson })}
+                className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full border border-[#0F5C47] text-sm font-extrabold text-[#0F5C47] disabled:opacity-40"
+              >
+                <FiChevronRight aria-hidden /> الدرس السابق
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={!nextLesson}
+              onClick={() => nextLesson && select({ level: "lesson", ...nextLesson })}
+              className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full bg-[#0F5C47] text-sm font-extrabold text-white disabled:opacity-40"
+            >
+              {selected?.level === "unit" ? "دروس الوحدة" : "الدرس التالي"} <FiChevronLeft aria-hidden />
+            </button>
+          </div>
         </section>
       </div>
 
       {report && <SaveReportView report={report} prereqIssues={prereqIssues} />}
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E7F2ED] bg-white/95 px-3 py-3 backdrop-blur sm:px-4 md:px-7">
-        <div className="mx-auto flex max-w-screen-xl flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-center text-xs text-[#C4564A] sm:text-start sm:text-sm">
+        <div className="mx-auto flex max-w-screen-xl flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-center text-sm text-[#C4564A] empty:hidden sm:text-start sm:empty:block">
             {level.needsClass ? "أنشئ قسمًا أولًا." : !subject ? "اختر المستوى والمادة أولًا." : totalChecked === 0 ? "لم تُحدَّد أي دروس للحفظ." : !audience.ready ? "حدّد لمن تظهر الوحدات." : ""}
           </span>
           <button
@@ -594,6 +712,7 @@ function SaveReportView({ report, prereqIssues }: { report: SaveReport; prereqIs
 
 function UnitTree({
   unit,
+  defaultOpen,
   unitExists,
   existingLessonTitles,
   checkState,
@@ -607,6 +726,7 @@ function UnitTree({
   onDragLesson,
 }: {
   unit: DraftUnit;
+  defaultOpen: boolean;
   unitExists: boolean;
   existingLessonTitles: string[];
   checkState: "all" | "none" | "partial";
@@ -619,9 +739,16 @@ function UnitTree({
   draggedLesson: string | null;
   onDragLesson: (lessonKey: string | null) => void;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(defaultOpen);
   const [dropHover, setDropHover] = useState(false);
   const active = selected?.level === "unit" && selected.unitKey === unit.key;
+
+  // Mobile : l'unité consultée se déplie, pour retrouver ses leçons au retour.
+  const containsSelected = selected?.unitKey === unit.key;
+  useEffect(() => {
+    if (containsSelected && isNarrow()) setOpen(true);
+  }, [containsSelected, selected]);
+
   const duplicateLessons = unit.lessons.filter((lesson) => existingLessonTitles.includes(lesson.title.trim())).length;
 
   const dropOnUnit = () => {
@@ -657,11 +784,11 @@ function UnitTree({
         </div>
 
         <button type="button" onClick={() => onSelect({ level: "unit", unitKey: unit.key })} className="min-w-0 flex-1 text-start" dir="auto">
-          <span className={`block truncate text-sm font-extrabold ${active ? "text-[#0F5C47]" : "text-[#12302B]"}`}>
+          <span className={`block truncate text-sm font-extrabold max-lg:whitespace-normal max-lg:text-base ${active ? "text-[#0F5C47]" : "text-[#12302B]"}`}>
             {unit.title || "وحدة بلا عنوان"}
           </span>
           <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-bold text-[#8CA39C]">{unit.lessons.length} درس</span>
+            <span className="text-[11px] font-bold text-[#8CA39C] max-lg:text-xs max-lg:text-[#4C6A63]">{unit.lessons.length} درس</span>
             {unitExists && (
               <span className="rounded-full bg-[#FFF4D6] px-1.5 py-0.5 text-[10px] font-bold text-[#8A5A00]">موجودة</span>
             )}
@@ -672,7 +799,8 @@ function UnitTree({
           type="button"
           onClick={() => setOpen(!open)}
           aria-label={open ? "طي دروس الوحدة" : "عرض دروس الوحدة"}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs text-[#8CA39C] transition-transform hover:bg-[#F3F7F5]"
+          aria-expanded={open}
+          className="grid h-8 w-8 max-lg:h-11 max-lg:w-11 max-lg:bg-[#F3F7F5] max-lg:text-lg max-lg:text-[#0F5C47] shrink-0 place-items-center rounded-lg text-xs text-[#8CA39C] transition-transform hover:bg-[#F3F7F5]"
         >
           <span className={`transition-transform ${open ? "rotate-90" : ""}`}>◂</span>
         </button>
@@ -681,7 +809,7 @@ function UnitTree({
         <p className="ms-2 mt-1 text-[11px] font-bold text-[#C4564A]">⚠ {duplicateLessons} درس سيُستبدل (نفس العنوان موجود)</p>
       )}
       {open && (
-        <div className="ms-4 mt-1.5 space-y-1 border-e-2 border-[#E7F2ED] ps-2.5">
+        <div className="ms-4 mt-1.5 space-y-1 border-e-2 border-[#E7F2ED] ps-2.5 max-lg:ms-0 max-lg:border-e-0 max-lg:ps-3">
           {unit.lessons.map((lesson) => {
             const lessonActive = selected?.level === "lesson" && selected.lessonKey === lesson.key;
             const willReplace = existingLessonTitles.includes(lesson.title.trim());
@@ -696,10 +824,15 @@ function UnitTree({
                   onDragLesson(lesson.key);
                 }}
                 onDragEnd={() => onDragLesson(null)}
-                className={`group flex cursor-move items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors ${dragging ? "opacity-40" : ""} ${lessonActive ? "bg-[#E7F2ED]" : checked ? "bg-transparent hover:bg-[#F3F7F5]" : "bg-transparent opacity-60 hover:bg-[#F3F7F5] hover:opacity-100"}`}
+                // Mobile : toute la ligne ouvre la leçon, sauf la case à cocher.
+                onClick={(event) => {
+                  if (!isNarrow() || (event.target as HTMLElement).closest("label, button")) return;
+                  onSelect({ level: "lesson", unitKey: unit.key, lessonKey: lesson.key });
+                }}
+                className={`group flex cursor-move items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors max-lg:gap-3 max-lg:py-0 ${dragging ? "opacity-40" : ""} ${lessonActive ? "bg-[#E7F2ED]" : checked ? "bg-transparent hover:bg-[#F3F7F5]" : "bg-transparent opacity-60 hover:bg-[#F3F7F5] hover:opacity-100"}`}
                 title="اسحب لنقل الدرس إلى وحدة أخرى"
               >
-                <span className="shrink-0 text-[#CFE0DA]" aria-hidden>⠿</span>
+                <span className="shrink-0 text-[#CFE0DA] max-lg:hidden" aria-hidden>⠿</span>
                 <Checkbox
                   checked={checked}
                   onChange={(value) => onToggleLesson(lesson.key, value)}
@@ -709,12 +842,14 @@ function UnitTree({
                 <button
                   type="button"
                   onClick={() => onSelect({ level: "lesson", unitKey: unit.key, lessonKey: lesson.key })}
-                  className="min-w-0 flex-1 truncate text-start text-[13px]"
+                  aria-current={lessonActive || undefined}
+                  className="min-w-0 flex-1 truncate text-start text-[13px] max-lg:min-h-12 max-lg:whitespace-normal max-lg:py-2 max-lg:text-[15px]"
                   dir="auto"
                 >
                   <span className={lessonActive ? "font-bold text-[#0F5C47]" : "font-medium text-[#12302B]"}>{lesson.title || "درس بلا عنوان"}</span>
                 </button>
                 {willReplace && <span className="shrink-0 rounded-full bg-[#FDECEA] px-1.5 py-0.5 text-[10px] font-bold text-[#C4564A]">استبدال</span>}
+                <FiChevronLeft aria-hidden className="shrink-0 text-[#8CA39C] lg:hidden" />
               </div>
             );
           })}
@@ -842,10 +977,10 @@ function EditableText({
       dir={dir}
       title="اضغط للتعديل"
     >
-      <span className="truncate border-b border-dashed border-transparent transition-colors group-hover:border-[#8CA39C]">
+      <span className="truncate border-b max-lg:whitespace-normal max-lg:break-words border-dashed border-transparent transition-colors group-hover:border-[#8CA39C]">
         {value || <span className="text-[#8CA39C]">{placeholder}</span>}
       </span>
-      <span className="shrink-0 text-xs text-[#8CA39C] opacity-0 transition-opacity group-hover:opacity-100" aria-hidden>✎</span>
+      <span className="shrink-0 text-xs text-[#8CA39C] opacity-0 transition-opacity group-hover:opacity-100 max-lg:opacity-100" aria-hidden>✎</span>
     </button>
   );
 }
@@ -901,7 +1036,7 @@ function EditableTextarea({
       <span className="flex-1 border-b border-dashed border-transparent transition-colors group-hover:border-[#8CA39C]">
         {value || <span className="text-[#8CA39C]">{placeholder}</span>}
       </span>
-      <span className="shrink-0 pt-0.5 text-xs text-[#8CA39C] opacity-0 transition-opacity group-hover:opacity-100" aria-hidden>✎</span>
+      <span className="shrink-0 pt-0.5 text-xs text-[#8CA39C] opacity-0 transition-opacity group-hover:opacity-100 max-lg:opacity-100" aria-hidden>✎</span>
     </button>
   );
 }
@@ -993,7 +1128,7 @@ function UnitDetail({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2 border-b border-[#E7F2ED] pb-4">
-        <EditableText value={unit.title} onCommit={(value) => value && onRename(value)} placeholder="وحدة بلا عنوان" className="flex-1 text-2xl font-extrabold text-[#12302B]" />
+        <EditableText value={unit.title} onCommit={(value) => value && onRename(value)} placeholder="وحدة بلا عنوان" className="flex-1 text-2xl font-extrabold max-lg:text-xl text-[#12302B]" />
         {unitExists && (
           <span className="shrink-0 rounded-full bg-[#FFF4D6] px-3 py-0.5 text-xs font-bold text-[#8A5A00]">وحدة موجودة — سيُضاف المحدَّد إليها</span>
         )}
@@ -1055,7 +1190,7 @@ function LessonDetail({
             value={lesson.title}
             onCommit={(title) => onUpdateLesson(lesson.key, { title })}
             placeholder="درس بلا عنوان"
-            className="flex-1 text-2xl font-extrabold text-[#12302B]"
+            className="flex-1 text-2xl font-extrabold max-lg:text-xl text-[#12302B]"
           />
           {willReplace && <span className="shrink-0 rounded-full bg-[#FDECEA] px-3 py-0.5 text-xs font-bold text-[#C4564A]">سيُستبدل درس موجود بنفس العنوان</span>}
         </div>
@@ -1140,7 +1275,7 @@ function GoalSection({
   chunkImageOverride: Record<string, File | null>;
 } & Pick<DraftMutators, "onUpdateGoal" | "onUpdateSkill" | "onUpdateChunk" | "onChunkImage">) {
   return (
-    <div className="space-y-3 rounded-xl border-s-4 border-[#0F5C47] bg-[#FBFDFC] p-3.5">
+    <div className="space-y-3 rounded-xl border-s-4 border-[#0F5C47] bg-[#FBFDFC] p-3.5 max-lg:border-s-0 max-lg:bg-transparent max-lg:p-0">
       <div>
         <div className="flex gap-2">
           <Pill active={goal.goal_type === "conceptual"} onClick={() => onUpdateGoal(goal.key, { goal_type: "conceptual" })}>{GOAL_LABEL.conceptual}</Pill>
@@ -1154,7 +1289,7 @@ function GoalSection({
         />
         <EditableTextarea value={goal.description} onCommit={(description) => onUpdateGoal(goal.key, { description })} placeholder="لا يوجد وصف — اضغط للإضافة" />
       </div>
-      <div className="space-y-2.5 ps-1">
+      <div className="space-y-2.5 ps-1 max-lg:ps-0">
         {goal.skills.map((skill) => (
           <SkillSection
             key={skill.key}
@@ -1187,7 +1322,7 @@ function SkillSection({
   const counts = CHUNK_TYPES.map((type) => ({ ...type, count: skill.chunks.filter((c) => c.chunk_type === type.id).length })).filter((t) => t.count > 0);
   const skillNames = useContext(SkillNamesContext);
   return (
-    <div className="rounded-lg border-s-[3px] border-[#9BC3B4] bg-white p-3 shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
+    <div className="rounded-lg border-s-[3px] border-[#9BC3B4] bg-white p-3 max-lg:border max-lg:border-[#E7F2ED] max-lg:p-2 shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
       <EditableText value={skill.name} onCommit={(name) => onUpdateSkill(skill.key, { name })} placeholder="مهارة بلا اسم" className="font-bold text-[#12302B]" />
       <EditableTextarea value={skill.description} onCommit={(description) => onUpdateSkill(skill.key, { description })} placeholder="لا يوجد وصف — اضغط للإضافة" />
       <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -1245,7 +1380,7 @@ function ChunkCard({
   const update = (patch: Partial<DraftChunk>) => onUpdateChunk(chunk.key, patch);
 
   return (
-    <div className="divide-y divide-[#E7F2ED] rounded-lg bg-[#F3F7F5] px-3">
+    <div className="divide-y divide-[#E7F2ED] rounded-lg bg-[#F3F7F5] px-3 max-lg:px-2">
       <div className="py-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {CHUNK_TYPES.map((type) => (
